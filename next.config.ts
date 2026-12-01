@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
+// Site entièrement privé et personnalisé : toutes les pages sont rendues à la demande.
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" },
+  },
 };
 
 export default nextConfig;

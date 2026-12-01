@@ -1,0 +1,560 @@
+"use client";
+/* Fiche de personnage (reprise de la maquette validée) + mode « En jeu » plein écran. */
+import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { portraitSvg } from "@/components/Art";
+import { Icon } from "@/components/icons";
+import { COINS, CoinIcon, type CoinKey } from "@/components/perso/coins";
+import { createClient } from "@/lib/supabase/client";
+import { fullName, mediaUrl } from "@/lib/media";
+import { EXP_BONUS, SKILLS, STATS, skillValue } from "@/lib/skills";
+import { pickFile, uploadImage } from "@/lib/upload";
+import type { Character, CharacterPrivate } from "@/lib/types";
+
+type Props = {
+  character: Character;
+  priv: CharacterPrivate | null; // null : pas le droit de voir la bourse
+  canEdit: boolean;
+  canSeePrivate: boolean;
+  isMj: boolean;
+  playerName: string;
+  players: { id: string; display_name: string }[];
+  stories: { id: string; title: string }[];
+};
+
+const ROT = [-2.2, 1.6, -0.8, 2.4, -1.4];
+
+export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj, playerName, players, stories }: Props) {
+  const [c, setC] = useState(character);
+  const [priv, setPriv] = useState(privInit);
+  const [ed, setEd] = useState(false);
+  const [play, setPlay] = useState(false);
+  const [err, setErr] = useState("");
+  const [aptName, setAptName] = useState("");
+  const [aptKind, setAptKind] = useState<"p" | "n">("p");
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const supabase = createClient();
+
+  // Enregistrement (regroupé par champ, 400 ms après le dernier changement)
+  function save(patch: Partial<Character>, delay = 400) {
+    setC((x) => ({ ...x, ...patch }));
+    const key = Object.keys(patch).join(",");
+    clearTimeout(timers.current[key]);
+    timers.current[key] = setTimeout(async () => {
+      const { error } = await supabase.from("characters").update(patch).eq("id", c.id);
+      setErr(error ? "Non enregistré : " + error.message : "");
+    }, delay);
+  }
+  function savePriv(patch: Partial<CharacterPrivate>) {
+    if (!priv) return;
+    setPriv((x) => (x ? { ...x, ...patch } : x));
+    const key = "p:" + Object.keys(patch).join(",");
+    clearTimeout(timers.current[key]);
+    timers.current[key] = setTimeout(async () => {
+      const { error } = await supabase.from("character_private").update(patch).eq("character_id", c.id);
+      setErr(error ? "Non enregistré : " + error.message : "");
+    }, 400);
+  }
+
+  const name = fullName(c);
+  const field = (label: string, k: "lastname" | "firstname" | "birth" | "sex" | "magic" | "religion") => (
+    <label>
+      <small>{label}</small>
+      <input
+        className="fxi"
+        value={k === "lastname" ? c[k].toUpperCase() : c[k]}
+        readOnly={!ed}
+        onChange={(e) => save({ [k]: e.target.value } as Partial<Character>, 700)}
+      />
+    </label>
+  );
+
+  const track = (t: "pv" | "mana") => {
+    const cur = t === "pv" ? c.hp_cur : c.mana_cur,
+      mx = t === "pv" ? c.hp_max : c.mana_max;
+    const boxes = [];
+    for (let n = mx; n >= 0; n--)
+      boxes.push(
+        <button key={n} type="button" className={n <= cur ? "on" : ""} disabled={!canEdit} aria-label={String(n)} onClick={() => save(t === "pv" ? { hp_cur: n } : { mana_cur: n })}>
+          {n}
+        </button>,
+      );
+    return (
+      <div className={`card fx-track ${t}`}>
+        <div className="fx-th">
+          <h4>{t === "pv" ? "♥ Points de vie" : "✦ Mana"}</h4>
+          <label>
+            max
+            <input
+              type="number"
+              min={t === "pv" ? 1 : 0}
+              max={99}
+              className="fxmax"
+              value={mx}
+              readOnly={!ed}
+              onChange={(e) => {
+                const v = Math.max(0, Math.min(99, +e.target.value || 0));
+                save(t === "pv" ? { hp_max: v, hp_cur: Math.min(c.hp_cur, v) } : { mana_max: v, mana_cur: Math.min(c.mana_cur, v) });
+              }}
+            />
+          </label>
+        </div>
+        <div className="fx-box">{boxes}</div>
+        <div className="fx-cur">
+          <b>{cur}</b> / {mx}
+        </div>
+      </div>
+    );
+  };
+
+  const list = (k: "maladies" | "maledictions", title: string, cls: string, rot: string, ph: string) => (
+    <div className={`fx-list fx-pi ${cls}`} style={{ ["--r" as string]: rot }}>
+      <h4>{title}</h4>
+      <ul>
+        {c[k].length ? (
+          c[k].map((x, i) => (
+            <li key={i}>
+              <span>{x}</span>
+              <button type="button" className="fx-x" aria-label="Retirer" onClick={() => save({ [k]: c[k].filter((_, j) => j !== i) } as Partial<Character>, 0)}>
+                ×
+              </button>
+            </li>
+          ))
+        ) : (
+          <li className="fx-empty">Aucune entrée.</li>
+        )}
+      </ul>
+      <form
+        className="fx-add"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const i = e.currentTarget.querySelector("input")!;
+          const v = i.value.trim();
+          if (!v) return;
+          save({ [k]: [...c[k], v] } as Partial<Character>, 0);
+          i.value = "";
+        }}
+      >
+        <input placeholder={ph} aria-label={ph} />
+        <button className="btn" type="submit">
+          Ajouter
+        </button>
+      </form>
+    </div>
+  );
+
+  return (
+    <>
+      <div className="crumb">
+        Personnages{c.story_name ? ` / ${c.story_name}` : ""} / <b>{name}</b>
+      </div>
+      <div className="ph">
+        <div>
+          <h2>{name}</h2>
+          <p>
+            {[c.title, playerName ? `joué par ${playerName}` : "", c.story_name ? `histoire « ${c.story_name} »` : ""].filter(Boolean).join(" · ") || "Personnage"}
+          </p>
+        </div>
+        <div className="acts">
+          <div className="tabs">
+            <a className="on">Fiche</a>
+            {canSeePrivate && (
+              <>
+                <Link href={`/personnages/${c.id}/notes`}>Notes</Link>
+                <Link href={`/personnages/${c.id}/inventaire`}>Inventaire</Link>
+              </>
+            )}
+          </div>
+          {canEdit && (
+            <>
+              <button className="btn fx-playbtn" aria-pressed={play} onClick={() => (setEd(false), setPlay(true))}>
+                <Icon id="i-dice" />
+                <span>En jeu</span>
+              </button>
+              <button className={"btn" + (ed ? " k" : "")} id="fxedit" onClick={() => setEd(!ed)}>
+                <Icon id="i-edit" />
+                <span>{ed ? "Terminer" : "Modifier la fiche"}</span>
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+      {err && <p className="err">{err}</p>}
+
+      <div className={"fx" + (ed ? " editing" : "")} id="fx">
+        {ed && isMj && (
+          <div className="card pad fx-admin">
+            <label className="field">
+              Titre ou classe
+              <input value={c.title} onChange={(e) => save({ title: e.target.value }, 700)} placeholder="ex. Chevalier déchu" />
+            </label>
+            <label className="field">
+              Joueur
+              <select className="in" value={c.player_id ?? ""} onChange={(e) => save({ player_id: e.target.value || null }, 0)}>
+                <option value="">Aucun</option>
+                {players.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.display_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              Histoire
+              <select
+                className="in"
+                value={c.story_id ?? ""}
+                onChange={(e) => save({ story_id: e.target.value || null, story_name: stories.find((s) => s.id === e.target.value)?.title ?? "" }, 0)}
+              >
+                <option value="">Aucune</option>
+                {stories.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+        {ed && !isMj && (
+          <label className="field card pad">
+            Titre ou classe
+            <input value={c.title} onChange={(e) => save({ title: e.target.value }, 700)} placeholder="ex. Chevalier déchu" />
+          </label>
+        )}
+
+        <div className="fx-sec">
+          <span>◆</span>Carte d&apos;identité
+        </div>
+        <div className="card fx-id">
+          <div className="fx-photo">
+            <div className="port">
+              {c.portrait ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={mediaUrl(c.portrait)} alt={`Portrait de ${name}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+              ) : (
+                <div style={{ height: "100%" }} dangerouslySetInnerHTML={{ __html: portraitSvg(c.id) }} />
+              )}
+            </div>
+            <span>{name}</span>
+            {ed && (
+              <button
+                className="btn sm port-btn"
+                type="button"
+                onClick={async () => {
+                  const f = await pickFile();
+                  if (!f) return;
+                  try {
+                    const { path } = await uploadImage(f, `portraits/${c.id}`, 900);
+                    save({ portrait: path }, 0);
+                  } catch (e) {
+                    setErr((e as Error).message);
+                  }
+                }}
+              >
+                <Icon id="i-img" />
+                Portrait
+              </button>
+            )}
+          </div>
+          <div className="fx-grid">
+            {field("Nom", "lastname")}
+            {field("Prénom", "firstname")}
+            {field("Date de naissance", "birth")}
+            {field("Sexe", "sex")}
+            {field("Type de magie", "magic")}
+            {field("Religion", "religion")}
+          </div>
+        </div>
+
+        <div className="fx-sec">
+          <span>◆</span>Caractéristiques
+        </div>
+        <div className="card fx-car">
+          {STATS.map(([n, col], i) => (
+            <div key={n} className="fx-c" style={{ ["--c" as string]: col }}>
+              <small>{n}</small>
+              <span>
+                <input
+                  type="number"
+                  min={0}
+                  max={99}
+                  value={c.stats[i] ?? 0}
+                  readOnly={!ed}
+                  aria-label={n}
+                  onChange={(e) => {
+                    const s = [...c.stats];
+                    s[i] = Math.max(0, Math.min(99, +e.target.value || 0));
+                    save({ stats: s });
+                  }}
+                />
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="fx-mat-w">
+          <table className="fx-mat">
+            <thead>
+              <tr>
+                <th />
+                {STATS.map(([n, col]) => (
+                  <th key={n} style={{ ["--c" as string]: col }}>
+                    {n}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {STATS.map(([rn, rc], i) => (
+                <tr key={rn}>
+                  <th style={{ ["--c" as string]: rc }}>{rn}</th>
+                  {STATS.map(([cn, cc], j) => {
+                    if (j < i) return <td key={cn} className="no" />;
+                    const k = `${i}-${j}`,
+                      on = c.exp.includes(k);
+                    return (
+                      <td key={cn} style={{ ["--c" as string]: cc }} className={on ? "xpon" : ""}>
+                        <b>{SKILLS[i][j]}</b>
+                        <i>{i === j ? `${rn} ×2` : `${rn} + ${cn}`}</i>
+                        <em>{skillValue(c.stats, i, j, c.exp)}</em>
+                        {on && <sup>+{EXP_BONUS}</sup>}
+                        <label className="xp">
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            disabled={!canEdit}
+                            onChange={(e) => save({ exp: e.target.checked ? [...c.exp, k] : c.exp.filter((x) => x !== k) }, 0)}
+                          />
+                          exp.
+                        </label>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="fx-sec">
+          <span>◆</span>Aptitudes
+          <em className="fx-leg">
+            <b className="p">Positive</b>
+            <b className="n">Négative</b>
+          </em>
+        </div>
+        <div className="fx-apt">
+          <ul id="fxapt">
+            {c.aptitudes.length ? (
+              c.aptitudes.map((a, i) => (
+                <li key={i} className={`fx-note-pi ${a.k}`} style={{ ["--r" as string]: `${ROT[i % 5]}deg` }}>
+                  <span>{a.n}</span>
+                  <button
+                    type="button"
+                    className={`fx-k ${a.k}`}
+                    disabled={!ed}
+                    onClick={() => save({ aptitudes: c.aptitudes.map((x, j) => (j === i ? { ...x, k: x.k === "p" ? "n" : "p" } : x)) }, 0)}
+                  >
+                    {a.k === "p" ? "Positive" : "Négative"}
+                  </button>
+                  <button type="button" className="fx-x" aria-label="Retirer" onClick={() => save({ aptitudes: c.aptitudes.filter((_, j) => j !== i) }, 0)}>
+                    ×
+                  </button>
+                </li>
+              ))
+            ) : (
+              <li className="fx-empty">Aucune aptitude.</li>
+            )}
+          </ul>
+          <form
+            className="fx-add"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!aptName.trim()) return;
+              save({ aptitudes: [...c.aptitudes, { n: aptName.trim(), k: aptKind }] }, 0);
+              setAptName("");
+            }}
+          >
+            <input value={aptName} onChange={(e) => setAptName(e.target.value)} placeholder="Nouvelle aptitude…" aria-label="Nouvelle aptitude" />
+            <select value={aptKind} onChange={(e) => setAptKind(e.target.value as "p" | "n")} aria-label="Type">
+              <option value="p">Positive</option>
+              <option value="n">Négative</option>
+            </select>
+            <button className="btn" type="submit">
+              Ajouter
+            </button>
+          </form>
+        </div>
+
+        <div className="fx-sec">
+          <span>◆</span>Santé
+        </div>
+        <div className="fx-2">
+          {track("pv")}
+          {track("mana")}
+        </div>
+        <div className="fx-2">
+          {list("maladies", "Maladies", "y", "-1.2deg", "Ajouter une maladie…")}
+          {list("maledictions", "Malédictions", "b", "1.4deg", "Ajouter une malédiction…")}
+        </div>
+        <p className="small muted fx-note">
+          Les compétences se calculent seules à partir des caractéristiques. Cochez « exp. » quand une compétence gagne de l&apos;expérience (+{EXP_BONUS}). En
+          séance, cliquez sur une case de vie ou de mana pour mettre à jour la valeur actuelle.
+        </p>
+        {isMj && ed && <DeleteCharacter id={c.id} name={name} />}
+      </div>
+
+      {play && <PlayMode c={c} priv={canSeePrivate ? priv : null} onClose={() => setPlay(false)} save={save} savePriv={savePriv} />}
+    </>
+  );
+}
+
+function DeleteCharacter({ id, name }: { id: string; name: string }) {
+  return (
+    <button
+      className="btn g"
+      style={{ color: "#8a1f1f", justifySelf: "start" }}
+      onClick={async () => {
+        if (!confirm(`Supprimer définitivement ${name}, ses notes et son inventaire ?`)) return;
+        await createClient().from("characters").delete().eq("id", id);
+        window.location.assign("/personnages");
+      }}
+    >
+      Supprimer ce personnage
+    </button>
+  );
+}
+
+/* ---------- Mode « En jeu » ---------- */
+type PlayProps = {
+  c: Character;
+  priv: CharacterPrivate | null;
+  onClose: () => void;
+  save: (p: Partial<Character>, delay?: number) => void;
+  savePriv: (p: Partial<CharacterPrivate>) => void;
+};
+
+function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latest = useRef({ c, priv });
+  const close = useRef(onClose);
+  useLayoutEffect(() => {
+    latest.current = { c, priv };
+    close.current = onClose;
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.add("fxp-lock");
+    ref.current?.requestFullscreen?.().catch(() => {});
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && close.current();
+    const fsc = () => !document.fullscreenElement && close.current();
+    document.addEventListener("keydown", esc);
+    document.addEventListener("fullscreenchange", fsc);
+    setTimeout(() => ref.current?.querySelector<HTMLElement>(".fxp-top .btn")?.focus(), 50);
+    return () => {
+      document.documentElement.classList.remove("fxp-lock");
+      document.removeEventListener("keydown", esc);
+      document.removeEventListener("fullscreenchange", fsc);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    };
+  }, []);
+
+  const step = (what: string, d: number) => {
+    const { c, priv } = latest.current;
+    if (what === "pv") save({ hp_cur: Math.max(0, Math.min(c.hp_max, c.hp_cur + d)) }, 500);
+    else if (what === "mana") save({ mana_cur: Math.max(0, Math.min(c.mana_max, c.mana_cur + d)) }, 500);
+    else if (priv) savePriv({ [what]: Math.max(0, (priv[what as CoinKey] ?? 0) + d) } as Partial<CharacterPrivate>);
+    const v = ref.current?.querySelector(`[data-w="${what}"] .val`);
+    if (v) {
+      v.classList.remove("bump", "up", "dn");
+      void (v as HTMLElement).offsetWidth;
+      v.classList.add("bump", d < 0 ? "dn" : "up");
+    }
+  };
+  const start = (what: string, d: number) => (e: React.PointerEvent) => {
+    e.preventDefault();
+    step(what, d);
+    let n = 0;
+    const rep = () => {
+      step(what, d);
+      n++;
+      hold.current = setTimeout(rep, n > 8 ? 60 : 120);
+    };
+    hold.current = setTimeout(rep, 420);
+  };
+  const stop = () => hold.current && clearTimeout(hold.current);
+
+  const gauge = (t: "pv" | "mana") => {
+    const v = t === "pv" ? c.hp_cur : c.mana_cur,
+      mx = t === "pv" ? c.hp_max : c.mana_max;
+    const label = t === "pv" ? "point de vie" : "point de mana";
+    return (
+      <div className={`fxp-g ${t}` + (mx && v / mx <= 0.25 ? " low" : "")} data-w={t}>
+        <div className="fxp-h">
+          <h4>{t === "pv" ? "♥ Vie" : "✦ Mana"}</h4>
+          <span className="fxp-max">
+            max <b>{mx}</b>
+          </span>
+        </div>
+        <div className="fxp-row">
+          <button type="button" className="fxp-b" data-s="-1" disabled={v <= 0} aria-label={`Retirer un ${label}`} onPointerDown={start(t, -1)} onPointerUp={stop} onPointerLeave={stop} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), step(t, -1))}>
+            −
+          </button>
+          <div className="fxp-v">
+            <b className="val">{v}</b>
+            <small>/ {mx}</small>
+          </div>
+          <button type="button" className="fxp-b" data-s="1" disabled={v >= mx} aria-label={`Ajouter un ${label}`} onPointerDown={start(t, 1)} onPointerUp={stop} onPointerLeave={stop} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), step(t, 1))}>
+            +
+          </button>
+        </div>
+        <div className="fxp-bar">
+          <em style={{ width: `${mx ? (v / mx) * 100 : 0}%` }} />
+        </div>
+      </div>
+    );
+  };
+
+  return createPortal(
+    <div className="fxp fs" ref={ref} role="dialog" aria-modal="true" aria-label={`En jeu : ${fullName(c)}`}>
+      <div className="fxp-top">
+        <div>
+          <small>En jeu · Jamila</small>
+          <h2>{fullName(c)}</h2>
+        </div>
+        <button type="button" className="btn" onClick={onClose}>
+          <Icon id="i-x" />
+          <span>Quitter le mode jeu</span>
+        </button>
+      </div>
+      {gauge("pv")}
+      {gauge("mana")}
+      {priv && (
+        <div className="fxp-purse">
+          <h4>Bourse</h4>
+          <div className="fxp-coins">
+            {COINS.map((k) => (
+              <div key={k.k} className="fxp-coin" data-w={k.k}>
+                <CoinIcon svg={k.svg} />
+                <span>{k.n}</span>
+                <div className="fxp-row sm">
+                  <button type="button" className="fxp-b" data-s="-1" disabled={priv[k.k] <= 0} aria-label={`Retirer un ${k.n}`} onPointerDown={start(k.k, -1)} onPointerUp={stop} onPointerLeave={stop}>
+                    −
+                  </button>
+                  <b className="val">{priv[k.k]}</b>
+                  <button type="button" className="fxp-b" data-s="1" aria-label={`Ajouter un ${k.n}`} onPointerDown={start(k.k, 1)} onPointerUp={stop} onPointerLeave={stop}>
+                    +
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      <p className="fxp-tip">Maintenez un bouton appuyé pour aller plus vite. Les changements sont enregistrés dans la fiche et dans l&apos;inventaire.</p>
+    </div>,
+    document.body,
+  );
+}

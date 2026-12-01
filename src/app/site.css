@@ -1,0 +1,72 @@
+/* ===== Ajustements du vrai site (plein écran, sans le cadre de la maquette) ===== */
+html,body{background:#1a0f07}
+.win{border-radius:0!important;box-shadow:none!important;min-height:100vh;min-height:100dvh;overflow:clip}
+.scr{min-height:100vh;min-height:100dvh}
+.scr[data-part]>.lay{min-height:calc(100dvh - 42px)}
+#s-connexion .desk{min-height:100vh;min-height:100dvh}
+.small{font-size:13px}.muted{color:var(--mut)}
+.login-msg[role=alert]{color:#8a1f1f;font-weight:600}
+.first-run{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;color:#e4cf98;font:600 14px Cinzel,serif;text-decoration:underline;text-underline-offset:4px;background:#0009;padding:8px 14px;border-radius:4px}
+a.brand{text-decoration:none;color:inherit}
+.nav a{text-decoration:none}
+.main a.card{color:inherit;text-decoration:none}
+.btn[disabled]{opacity:.55;cursor:default}
+/* Éditeur de texte */
+.rt{outline:0;min-height:3em}
+.rt img{max-width:100%;height:auto;border:6px solid #fbf6e9;outline:1px solid #14141433;box-shadow:0 3px 6px #14141433;display:block;margin:6px 0}
+.rt img.ProseMirror-selectednode{outline:2px solid var(--blue)}
+.rt p.is-editor-empty:first-child::before,.rt:empty::before{content:attr(data-ph);color:#5c554688;float:left;height:0;pointer-events:none}
+.rt ul{margin:0;padding-left:22px}
+.rt h3,.rt h4{margin:8px 0 0}
+.tool button.on{background:var(--b3)}
+/* Formulaires génériques */
+.field{display:grid;gap:6px}
+.field>input,.field>textarea,.field>select{width:100%;min-height:40px;padding:6px 8px}
+textarea.in,.field>textarea{font-family:Geist,sans-serif;background:#fbf6e966;border:0;border-bottom:1px solid #141414;min-height:80px;resize:vertical}
+.err{color:#8a1f1f;font-weight:600;font-size:14px}
+.ok-msg{color:#2f5a3a;font-weight:600;font-size:14px}
+.empty-state{padding:28px;text-align:center;color:var(--mut);font-style:italic}
+.modal{position:fixed;inset:0;background:#141414cc;display:grid;place-items:center;z-index:50;padding:16px}
+.modal>.card{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:url(/tex/paper.jpg) 0 0/384px,#F1E3BE!important;padding:22px;display:grid;gap:14px}
+.modal h3{font-size:20px}
+.inst{max-width:520px;margin:8vh auto;background:url(/tex/paper.jpg) 0 0/384px,#F1E3BE;padding:28px;border-radius:4px;display:grid;gap:14px;font-family:"IM Fell English",serif;box-shadow:0 30px 60px #000c}
+.inst h1{font:600 28px Cinzel,serif;margin:0}
+/* Carte */
+.mapview{position:absolute;inset:0;transform-origin:0 0;transition:transform .12s ease-out}
+.mapview>svg{position:absolute;inset:0;width:100%;height:100%}
+.map{touch-action:none;user-select:none}
+.map.drawing{cursor:crosshair}
+.map.drawing .nat{pointer-events:none}
+#mapsvg .drawrect{fill:#95B1C6;fill-opacity:.25;stroke:#141414;stroke-width:3;stroke-dasharray:12 8}
+.map.editing #mapsvg .nat{fill-opacity:.1;stroke-width:3;stroke-dasharray:10 6}
+.map-noimg{font:600 34px Cinzel,serif;fill:#5c5546}
+.mapedit-bar{position:absolute;left:12px;bottom:12px;z-index:4;display:flex;gap:8px;align-items:center;background:#f6ecd2ee;padding:6px 10px;border-radius:3px;font-size:14px;box-shadow:0 4px 10px -4px #0007}
+.mapedit{display:grid;gap:12px}
+.map-crumb a{text-decoration:underline;cursor:pointer}
+.map .detbar{display:flex}
+/* Pages illustrées */
+.hero-img{position:relative}
+.hero-img img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-tools{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.title-in{font:600 clamp(26px,3vw,36px) Cinzel,serif!important;width:100%;background:transparent!important}
+.sub-in{font-style:italic;width:100%;margin-top:6px}
+.prose-edit{padding:0}
+.prose-edit .prose{max-width:none;padding:18px}
+.prose img{max-width:100%}
+.prose h3,.prose h4{font-family:Cinzel,serif}
+/* Écriture */
+.node-title{font-size:22px!important}
+.pagemeta{display:grid;grid-template-columns:2fr 1fr 2fr auto;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+@media(max-width:900px){.pagemeta{grid-template-columns:minmax(0,1fr)}}
+.tree li>button>span{display:inline-flex}
+a.card.story,.thumbs a.card{color:inherit;text-decoration:none;position:relative}
+.ev.end span{left:auto;right:-4px;text-align:right}
+
+/* Mobile : en-tête, carte d'identité, bourse */
+@media (max-width: 760px) {
+  .hd .me .rb { display: none; }
+  .fx-id { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .fx-grid { grid-template-columns: 1fr 1fr; width: 100%; }
+  .bourse { flex-direction: column; align-items: stretch; gap: 12px; }
+  .bourse .coins { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+}

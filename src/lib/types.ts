@@ -1,0 +1,123 @@
+export type Role = "invite" | "joueur" | "mj";
+
+export type Profile = {
+  id: string;
+  username: string;
+  display_name: string;
+  role: Role;
+  last_seen: string | null;
+  created_at: string;
+};
+
+export type Zone = { x1: number; y1: number; x2: number; y2: number };
+
+export type MapRow = {
+  id: string;
+  parent_id: string | null;
+  name: string;
+  motto: string;
+  description: string;
+  color: string;
+  image: string;
+  aspect: number;
+  zone: Zone | null;
+  page_slug: string | null;
+  sort: number;
+};
+
+export type Era = { id: string; name: string; start_year: number; end_year: number; color: string };
+
+export type EventRow = {
+  id: string;
+  year: number;
+  year_label: string;
+  title: string;
+  category: string;
+  description: string;
+  image: string;
+  page_slug: string | null;
+  highlight: boolean;
+};
+
+export type EncPage = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  hero: string;
+  content: string;
+  infobox: { k: string; v: string }[];
+  sort: number;
+  updated_at: string;
+};
+
+export type Story = {
+  id: string;
+  title: string;
+  status: string;
+  summary: string;
+  cover: string;
+  sort: number;
+  created_at: string;
+};
+
+export type ScriptNode = {
+  id: string;
+  story_id: string;
+  parent_id: string | null;
+  title: string;
+  content: string;
+  sort: number;
+};
+
+export type StoryPage = {
+  id: string;
+  story_id: string;
+  node_id: string | null;
+  title: string;
+  subtitle: string;
+  content: string;
+  sort: number;
+  updated_at: string;
+};
+
+export type Aptitude = { n: string; k: "p" | "n" };
+
+export type Character = {
+  id: string;
+  story_id: string | null;
+  story_name: string;
+  player_id: string | null;
+  firstname: string;
+  lastname: string;
+  title: string;
+  birth: string;
+  sex: string;
+  magic: string;
+  religion: string;
+  portrait: string;
+  history: string;
+  stats: number[];
+  exp: string[];
+  aptitudes: Aptitude[];
+  hp_cur: number;
+  hp_max: number;
+  mana_cur: number;
+  mana_max: number;
+  maladies: string[];
+  maledictions: string[];
+  sort: number;
+};
+
+export type InventoryItem = { n: string; q: number; d: string };
+
+export type CharacterPrivate = {
+  character_id: string;
+  crystal: number;
+  gold: number;
+  silver: number;
+  bronze: number;
+  inventory: InventoryItem[];
+};
+
+export type GalleryItem = { id: string; character_id: string; path: string; caption: string; created_at: string };
