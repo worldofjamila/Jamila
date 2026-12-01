@@ -413,7 +413,7 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
         {isMj && ed && <DeleteCharacter id={c.id} name={name} />}
       </div>
 
-      <PrintSheet c={c} priv={canSeePrivate ? priv : null} playerName={playerName} />
+      <PrintSheet c={c} playerName={playerName} />
       {play && <PlayMode c={c} priv={canSeePrivate ? priv : null} onClose={() => setPlay(false)} save={save} savePriv={savePriv} />}
     </>
   );

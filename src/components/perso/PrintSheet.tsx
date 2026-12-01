@@ -1,9 +1,8 @@
 /* Fiche imprimable (PDF) : une page A4, invisible à l'écran. */
 import { portraitSvg } from "@/components/Art";
-import { COINS, CoinIcon } from "@/components/perso/coins";
 import { fullName, mediaUrl } from "@/lib/media";
 import { EXP_BONUS, SKILLS, STATS, skillValue } from "@/lib/skills";
-import type { Character, CharacterPrivate } from "@/lib/types";
+import type { Character } from "@/lib/types";
 
 const Flourish = () => (
   <svg className="ps-fl" viewBox="0 0 120 10" aria-hidden="true">
@@ -43,7 +42,7 @@ function Track({ label, cur, max, kind }: { label: string; cur: number; max: num
   );
 }
 
-export function PrintSheet({ c, priv, playerName }: { c: Character; priv: CharacterPrivate | null; playerName: string }) {
+export function PrintSheet({ c, playerName }: { c: Character; playerName: string }) {
   const name = fullName(c);
   const ident: [string, string][] = [
     ["Nom", c.lastname],
@@ -55,7 +54,6 @@ export function PrintSheet({ c, priv, playerName }: { c: Character; priv: Charac
   ];
   const pos = c.aptitudes.filter((a) => a.k === "p");
   const neg = c.aptitudes.filter((a) => a.k !== "p");
-  const inv = priv?.inventory ?? [];
   const today = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
   return (
@@ -177,43 +175,6 @@ export function PrintSheet({ c, priv, playerName }: { c: Character; priv: Charac
           </div>
         </section>
       </div>
-
-      {priv && (
-        <section className="ps-sec ps-bag">
-          <h2>
-            <span>◆</span>Bourse et inventaire
-          </h2>
-          <div className="ps-purse">
-            {COINS.map((k) => (
-              <div key={k.k}>
-                <CoinIcon svg={k.svg} />
-                <b>{priv[k.k]}</b>
-                <small>{k.n}</small>
-              </div>
-            ))}
-          </div>
-          {inv.length ? (
-            <ul className="ps-inv">
-              {inv.map((it, i) => (
-                <li key={i}>
-                  <b>{it.n}</b>
-                  {it.q > 1 && <span className="q">×{it.q}</span>}
-                  {it.d && <span className="d">{it.d}</span>}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="ps-none">Inventaire vide</p>
-          )}
-        </section>
-      )}
-
-      <section className="ps-sec ps-notes">
-        <h2>
-          <span>◆</span>Notes de séance
-        </h2>
-        <div className="ps-lines" />
-      </section>
 
       <footer className="ps-foot">
         <span>worldofjamila.com</span>
