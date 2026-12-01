@@ -314,3 +314,30 @@ html.navwait,html.navwait a{cursor:progress}
 
 .psheet .ps-foot { margin-top: 0; display: flex; align-items: center; justify-content: center; gap: 4mm; font: italic 8pt "EB Garamond", serif; color: #6b5332; }
 .psheet .ps-foot .ps-fl { width: 22mm; }
+
+/* ---------- Éditeur : taille, alignement, encadrés ---------- */
+.tool .tb-size{height:30px;align-self:center;margin:0 2px;padding:0 6px;border:1px solid #6b533255;border-radius:6px;background:#fffaf0;font:500 13px "EB Garamond",serif;color:#2a1d10;cursor:pointer}
+.tool .tb-box{display:inline-block;width:16px;height:13px;border:1.5px double #8a6a1c;outline:1px solid #6b5332;outline-offset:1px;vertical-align:middle}
+.ProseMirror [style*="text-align: center"]{text-align:center}
+.ProseMirror:has(> section.tx-box){display:flow-root!important}
+.ProseMirror:has(> section.tx-box) > *{margin-top:0;margin-bottom:14px}
+.ProseMirror section.tx-box{position:relative;clear:both;margin:18px 4px 22px;padding:20px 26px 14px;border-radius:3px}
+.ProseMirror section.tx-box > :last-child{margin-bottom:0}
+.ProseMirror section.tx-box[data-side="droite"]{float:right;clear:right;width:min(320px,46%);margin:6px 0 16px 26px}
+.ProseMirror section.tx-box[data-side="gauche"]{float:left;clear:left;width:min(320px,46%);margin:6px 26px 16px 0}
+.ProseMirror section.tx-box[data-side="centre"]{width:min(520px,80%);margin-left:auto;margin-right:auto}
+/* cadre doré : double filet et coins */
+.ProseMirror section.tx-box[data-look="cadre"]{background:#fbf3dcb0;border:3px double #8a6a1c;box-shadow:inset 0 0 0 4px #fbf3dc,inset 0 0 0 5px #8a6a1c55}
+.ProseMirror section.tx-box[data-look="cadre"]::before,.ProseMirror section.tx-box[data-look="cadre"]::after{content:"◆";position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:13px;color:#95B1C6;-webkit-text-stroke:.6px #141414;background:#f4e7c6;padding:0 6px;line-height:18px}
+.ProseMirror section.tx-box[data-look="cadre"]::after{top:auto;bottom:-11px}
+/* parchemin : feuille plus foncée aux bords déchirés */
+.ProseMirror section.tx-box[data-look="parchemin"]{background:radial-gradient(ellipse at 50% 40%,#f6e7bf,#e3c991 95%);box-shadow:0 10px 18px -10px #3b2a1499,inset 0 0 22px #a8803f55;clip-path:polygon(0 3%,4% 0,12% 2%,22% 0,34% 1.5%,47% 0,60% 2%,72% 0,85% 1.5%,96% 0,100% 4%,99% 30%,100% 58%,99% 86%,100% 97%,92% 100%,78% 98.5%,64% 100%,50% 98%,36% 100%,22% 98.5%,9% 100%,0 97%,1% 70%,0 42%,1% 18%)}
+/* encre : fond sombre, texte clair */
+.ProseMirror section.tx-box[data-look="encre"]{background:linear-gradient(180deg,#2a2018,#1a130d);color:#efe2c2;border:1px solid #000;box-shadow:0 10px 18px -10px #000a,inset 0 0 0 4px #1a130d,inset 0 0 0 5px #c9a85a77}
+.ProseMirror section.tx-box[data-look="encre"] *{color:inherit}
+.ProseMirror section.tx-box[data-look="encre"] :is(h3,h4){color:#e2c27a}
+/* bleu : note d'érudit */
+.ProseMirror section.tx-box[data-look="vitrail"]{background:linear-gradient(180deg,#e3edf4,#d2e1ec);border-left:5px solid #4e7392;box-shadow:0 8px 14px -10px #14141466}
+.ProseMirror section.tx-box[data-look="vitrail"] :is(h3,h4){color:#2f5a86}
+.ProseMirror.ProseMirror-focused section.tx-box:has(.ProseMirror-selectednode, :focus-within){outline:1px dashed #6b533288}
+@media (max-width:760px){.ProseMirror section.tx-box{float:none!important;width:auto!important;margin:16px 2px!important}}

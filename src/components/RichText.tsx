@@ -4,6 +4,9 @@ import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import { TableKit } from "@tiptap/extension-table";
 import { Postit } from "@/components/editor/Postit";
+import { Encadre, ENCADRE_LABELS, ENCADRE_SIDES, ENCADRE_STYLES, SIDE_LABELS } from "@/components/editor/Encadre";
+import TextAlign from "@tiptap/extension-text-align";
+import { TextStyle, FontSize } from "@tiptap/extension-text-style";
 import { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { Icon } from "@/components/icons";
 import { mediaUrl } from "@/lib/media";
@@ -35,6 +38,10 @@ export function RichText({ value, editable = false, folder, onSave, className = 
       Image.configure({ inline: false }),
       TableKit.configure({ table: { resizable: false, HTMLAttributes: { class: "gtable" } } }),
       Postit,
+      Encadre,
+      TextStyle,
+      FontSize,
+      TextAlign.configure({ types: ["heading", "paragraph"], alignments: ["left", "center", "right", "justify"] }),
     ],
     content: value || (editable && placeholder ? `<p></p>` : value),
     editable,
@@ -73,8 +80,13 @@ export function RichText({ value, editable = false, folder, onSave, className = 
       inTable: !!e?.isActive("table"),
       inPostit: !!e?.isActive("postit"),
       side: (e?.getAttributes("postit").side as string) ?? "droite",
+      inBox: !!e?.isActive("encadre"),
+      boxLook: (e?.getAttributes("encadre").look as string) ?? "cadre",
+      boxSide: (e?.getAttributes("encadre").side as string) ?? "large",
+      align: (["center", "right", "justify"].find((a) => e?.isActive({ textAlign: a })) ?? "left") as string,
+      size: (e?.getAttributes("textStyle").fontSize as string) ?? "",
     }),
-  }) ?? { inTable: false, inPostit: false, side: "droite" };
+  }) ?? { inTable: false, inPostit: false, side: "droite", inBox: false, boxLook: "cadre", boxSide: "large", align: "left", size: "" };
 
   if (!editor) return <div className={className} dangerouslySetInnerHTML={{ __html: "" }} />;
 
@@ -107,6 +119,28 @@ export function RichText({ value, editable = false, folder, onSave, className = 
           <button type="button" title="Liste" className={editor.isActive("bulletList") ? "on" : ""} onClick={() => editor.chain().focus().toggleBulletList().run()}>
             •
           </button>
+          <select
+            className="tb-size"
+            title="Taille du texte"
+            value={SIZES.some(([v]) => v === ctx.size) ? ctx.size : ""}
+            onChange={(e) => {
+              const v = e.target.value;
+              const ch = editor.chain().focus();
+              (v ? ch.setFontSize(v) : ch.unsetFontSize()).run();
+            }}
+          >
+            {SIZES.map(([v, l]) => (
+              <option key={l} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <span className="sep" />
+          {ALIGNS.map(([a, t]) => (
+            <button key={a} type="button" title={t} aria-label={t} className={ctx.align === a ? "on" : ""} onClick={() => editor.chain().focus().setTextAlign(a).run()}>
+              <AlignIcon a={a} />
+            </button>
+          ))}
           <span className="sep" />
           {folder && (
             <button type="button" aria-label="Insérer une image" title="Insérer une image" onClick={insertImage}>
@@ -132,6 +166,14 @@ export function RichText({ value, editable = false, folder, onSave, className = 
             onClick={() => (ctx.inPostit ? editor.chain().focus().cyclePostitColor().run() : editor.chain().focus().setPostit().run())}
           >
             <span className="tb-pi" />
+          </button>
+          <button
+            type="button"
+            title="Insérer une zone de texte encadrée"
+            className={ctx.inBox ? "on" : ""}
+            onClick={() => !ctx.inBox && editor.chain().focus().setEncadre().run()}
+          >
+            <span className="tb-box" />
           </button>
           {toolbarExtra}
           {ctx.inTable && (
@@ -179,6 +221,20 @@ export function RichText({ value, editable = false, folder, onSave, className = 
               </button>
             </span>
           )}
+          {ctx.inBox && (
+            <span className="tb-ctx">
+              <span className="tb-lbl">Encadré :</span>
+              <button type="button" title="Changer le style" onClick={() => editor.chain().focus().updateAttributes("encadre", { look: next(ENCADRE_STYLES, ctx.boxLook) }).run()}>
+                {ENCADRE_LABELS[ctx.boxLook] ?? ctx.boxLook}
+              </button>
+              <button type="button" title="Changer la position" onClick={() => editor.chain().focus().updateAttributes("encadre", { side: next(ENCADRE_SIDES, ctx.boxSide) }).run()}>
+                {SIDE_LABELS[ctx.boxSide] ?? ctx.boxSide}
+              </button>
+              <button type="button" title="Retirer l'encadré (garde le texte)" onClick={() => editor.chain().focus().unsetEncadre().run()}>
+                ✕
+              </button>
+            </span>
+          )}
           <span className="small muted" style={{ marginLeft: "auto", alignSelf: "center", paddingRight: 8 }}>
             {status}
           </span>
@@ -186,5 +242,36 @@ export function RichText({ value, editable = false, folder, onSave, className = 
       )}
       <EditorContent editor={editor} />
     </>
+  );
+}
+
+const SIZES: [string, string][] = [
+  ["0.85em", "Petit"],
+  ["", "Normal"],
+  ["1.25em", "Grand"],
+  ["1.6em", "Très grand"],
+  ["2.2em", "Énorme"],
+];
+
+const ALIGNS: [string, string][] = [
+  ["left", "Aligner à gauche"],
+  ["center", "Centrer"],
+  ["right", "Aligner à droite"],
+  ["justify", "Justifier"],
+];
+
+function next(list: readonly string[], cur: string) {
+  return list[(list.indexOf(cur) + 1) % list.length];
+}
+
+function AlignIcon({ a }: { a: string }) {
+  const rows: [number, number][] =
+    a === "center" ? [[2, 16], [5, 13], [2, 16], [5, 13]] : a === "right" ? [[2, 16], [7, 16], [2, 16], [7, 16]] : a === "justify" ? [[2, 16], [2, 16], [2, 16], [2, 16]] : [[2, 16], [2, 11], [2, 16], [2, 11]];
+  return (
+    <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true" style={{ margin: "auto", display: "block" }}>
+      {rows.map(([x1, x2], i) => (
+        <line key={i} x1={x1} x2={x2} y1={3.5 + i * 3.7} y2={3.5 + i * 3.7} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      ))}
+    </svg>
   );
 }
