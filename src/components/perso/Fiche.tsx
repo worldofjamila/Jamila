@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 import { fullName, mediaUrl } from "@/lib/media";
 import { EXP_BONUS, SKILLS, STATS, skillValue } from "@/lib/skills";
 import { pickFile, uploadImage } from "@/lib/upload";
+import { PrintSheet } from "@/components/perso/PrintSheet";
 import type { Character, CharacterPrivate } from "@/lib/types";
 
 type Props = {
@@ -412,6 +413,7 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
         {isMj && ed && <DeleteCharacter id={c.id} name={name} />}
       </div>
 
+      <PrintSheet c={c} priv={canSeePrivate ? priv : null} playerName={playerName} />
       {play && <PlayMode c={c} priv={canSeePrivate ? priv : null} onClose={() => setPlay(false)} save={save} savePriv={savePriv} />}
     </>
   );
