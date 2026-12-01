@@ -374,3 +374,16 @@ html.navwait,html.navwait a{cursor:progress}
 .info .ie-tools{display:inline-flex;gap:0}
 .info .ie-tools .btn{padding:0 4px;min-width:0}
 .info .ie-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+
+/* ---------- Colonne de droite : une feuille punaisée par rubrique ---------- */
+.info.card .info-g + .info-g{margin-top:18px}
+.arti .info.sheets{display:grid;gap:22px;background:none;box-shadow:none;border:0;padding:0}
+.arti .info.sheets::before,.arti .info.sheets::after{display:none}
+.info.sheets .info-g{position:relative;padding:20px 18px 16px;background:linear-gradient(180deg,#fffdf7,#f8f3e6);border:1px solid #d9ccae;box-shadow:0 10px 16px -10px #3b2a1477,0 1px 2px #3b2a1422;transform:rotate(.6deg)}
+.info.sheets .info-g:nth-child(even){transform:rotate(-.8deg)}
+.info.sheets .info-g:nth-child(3n){transform:rotate(.3deg)}
+.info.sheets .info-g::before{content:"";position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0b5ad,#b23a2e 45%,#6e1818);box-shadow:2px 3px 3px #0005;z-index:2}
+.info.sheets .info-g:nth-child(3n+2)::before{background:radial-gradient(circle at 35% 30%,#dbe8f1,#95B1C6 45%,#5a7a91)}
+.info.sheets .info-g:nth-child(3n)::before{background:radial-gradient(circle at 35% 30%,#fbe7a8,#c99a2e 45%,#7a5a14)}
+.info.sheets .info-g::after{content:"";position:absolute;left:calc(50% - 1px);top:-1px;width:3px;height:6px;background:#0002;border-radius:2px;filter:blur(1px)}
+.info.sheets .info-g h3{margin-top:0}

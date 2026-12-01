@@ -111,27 +111,29 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
             onSave={edit ? (html) => patch({ content: html }) : undefined}
           />
         </article>
-        <aside className="card pad info">
+        <aside className={edit ? "card pad info" : "info sheets"}>
           {edit ? <InfoboxEditor rows={p.infobox} onSave={(infobox) => patch({ infobox })} /> : <InfoView rows={p.infobox} />}
-          <h3 style={{ marginTop: 18 }}>Voir aussi</h3>
-          <p className="small" style={{ margin: "8px 0 0" }}>
-            <Link href="/encyclopedie/carte" style={{ textDecoration: "underline" }}>
-              Carte
-            </Link>
-            ,{" "}
-            <Link href="/encyclopedie/frise" style={{ textDecoration: "underline" }}>
-              Frise
-            </Link>
-          </p>
+          <section className="info-g">
+            <h3>Voir aussi</h3>
+            <p className="small" style={{ margin: "8px 0 0" }}>
+              <Link href="/encyclopedie/carte" style={{ textDecoration: "underline" }}>
+                Carte
+              </Link>
+              ,{" "}
+              <Link href="/encyclopedie/frise" style={{ textDecoration: "underline" }}>
+                Frise
+              </Link>
+            </p>
+          </section>
           {headings.length > 0 && (
-            <>
-              <h3 style={{ marginTop: 18 }}>Sur cette page</h3>
+            <section className="info-g">
+              <h3>Sur cette page</h3>
               <ul className="small muted" style={{ paddingLeft: 18, margin: "8px 0 0" }}>
                 {headings.map((h, i) => (
                   <li key={i} dangerouslySetInnerHTML={{ __html: h }} />
                 ))}
               </ul>
-            </>
+            </section>
           )}
         </aside>
       </div>
@@ -168,7 +170,7 @@ function InfoView({ rows }: { rows: InfoItem[] }) {
         }
         return (
           <section key={gi} className="info-g">
-            <h3 style={gi ? { marginTop: 18 } : undefined}>{g.h}</h3>
+            <h3>{g.h}</h3>
             {blocks.length === 0 && <p className="small muted">Rien à signaler.</p>}
             {blocks.map((b, bi) =>
               typeof b === "string" ? (
