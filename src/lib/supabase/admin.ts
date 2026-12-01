@@ -1,3 +1,4 @@
+import { supabaseUrl } from "@/lib/supabase/url";
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
@@ -5,7 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 export function createAdminClient() {
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!key) throw new Error("La variable SUPABASE_SECRET_KEY n'est pas configurée.");
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, {
+  return createClient(supabaseUrl(), key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
