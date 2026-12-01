@@ -8,7 +8,7 @@ import { RichText } from "@/components/RichText";
 import { createClient } from "@/lib/supabase/client";
 import { mediaUrl } from "@/lib/media";
 import { pickFile, uploadImage } from "@/lib/upload";
-import type { EncPage } from "@/lib/types";
+import type { EncPage, InfoItem } from "@/lib/types";
 
 export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; canEdit: boolean; startEditing?: boolean }) {
   const router = useRouter();
@@ -112,21 +112,7 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
           />
         </article>
         <aside className="card pad info">
-          <h3>En bref</h3>
-          {edit ? (
-            <InfoboxEditor rows={p.infobox} onSave={(infobox) => patch({ infobox })} />
-          ) : p.infobox.length ? (
-            <dl>
-              {p.infobox.map((r, i) => (
-                <div key={i} style={{ display: "contents" }}>
-                  <dt>{r.k}</dt>
-                  <dd>{r.v}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <p className="small muted">Rien à signaler.</p>
-          )}
+          {edit ? <InfoboxEditor rows={p.infobox} onSave={(infobox) => patch({ infobox })} /> : <InfoView rows={p.infobox} />}
           <h3 style={{ marginTop: 18 }}>Voir aussi</h3>
           <p className="small" style={{ margin: "8px 0 0" }}>
             <Link href="/encyclopedie/carte" style={{ textDecoration: "underline" }}>
@@ -153,27 +139,125 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
   );
 }
 
-function InfoboxEditor({ rows, onSave }: { rows: { k: string; v: string }[]; onSave: (r: { k: string; v: string }[]) => Promise<void> }) {
-  const [r, setR] = useState(rows);
-  const commit = (next: { k: string; v: string }[]) => {
-    setR(next);
-    onSave(next.filter((x) => x.k || x.v));
-  };
+/** Découpe la colonne de droite en rubriques ; sans titre au début, la première rubrique s'appelle « En bref ». */
+function groups(rows: InfoItem[]) {
+  const out: { h: string; items: InfoItem[] }[] = [];
+  for (const r of rows) {
+    if ("h" in r) out.push({ h: r.h, items: [] });
+    else {
+      if (!out.length) out.push({ h: "En bref", items: [] });
+      out[out.length - 1].items.push(r);
+    }
+  }
+  return out.length ? out : [{ h: "En bref", items: [] }];
+}
+
+function InfoView({ rows }: { rows: InfoItem[] }) {
   return (
-    <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
-      {r.map((x, i) => (
-        <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 30px", gap: 6 }}>
-          <input placeholder="Libellé" defaultValue={x.k} onBlur={(e) => commit(r.map((y, j) => (j === i ? { ...y, k: e.target.value } : y)))} />
-          <input placeholder="Valeur" defaultValue={x.v} onBlur={(e) => commit(r.map((y, j) => (j === i ? { ...y, v: e.target.value } : y)))} />
-          <button className="btn g sm" aria-label="Retirer" onClick={() => commit(r.filter((_, j) => j !== i))}>
-            ✕
-          </button>
-        </div>
-      ))}
-      <button className="btn sm" onClick={() => setR([...r, { k: "", v: "" }])}>
-        <Icon id="i-plus" />
-        Ligne
+    <>
+      {groups(rows).map((g, gi) => {
+        // Les lignes libellé/valeur consécutives forment un tableau ; le texte libre s'intercale.
+        const blocks: (InfoItem[] | string)[] = [];
+        for (const r of g.items) {
+          if ("t" in r) blocks.push(r.t);
+          else if ("k" in r) {
+            const last = blocks[blocks.length - 1];
+            if (Array.isArray(last)) last.push(r);
+            else blocks.push([r]);
+          }
+        }
+        return (
+          <section key={gi} className="info-g">
+            <h3 style={gi ? { marginTop: 18 } : undefined}>{g.h}</h3>
+            {blocks.length === 0 && <p className="small muted">Rien à signaler.</p>}
+            {blocks.map((b, bi) =>
+              typeof b === "string" ? (
+                <p key={bi} className="info-t">
+                  {b}
+                </p>
+              ) : (
+                <dl key={bi}>
+                  {b.map((r, i) =>
+                    "k" in r ? (
+                      <div key={i} style={{ display: "contents" }}>
+                        <dt>{r.k}</dt>
+                        <dd>{r.v}</dd>
+                      </div>
+                    ) : null,
+                  )}
+                </dl>
+              ),
+            )}
+          </section>
+        );
+      })}
+    </>
+  );
+}
+
+function InfoboxEditor({ rows, onSave }: { rows: InfoItem[]; onSave: (r: InfoItem[]) => Promise<void> }) {
+  const [r, setR] = useState<InfoItem[]>(() => (rows.length && "h" in rows[0] ? rows : [{ h: "En bref" }, ...rows]));
+  const save = (next: InfoItem[]) => onSave(next.filter((x) => ("h" in x ? x.h.trim() : "t" in x ? x.t.trim() : x.k || x.v)));
+  const commit = (next: InfoItem[]) => {
+    setR(next);
+    save(next);
+  };
+  const set = (i: number, v: InfoItem) => setR(r.map((y, j) => (j === i ? v : y)));
+  const move = (i: number, d: number) => {
+    const j = i + d;
+    if (j < 0 || j >= r.length) return;
+    const next = [...r];
+    [next[i], next[j]] = [next[j], next[i]];
+    commit(next);
+  };
+  const tools = (i: number) => (
+    <span className="ie-tools">
+      <button className="btn g sm" title="Monter" disabled={i === 0} onClick={() => move(i, -1)}>
+        ↑
       </button>
+      <button className="btn g sm" title="Descendre" disabled={i === r.length - 1} onClick={() => move(i, 1)}>
+        ↓
+      </button>
+      <button className="btn g sm" title="Retirer" onClick={() => commit(r.filter((_, j) => j !== i))}>
+        ✕
+      </button>
+    </span>
+  );
+  return (
+    <div className="ie">
+      {r.map((x, i) =>
+        "h" in x ? (
+          <div key={i} className="ie-row ie-h">
+            <input placeholder="Titre de la rubrique" value={x.h} onChange={(e) => set(i, { h: e.target.value })} onBlur={() => save(r)} />
+            {tools(i)}
+          </div>
+        ) : "t" in x ? (
+          <div key={i} className="ie-row ie-t">
+            <textarea placeholder="Texte libre" rows={3} value={x.t} onChange={(e) => set(i, { t: e.target.value })} onBlur={() => save(r)} />
+            {tools(i)}
+          </div>
+        ) : (
+          <div key={i} className="ie-row ie-kv">
+            <input placeholder="Libellé" value={x.k} onChange={(e) => set(i, { ...x, k: e.target.value })} onBlur={() => save(r)} />
+            <input placeholder="Valeur" value={x.v} onChange={(e) => set(i, { ...x, v: e.target.value })} onBlur={() => save(r)} />
+            {tools(i)}
+          </div>
+        ),
+      )}
+      <div className="ie-add">
+        <button className="btn sm" onClick={() => setR([...r, { k: "", v: "" }])}>
+          <Icon id="i-plus" />
+          Ligne
+        </button>
+        <button className="btn sm" onClick={() => setR([...r, { t: "" }])}>
+          <Icon id="i-plus" />
+          Texte
+        </button>
+        <button className="btn sm" onClick={() => setR([...r, { h: "Nouvelle rubrique" }])}>
+          <Icon id="i-plus" />
+          Rubrique
+        </button>
+      </div>
     </div>
   );
 }

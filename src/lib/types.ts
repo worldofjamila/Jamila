@@ -39,6 +39,9 @@ export type EventRow = {
   highlight: boolean;
 };
 
+/** Colonne de droite : ligne libellé/valeur, titre de rubrique (h) ou texte libre (t). */
+export type InfoItem = { k: string; v: string } | { h: string } | { t: string };
+
 export type EncPage = {
   id: string;
   slug: string;
@@ -46,7 +49,7 @@ export type EncPage = {
   summary: string;
   hero: string;
   content: string;
-  infobox: { k: string; v: string }[];
+  infobox: InfoItem[];
   sort: number;
   updated_at: string;
 };
