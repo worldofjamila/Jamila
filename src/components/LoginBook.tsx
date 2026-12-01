@@ -104,6 +104,13 @@ export function LoginBook() {
       pw = L.offsetWidth - pl - pr,
       k = fl.clientWidth / pw;
     paper.current = { x: px, y: py, w: pw };
+    // Décor sous la ligne de flottaison : visible dans le livre, hors champ à la fin du zoom
+    const fill = m.querySelector<HTMLElement>(".mini-fill");
+    if (fill) {
+      fill.style.marginTop = "0px";
+      const top = fill.getBoundingClientRect().top - m.getBoundingClientRect().top;
+      fill.style.marginTop = Math.max(0, desk.clientHeight + 40 - top) + "px";
+    }
     m.style.height = py + fl.clientHeight / k + 40 + "px";
     m.style.left = -px * k + "px";
     m.style.top = -py * k + "px";
@@ -313,6 +320,19 @@ export function LoginBook() {
               <div className="gutter" />
               <div className="cover" id="cover" ref={coverRef}>
                 <div className="face back">
+                  <div className="fp" aria-hidden="true">
+                    <svg className="fp-logo" viewBox="0 0 60 142">
+                      <use href="#logo" />
+                    </svg>
+                    <b className="fp-t">Jamila</b>
+                    <i className="fp-s">Grimoire de campagne</i>
+                    <span className="fp-orn">❦</span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="fp-map" src="/tex/world.jpg" alt="" />
+                    <small className="fp-cap">Le monde connu</small>
+                    <span className="fp-exl">Ex libris</span>
+                    <span className="fp-name">{mini ? mini.me.display_name : "\u00a0"}</span>
+                  </div>
                   <i className="fsh" />
                 </div>
                 <div className="face front">

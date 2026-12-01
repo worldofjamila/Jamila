@@ -108,6 +108,22 @@ export function HomeView({ me, players, postits, mjName, devise, deviseKind, min
           ))}
         </div>
       </div>
+      {mini && (
+        <div className="mini-fill" aria-hidden="true">
+          <span className="mf-orn">✦ ❦ ✦</span>
+          <h4>Table des matières</h4>
+          <ol>
+            {[...big, ...small].map((p, i) => (
+              <li key={p.k}>
+                <span>{p.n}</span>
+                <i />
+                <b>{["I", "II", "III", "IV", "V"][i]}</b>
+              </li>
+            ))}
+          </ol>
+          <span className="mf-orn">❦</span>
+        </div>
+      )}
     </>
   );
 }

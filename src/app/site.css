@@ -76,3 +76,24 @@ a.card.story,.thumbs a.card{color:inherit;text-decoration:none;position:relative
 .desk{background-size:auto,auto,auto,max(1400px,100vw) auto!important}
 .dbg{background-size:auto,auto,auto,max(1400px,100vw) auto!important}
 .flatwood{background-size:auto,auto,auto,max(1400px,100vw) auto}
+
+/* Page de garde (intérieur de la couverture) */
+.back .fp{position:absolute;inset:11px;z-index:1;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3a2a17;padding:6% 9%;gap:1.2cqh}
+.back .fp::before{content:"";position:absolute;inset:4%;border:1px solid #6b533266;outline:1px solid #6b533233;outline-offset:4px;pointer-events:none}
+.fp-logo{width:7cqw;height:16cqw;color:#7a5a2a;fill:currentColor}
+.fp-t{font:600 9cqw/1 Cinzel,serif;letter-spacing:.14em;color:#2a1d10}
+.fp-s{font:italic 4.2cqw "IM Fell English",serif;color:#5b4428}
+.fp-orn{font-size:5cqw;color:#7a5a2a;line-height:1}
+.fp-map{width:78cqw;aspect-ratio:16/9;object-fit:cover;border:5px solid #fbf6e9;outline:1px solid #14141433;box-shadow:0 3px 8px #14141440;filter:sepia(.5) contrast(1.05);transform:rotate(-1.2deg);margin-top:1cqh}
+.fp-cap{font:italic 3.4cqw "IM Fell English",serif;color:#6b5332}
+.fp-exl{font:600 3.2cqw Cinzel,serif;letter-spacing:.2em;text-transform:uppercase;color:#5f86a3;margin-top:2cqh}
+.fp-name{font:7cqw/1 Caveat,cursive;color:#2f3f6e;border-bottom:1px solid #6b533266;padding:0 6cqw .6cqh}
+
+/* Bas de la page d'accueil miniature, pendant l'animation */
+.mini-fill{display:flex;flex-direction:column;align-items:center;gap:30px;padding:0 0 80px;color:#3a2a17;font-family:"IM Fell English",serif}
+.mini-fill h4{font:600 38px Cinzel,serif;letter-spacing:.12em;margin:0}
+.mini-fill .mf-orn{font-size:42px;color:#7a5a2a}
+.mini-fill ol{list-style:none;margin:0;padding:0;width:min(760px,74%);display:grid;gap:26px}
+.mini-fill li{display:flex;align-items:baseline;gap:12px;font-size:34px}
+.mini-fill li i{flex:1;border-bottom:2px dotted #6b533288;transform:translateY(-6px)}
+.mini-fill li b{font:600 28px Cinzel,serif;color:#6b5332}
