@@ -373,3 +373,15 @@ where not exists (select 1 from public.maps);
 insert into public.site_content (key, body) values
   ('apropos', '{"intro":"Un jeu de rôle médiéval fantastique et son site compagnon.","contact":"<p>Une question sur le jeu ou un souci de compte : écrivez au maître du jeu.</p>","licence":"<p>L''univers, les textes et les illustrations de Jamila sont © 2026, tous droits réservés. Les joueurs gardent la propriété de leurs notes et des images qu''ils importent.</p>","ia":"<p>Indiquez ici comment l''IA a été utilisée pour le jeu et pour le site.</p>"}'::jsonb)
 on conflict (key) do nothing;
+
+-- ---------------------------------------------------------------------
+--  Droits d'accès de l'API (les nouveaux projets Supabase ne les donnent
+--  plus automatiquement). Les règles RLS ci-dessus restent le vrai filtre.
+-- ---------------------------------------------------------------------
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant execute on all functions in schema public to authenticated, service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated, service_role;
+alter default privileges in schema public grant usage, select on sequences to authenticated, service_role;
+alter default privileges in schema public grant execute on functions to authenticated, service_role;
