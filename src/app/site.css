@@ -191,3 +191,27 @@ html.navwait,html.navwait a{cursor:progress}
 @keyframes skshim{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @keyframes skquill{from{transform:translate(0,0) rotate(-8deg)}to{transform:translate(-14px,4px) rotate(6deg)}}
 @keyframes skin{from{opacity:0}to{opacity:1}}
+
+/* ---------- Impression / PDF de la fiche ---------- */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+  html body * { animation: none !important; transition: none !important; }
+  html body :is(.win, .scr, .scr[data-part], .lay, .scr[data-part] > .lay, .mwrap, .main) {
+    position: static !important; display: block !important; height: auto !important; min-height: 0 !important;
+    overflow: visible !important; transform: none !important; background: none !important; box-shadow: none !important;
+    padding: 0 !important; margin: 0 !important; width: auto !important; max-width: none !important; border: 0 !important;
+    filter: none !important; zoom: 1 !important;
+  }
+  html body :is(.win, .scr, .lay, .mwrap, .main, .scr[data-part] > .lay, .lay:not(.noside) .mwrap)::before,
+  html body :is(.win, .scr, .lay, .mwrap, .main, .scr[data-part] > .lay, .lay:not(.noside) .mwrap)::after { display: none !important; content: none !important; }
+  html body :is(.lay > .hd, .scr[data-part] > .hd, .hd, .side, .crumb, .ph .acts, .fx-add, .fx .fx-x, .fx-note, .fx-admin, .port-btn, .fx-empty, .skel, .motes, .turn) { display: none !important; }
+  html body .ph { margin: 0 0 4mm !important; padding: 0 !important; }
+  html body .ph h2 { font-size: 26pt !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .fx-sec { break-after: avoid; }
+  .card, .fx-mat-w, .fx-2, .fx-apt li { break-inside: avoid; }
+  html body .fx-mat-w { overflow: visible !important; }
+  html body .fx { zoom: .78; }
+  html body .fx-sec:has(+ .fx-apt) { break-before: page; }
+}

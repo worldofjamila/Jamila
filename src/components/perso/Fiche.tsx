@@ -169,6 +169,10 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
               </>
             )}
           </div>
+          <button className="btn g fx-pdf" onClick={() => printSheet(name)} title="Enregistrer la fiche en PDF">
+            <Icon id="i-doc" />
+            <span>PDF</span>
+          </button>
           {canEdit && (
             <>
               <button className="btn fx-playbtn" aria-pressed={play} onClick={() => (setEd(false), setPlay(true))}>
@@ -411,6 +415,18 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
       {play && <PlayMode c={c} priv={canSeePrivate ? priv : null} onClose={() => setPlay(false)} save={save} savePriv={savePriv} />}
     </>
   );
+}
+
+/* Ouvre l'impression du navigateur : « Enregistrer au format PDF ». Le titre devient le nom du fichier. */
+function printSheet(name: string) {
+  const prev = document.title;
+  document.title = `Fiche - ${name}`;
+  const restore = () => {
+    document.title = prev;
+    window.removeEventListener("afterprint", restore);
+  };
+  window.addEventListener("afterprint", restore);
+  window.print();
 }
 
 function DeleteCharacter({ id, name }: { id: string; name: string }) {
