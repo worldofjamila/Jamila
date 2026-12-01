@@ -132,6 +132,6 @@ a.card.story,.thumbs a.card{color:inherit;text-decoration:none;position:relative
 .mt-seal svg{width:24px;height:56px;color:#f3c7b8;fill:currentColor;opacity:.85}
 
 /* Logo et nom « Jamila » plus grands dans l'en-tête */
-.hd .brand{font-size:30px!important;gap:14px!important;letter-spacing:.06em}
-.hd .brand svg{width:24px!important;height:58px!important}
-@media (max-width:760px){.hd .brand{font-size:22px!important}.hd .brand svg{width:17px!important;height:42px!important}}
+.hd .brand{font-size:42px!important;gap:18px!important;letter-spacing:.06em}
+.hd .brand svg{width:32px!important;height:78px!important}
+@media (max-width:760px){.hd .brand{font-size:23px!important;gap:8px!important}.hd .brand svg{width:20px!important;height:50px!important}}
