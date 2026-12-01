@@ -1,7 +1,9 @@
 "use client";
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, useEditorState, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
+import { TableKit } from "@tiptap/extension-table";
+import { Postit } from "@/components/editor/Postit";
 import { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { Icon } from "@/components/icons";
 import { mediaUrl } from "@/lib/media";
@@ -28,7 +30,12 @@ export function RichText({ value, editable = false, folder, onSave, className = 
   });
 
   const editor = useEditor({
-    extensions: [StarterKit.configure({ heading: { levels: [3, 4] }, link: false }), Image.configure({ inline: false })],
+    extensions: [
+      StarterKit.configure({ heading: { levels: [3, 4] }, link: false }),
+      Image.configure({ inline: false }),
+      TableKit.configure({ table: { resizable: false, HTMLAttributes: { class: "gtable" } } }),
+      Postit,
+    ],
     content: value || (editable && placeholder ? `<p></p>` : value),
     editable,
     immediatelyRender: false,
@@ -60,6 +67,15 @@ export function RichText({ value, editable = false, folder, onSave, className = 
     [],
   );
 
+  const ctx = useEditorState({
+    editor,
+    selector: ({ editor: e }) => ({
+      inTable: !!e?.isActive("table"),
+      inPostit: !!e?.isActive("postit"),
+      side: (e?.getAttributes("postit").side as string) ?? "droite",
+    }),
+  }) ?? { inTable: false, inPostit: false, side: "droite" };
+
   if (!editor) return <div className={className} dangerouslySetInnerHTML={{ __html: "" }} />;
 
   const insertImage = async () => {
@@ -78,7 +94,7 @@ export function RichText({ value, editable = false, folder, onSave, className = 
   return (
     <>
       {editable && (
-        <div className="tool">
+        <div className="tool" onMouseDown={(e) => (e.target as HTMLElement).closest("button") && e.preventDefault()}>
           <button type="button" title="Gras" className={editor.isActive("bold") ? "on" : ""} onClick={() => editor.chain().focus().toggleBold().run()}>
             B
           </button>
@@ -100,7 +116,69 @@ export function RichText({ value, editable = false, folder, onSave, className = 
           <button type="button" title="Citation" className={editor.isActive("blockquote") ? "on" : ""} onClick={() => editor.chain().focus().toggleBlockquote().run()}>
             ❝
           </button>
+          <span className="sep" />
+          <button
+            type="button"
+            title="Insérer un tableau"
+            className={ctx.inTable ? "on" : ""}
+            onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+          >
+            ▦
+          </button>
+          <button
+            type="button"
+            title="Insérer un post-it"
+            className={ctx.inPostit ? "on" : ""}
+            onClick={() => (ctx.inPostit ? editor.chain().focus().cyclePostitColor().run() : editor.chain().focus().setPostit().run())}
+          >
+            <span className="tb-pi" />
+          </button>
           {toolbarExtra}
+          {ctx.inTable && (
+            <span className="tb-ctx">
+              <span className="tb-lbl">Tableau :</span>
+              <button type="button" title="Ajouter une ligne" onClick={() => editor.chain().focus().addRowAfter().run()}>
+                + ligne
+              </button>
+              <button type="button" title="Ajouter une colonne" onClick={() => editor.chain().focus().addColumnAfter().run()}>
+                + colonne
+              </button>
+              <button type="button" title="Supprimer la ligne" onClick={() => editor.chain().focus().deleteRow().run()}>
+                − ligne
+              </button>
+              <button type="button" title="Supprimer la colonne" onClick={() => editor.chain().focus().deleteColumn().run()}>
+                − colonne
+              </button>
+              <button type="button" title="Ligne d'en-tête" onClick={() => editor.chain().focus().toggleHeaderRow().run()}>
+                en-tête
+              </button>
+              <button type="button" title="Supprimer le tableau" onClick={() => editor.chain().focus().deleteTable().run()}>
+                ✕
+              </button>
+            </span>
+          )}
+          {ctx.inPostit && (
+            <span className="tb-ctx">
+              <span className="tb-lbl">Post-it :</span>
+              <button type="button" title="Changer la couleur" onClick={() => editor.chain().focus().cyclePostitColor().run()}>
+                couleur
+              </button>
+              <button
+                type="button"
+                title="Placer à gauche, à droite ou en pleine largeur"
+                onClick={() => {
+                  const order = ["droite", "gauche", "large"];
+                  const next = order[(order.indexOf(ctx.side) + 1) % order.length];
+                  editor.chain().focus().updateAttributes("postit", { side: next }).run();
+                }}
+              >
+                {ctx.side === "large" ? "pleine largeur" : `à ${ctx.side}`}
+              </button>
+              <button type="button" title="Retirer le post-it (garde le texte)" onClick={() => editor.chain().focus().unsetPostit().run()}>
+                ✕
+              </button>
+            </span>
+          )}
           <span className="small muted" style={{ marginLeft: "auto", alignSelf: "center", paddingRight: 8 }}>
             {status}
           </span>

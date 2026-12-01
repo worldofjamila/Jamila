@@ -147,3 +147,34 @@ a.card.story,.thumbs a.card{color:inherit;text-decoration:none;position:relative
 .navprog.on{opacity:1;animation:navprog 8s cubic-bezier(.1,.7,.2,1) forwards}
 @keyframes navprog{0%{width:0}10%{width:35%}40%{width:70%}100%{width:92%}}
 html.navwait,html.navwait a{cursor:progress}
+
+/* ---------- Éditeur : tableaux et post-it dans les pages ---------- */
+.ProseMirror table{width:100%;border-collapse:collapse;margin:18px 0;table-layout:fixed;background:#fbf6e9aa;box-shadow:0 1px 0 #14141422;font-size:.95em}
+.ProseMirror th,.ProseMirror td{border:1px solid #6b533255;padding:8px 12px;vertical-align:top;text-align:left;position:relative}
+.ProseMirror th{background:#3a2a17;color:#F1E3BE;font:600 .82em Cinzel,serif;letter-spacing:.06em}
+.ProseMirror th p,.ProseMirror td p{margin:0}
+.ProseMirror tr:nth-child(even) td{background:#efe2bf66}
+.ProseMirror .selectedCell::after{content:"";position:absolute;inset:0;background:#95B1C644;pointer-events:none}
+.ProseMirror .tableWrapper{overflow-x:auto;margin:18px 0}
+.ProseMirror .tableWrapper table{margin:0}
+
+.ProseMirror aside.pi-note{--pi:linear-gradient(180deg,#fbf0c4,#f3e19e);position:relative;background:linear-gradient(180deg,#0000 70%,#00000012),var(--pi);padding:22px 20px 14px;margin:14px 0 18px 24px;width:min(300px,45%);float:right;clear:right;transform:rotate(1.6deg);box-shadow:0 8px 14px -8px #14141466,0 1px 0 #14141422;font-family:Caveat,cursive;font-size:1.3em;line-height:1.25;color:#2a1d10}
+.ProseMirror aside.pi-note::before{content:"";position:absolute;top:-9px;left:50%;width:74px;height:20px;transform:translateX(-50%) rotate(-3deg);background:#f4ecd8cc;box-shadow:0 1px 2px #0002}
+.ProseMirror aside.pi-note p{margin:0 0 .3em}
+.ProseMirror aside.pi-note[data-side="gauche"]{float:left;clear:left;margin:14px 24px 18px 0;transform:rotate(-1.8deg)}
+.ProseMirror aside.pi-note[data-side="large"]{float:none;width:auto;margin:20px 6px;transform:rotate(-.5deg)}
+.ProseMirror aside.pi-note[data-color="bleu"]{--pi:linear-gradient(180deg,#d6e4ee,#c4d7e5)}
+.ProseMirror aside.pi-note[data-color="rose"]{--pi:linear-gradient(180deg,#f3d9d0,#e9c3b6)}
+.ProseMirror aside.pi-note[data-color="vert"]{--pi:linear-gradient(180deg,#e2ebcb,#d1ddb2)}
+.ProseMirror::after{content:"";display:block;clear:both}
+@media (max-width:760px){.ProseMirror aside.pi-note{float:none!important;width:auto;margin:16px 4px!important}}
+
+.tool .tb-pi{display:inline-block;width:14px;height:14px;background:#f3e19e;border:1px solid #6b5332;transform:rotate(-6deg);vertical-align:middle}
+.tool .tb-ctx{display:inline-flex;align-items:center;gap:2px;margin-left:8px;padding-left:8px;border-left:1px solid #6b533244;flex-wrap:wrap}
+.tool .tb-ctx button{width:auto!important;padding:0 8px!important;font:500 12px "EB Garamond",serif}
+.tool .tb-lbl{font:600 11px Cinzel,serif;color:#6b5332;margin-right:4px}
+/* Les post-it flottent à côté du texte : la page passe en mise en page « flux » quand elle en contient */
+.ProseMirror:has(> aside.pi-note){display:flow-root!important}
+.ProseMirror:has(> aside.pi-note) > *{margin-top:0;margin-bottom:14px}
+.ProseMirror th,.ProseMirror th *{color:#F1E3BE!important}
+.ProseMirror table p::first-letter{all:unset}
