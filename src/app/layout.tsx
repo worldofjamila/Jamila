@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import { SvgSprite } from "@/components/icons";
-import { NavProgress } from "@/components/NavProgress";
 import "./grimoire.css";
 import "./site.css";
 
@@ -26,9 +24,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <SvgSprite />
-        <Suspense fallback={null}>
-          <NavProgress />
-        </Suspense>
         {children}
       </body>
     </html>
