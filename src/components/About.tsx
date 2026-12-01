@@ -49,7 +49,7 @@ export function About({ body: b0, isMj }: { body: AboutBody; isMj: boolean }) {
       </div>
       <div className="g3">
         {BLOCKS.map((x) => (
-          <div key={x.k + ed} className="card pad" style={{ display: "grid", gap: 10, alignContent: "start" }}>
+          <div key={x.k + ed} className={`card pad about-pi ${x.k}`} style={{ display: "grid", gap: 10, alignContent: "start" }}>
             <div className="bigi">
               <svg>
                 <use href={`#${x.i}`} />
