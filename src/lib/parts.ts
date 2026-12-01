@@ -15,7 +15,7 @@ export const DEVISES: [string, string][] = [
   ["Les guerres passent mais, tel l'Or, nous durons", "Devise d'Awtara"],
   ["Différents par nature mais unis par savoir", "Devise de Kauh"],
   ["Deux crocs ; une mâchoire", "Devise d'Ost"],
-  ["Grandir sans rompre l'équilibre", "Devise de Kibba"],
+  ["Grandir sans rompre l'équilibre", "Devise de Kidda"],
 ];
 export const DEV_RARE: [string, string] = ["Discret mais robuste nous grandissons sans une bulle", "Devise de ..."];
 export const DEV_SECRET: [string, string] = [
