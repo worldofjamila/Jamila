@@ -6,7 +6,7 @@ Fabriqué avec Next.js (le site), Supabase (comptes, base de données, images) e
 
 ---
 
-## Mettre le site en ligne (gratuit, environ 20 minutes)
+## Mettre le site en ligne (gratuit, environ 20 minutes, plus le nom de domaine en option)
 
 Il faut trois comptes gratuits : **GitHub** (où vit le code), **Supabase** (la base de données) et **Vercel** (l'hébergement). Aucune carte bancaire n'est demandée.
 
@@ -58,6 +58,37 @@ Dans **Compte**, puis **Création de compte**, créez un compte par joueur (iden
 
 Dans **Gestion des comptes**, vous pouvez changer le profil d'un compte, affilier un personnage, réinitialiser un mot de passe oublié ou supprimer un compte.
 
+### Étape 6. Votre nom de domaine : worldofjamila.com
+
+L'adresse `…vercel.app` est gratuite et suffit pour jouer. Pour `worldofjamila.com`, il faut acheter le nom une fois par an.
+
+**Acheter le nom (environ 10 à 11 € par an)**
+
+- **Cloudflare Registrar** (<https://dash.cloudflare.com>, menu **Domain Registration**, puis **Register Domains**) vend le nom au prix coûtant, sans majoration au renouvellement. C'est en général le moins cher sur la durée.
+- **Porkbun** (<https://porkbun.com>) est une bonne alternative, au prix proche et très simple.
+- Évitez les offres « 1 € la première année » : le renouvellement est souvent bien plus cher. Regardez toujours le **prix de renouvellement**.
+- La protection des données personnelles (WHOIS privacy) est gratuite chez les deux : laissez-la activée.
+
+**Relier le nom au site**
+
+1. Dans Vercel, ouvrez le projet, puis **Settings**, **Domains**, et ajoutez `worldofjamila.com`. Acceptez la proposition d'ajouter aussi `www.worldofjamila.com` (redirigé vers l'adresse principale).
+2. Vercel affiche alors les enregistrements DNS à créer, en général :
+   - un enregistrement **A** pour `@` (le domaine nu) vers l'adresse IP indiquée par Vercel ;
+   - un enregistrement **CNAME** pour `www` vers la cible indiquée par Vercel.
+   Recopiez **exactement les valeurs affichées par Vercel**, elles peuvent varier d'un projet à l'autre.
+3. Chez votre registrar, ouvrez la gestion DNS du domaine et créez ces deux enregistrements.
+   - Chez **Cloudflare** : **DNS**, puis **Records**, **Add record**. Mettez le nuage orange sur **DNS only** (nuage gris) pour ces deux lignes, sinon Vercel ne peut pas valider le domaine ni créer le certificat HTTPS.
+   - Chez **Porkbun** : **Details**, puis **DNS Records**. Supprimez d'abord les enregistrements de « parking » proposés par défaut sur `@` et `www`.
+4. Revenez dans Vercel : au bout de quelques minutes (parfois jusqu'à une heure), le domaine passe en **Valid Configuration** et le cadenas HTTPS est créé automatiquement.
+
+**Indiquer la nouvelle adresse à Supabase**
+
+Dans Supabase, **Authentication**, puis **URL Configuration** :
+- **Site URL** : `https://worldofjamila.com`
+- **Redirect URLs** : ajoutez `https://worldofjamila.com/**` et `https://www.worldofjamila.com/**`.
+
+Le site n'envoie pas d'e-mails de connexion, donc ce réglage est surtout une précaution, mais il évite toute surprise plus tard. L'ancienne adresse `…vercel.app` continue de fonctionner.
+
 ---
 
 ## Bon à savoir
@@ -65,7 +96,7 @@ Dans **Gestion des comptes**, vous pouvez changer le profil d'un compte, affilie
 - **Mises à jour** : chaque modification du code envoyée sur GitHub met le site à jour automatiquement sur Vercel, en une à deux minutes.
 - **Mise en veille** : un projet Supabase gratuit se met en pause après **7 jours sans aucune visite**. Il suffit alors d'ouvrir le tableau de bord Supabase et de cliquer sur **Restore project** (rien n'est perdu). Une partie par semaine suffit à le garder éveillé.
 - **Limites gratuites** : 500 Mo de base de données et 1 Go d'images chez Supabase, largement assez pour un groupe de jeu. Le site réduit automatiquement les images importées (JPEG, 2 400 px au plus).
-- **Nom de domaine** : l'adresse `…vercel.app` est gratuite. Pour une adresse comme `jamila.fr`, il faut acheter le nom (environ 10 € par an) puis l'ajouter dans Vercel, **Settings**, **Domains**.
+- **Nom de domaine** : voir l'étape 6 pour utiliser `worldofjamila.com` au lieu de l'adresse `…vercel.app`.
 - **Sauvegarde** : dans Supabase, **Database**, puis **Backups** (l'offre gratuite ne garde pas d'historique : exportez de temps en temps les tables importantes depuis **Table Editor**, bouton « Export to CSV »).
 
 ## Qui voit quoi
