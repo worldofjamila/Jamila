@@ -46,6 +46,7 @@ export function CharacterList({ chars, names, players, stories, isMj, meId }: Pr
     setBusy(false);
     if (error) return setErr(error.message);
     router.push(`/personnages/${data.id}`);
+    router.refresh();
   }
 
   return (

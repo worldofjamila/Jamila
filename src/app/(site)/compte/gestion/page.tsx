@@ -1,8 +1,7 @@
-import { Denied, Shell } from "@/components/Shell";
+import { Denied } from "@/components/Shell";
 import { AccountTable } from "@/components/compte/AccountTable";
 import { requireMe } from "@/lib/auth";
 import { fullName } from "@/lib/media";
-import { compteSide } from "@/lib/side";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 
@@ -17,12 +16,12 @@ export default async function Gestion() {
     supabase.from("characters").select("id, firstname, lastname, player_id").order("sort").order("created_at"),
   ]);
   return (
-    <Shell me={me} part="compte" side={compteSide(me, "/compte/gestion")}>
+    <>
       <AccountTable
         meId={me.id}
         accounts={(profiles ?? []) as Profile[]}
         chars={(chars ?? []).map((c) => ({ id: c.id, name: fullName(c), player_id: c.player_id as string | null }))}
       />
-    </Shell>
+    </>
   );
 }

@@ -88,7 +88,7 @@ export function StoryPageEditor({ story, pages, page, nodes }: Props) {
           <div className="pagemeta">
             <label className="field">
               Titre
-              <input defaultValue={p.title} onBlur={(e) => e.target.value.trim() && e.target.value !== p.title && patch({ title: e.target.value.trim() }).then(() => router.refresh())} />
+              <input defaultValue={p.title} onBlur={(e) => e.target.value.trim() && e.target.value !== p.title && patch({ title: e.target.value.trim() }).then(() => router.refresh()).then(() => router.refresh())} />
             </label>
             <label className="field">
               Sous-titre

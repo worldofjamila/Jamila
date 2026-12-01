@@ -1,8 +1,7 @@
-import { Denied, Shell } from "@/components/Shell";
+import { Denied } from "@/components/Shell";
 import { CreateAccountForm } from "@/components/compte/CreateAccountForm";
 import { requireMe } from "@/lib/auth";
 import { fullName } from "@/lib/media";
-import { compteSide } from "@/lib/side";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Création de compte" };
@@ -13,7 +12,7 @@ export default async function Creation() {
   const supabase = await createClient();
   const { data: chars } = await supabase.from("characters").select("id, firstname, lastname, player_id").order("sort").order("created_at");
   return (
-    <Shell me={me} part="compte" side={compteSide(me, "/compte/creation")}>
+    <>
       <div className="crumb">
         Compte / <b>Création de compte</b>
       </div>
@@ -24,6 +23,6 @@ export default async function Creation() {
         </div>
       </div>
       <CreateAccountForm chars={(chars ?? []).filter((c) => !c.player_id).map((c) => ({ id: c.id, name: fullName(c) }))} />
-    </Shell>
+    </>
   );
 }

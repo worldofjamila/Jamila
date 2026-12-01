@@ -178,3 +178,16 @@ html.navwait,html.navwait a{cursor:progress}
 .ProseMirror:has(> aside.pi-note) > *{margin-top:0;margin-bottom:14px}
 .ProseMirror th,.ProseMirror th *{color:#F1E3BE!important}
 .ProseMirror table p::first-letter{all:unset}
+
+/* Aperçu pendant le chargement */
+.skel{display:grid;gap:14px;padding-top:4px;position:relative;animation:skin .25s ease-out both}
+.skel i{display:block;height:14px;border-radius:4px;background:linear-gradient(90deg,#6b533218 0%,#6b533233 40%,#6b533218 80%);background-size:300% 100%;animation:skshim 1.4s ease-in-out infinite}
+.skel .sk-crumb{width:180px;height:10px}
+.skel .sk-title{width:min(420px,70%);height:34px;margin-top:8px}
+.skel .sk-sub{width:min(300px,50%);height:12px}
+.skel .sk-body{display:grid;gap:12px;margin-top:22px;max-width:70ch}
+.skel .sk-body i.short{width:55%}.skel .sk-body i.mid{width:80%}
+.skel .sk-quill{position:absolute;right:8px;top:6px;font-size:26px;color:#6b5332;opacity:.6;animation:skquill 1.2s ease-in-out infinite alternate}
+@keyframes skshim{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@keyframes skquill{from{transform:translate(0,0) rotate(-8deg)}to{transform:translate(-14px,4px) rotate(6deg)}}
+@keyframes skin{from{opacity:0}to{opacity:1}}

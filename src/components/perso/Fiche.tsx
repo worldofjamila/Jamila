@@ -1,6 +1,7 @@
 "use client";
 /* Fiche de personnage (reprise de la maquette validée) + mode « En jeu » plein écran. */
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { portraitSvg } from "@/components/Art";
@@ -26,6 +27,7 @@ type Props = {
 const ROT = [-2.2, 1.6, -0.8, 2.4, -1.4];
 
 export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj, playerName, players, stories }: Props) {
+  const router = useRouter();
   const [c, setC] = useState(character);
   const [priv, setPriv] = useState(privInit);
   const [ed, setEd] = useState(false);
@@ -66,6 +68,7 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
         value={k === "lastname" ? c[k].toUpperCase() : c[k]}
         readOnly={!ed}
         onChange={(e) => save({ [k]: e.target.value } as Partial<Character>, 700)}
+        onBlur={() => (k === "lastname" || k === "firstname") && setTimeout(() => router.refresh(), 900)}
       />
     </label>
   );

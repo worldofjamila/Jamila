@@ -74,22 +74,20 @@ export function Shell({ me, part, side, id, children, noanim, bare, extraClass, 
   return bare ? section : <div className="win">{section}</div>;
 }
 
-/** Écran « Accès réservé ». */
-export function Denied({ me, part, msg }: { me: Profile; part: PartKey | "home"; msg: string }) {
+/** Écran « Accès réservé » (affiché dans la page, l'en-tête reste en place). */
+export function Denied({ msg }: { me?: Profile; part?: PartKey | "home"; msg: string }) {
   return (
-    <Shell me={me} part={part}>
-      <div className="deny">
-        <div className="bigi">
-          <svg>
-            <use href="#i-lock" />
-          </svg>
-        </div>
-        <h3 style={{ fontSize: 22 }}>Accès réservé</h3>
-        <p className="dmsg">{msg}</p>
-        <Link className="btn" href="/accueil">
-          Retour à l&apos;accueil
-        </Link>
+    <div className="deny">
+      <div className="bigi">
+        <svg>
+          <use href="#i-lock" />
+        </svg>
       </div>
-    </Shell>
+      <h3 style={{ fontSize: 22 }}>Accès réservé</h3>
+      <p className="dmsg">{msg}</p>
+      <Link className="btn" href="/accueil">
+        Retour à l&apos;accueil
+      </Link>
+    </div>
   );
 }
