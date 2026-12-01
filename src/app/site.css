@@ -212,7 +212,7 @@ html.navwait,html.navwait a{cursor:progress}
 }
 .psheet {
   position: relative; box-sizing: border-box; width: 210mm; height: 296mm; overflow: hidden;
-  flex-direction: column; gap: 9mm; padding: 17mm 17mm 12mm;
+  flex-direction: column; gap: 7.5mm; padding: 16mm 17mm 12mm;
   font: 10pt/1.3 "EB Garamond", Georgia, serif; color: #1d150c;
   background:
     radial-gradient(ellipse 90% 70% at 50% 40%, #fbf4e1 0%, #f4e7c6 70%, #ead8aa 100%);
@@ -256,11 +256,14 @@ html.navwait,html.navwait a{cursor:progress}
 .psheet .ps-mat thead th:not(:first-child) { border-bottom: 1pt solid var(--c) !important; padding-bottom: .6mm; }
 .psheet .ps-mat tbody th { text-align: right; padding-right: 2mm; width: 22mm; }
 .psheet .ps-mat thead th:first-child { width: 22mm; border: 0; }
-.psheet .ps-mat td { height: 12mm; padding: 0 2mm; background: #fffaf0; border: .4pt solid #c9b78f; border-left: 1.4pt solid var(--c); border-radius: 1mm; }
+.psheet .ps-mat td { height: 13mm; padding: .8mm 2mm 0; background: #fffaf0; border: .4pt solid #c9b78f; border-left: 1.4pt solid var(--c); border-radius: 1mm; }
 .psheet .ps-mat td { display: table-cell; }
 .psheet .ps-mat td > span { display: inline-block; font: 600 9.5pt "EB Garamond", serif; vertical-align: middle; width: 62%; }
 .psheet .ps-mat td > b { display: inline-block; width: 38%; text-align: right; font: 700 15pt Caveat, cursive; color: var(--c); vertical-align: middle; }
-.psheet .ps-mat td > b sup { font-size: 8pt; color: #b08a2a; margin-left: .4mm; }
+.psheet .ps-mat td > .ps-xp { display: flex; align-items: center; gap: 1mm; font: italic 7pt "EB Garamond", serif; color: #6b5332; margin-top: -.6mm; }
+.psheet .ps-mat td > .ps-xp i { display: grid; place-items: center; width: 2.6mm; height: 2.6mm; border: .5pt solid #3b2a14; border-radius: .4mm; background: #fffdf6; font: 700 7pt/1 sans-serif; font-style: normal; color: #fff; }
+.psheet .ps-mat td > .ps-xp.on { color: #8a6a1c; font-weight: 600; }
+.psheet .ps-mat td > .ps-xp.on i { background: #b08a2a; border-color: #6e5414; }
 .psheet .ps-mat td.xp { background: #fff3d0; border-color: #d8b860; border-left-color: var(--c); }
 .psheet .ps-mat td.no { background: none !important; border: 0 !important; box-shadow: none !important; }
 .psheet .ps-mat tr, .psheet .ps-mat thead, .psheet .ps-mat tbody { background: none !important; border: 0 !important; }

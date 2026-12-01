@@ -104,7 +104,7 @@ export function PrintSheet({ c, playerName }: { c: Character; playerName: string
 
       <section className="ps-sec">
         <h2>
-          <span>◆</span>Compétences <em>caractéristique + caractéristique · ✦ expérience +{EXP_BONUS}</em>
+          <span>◆</span>Compétences <em>caractéristique + caractéristique · exp. cochée : +{EXP_BONUS}</em>
         </h2>
         <table className="ps-mat">
           <thead>
@@ -127,10 +127,10 @@ export function PrintSheet({ c, playerName }: { c: Character; playerName: string
                   return (
                     <td key={cn} style={{ ["--c" as string]: cc }} className={on ? "xp" : ""}>
                       <span>{SKILLS[i][j]}</span>
-                      <b>
-                        {skillValue(c.stats, i, j, c.exp)}
-                        {on && <sup>✦</sup>}
-                      </b>
+                      <b>{skillValue(c.stats, i, j, c.exp)}</b>
+                      <em className={"ps-xp" + (on ? " on" : "")}>
+                        <i>{on ? "✓" : ""}</i>exp.{on && ` +${EXP_BONUS}`}
+                      </em>
                     </td>
                   );
                 })}
