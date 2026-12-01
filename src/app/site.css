@@ -90,18 +90,18 @@ a.card.story,.thumbs a.card{color:inherit;text-decoration:none;position:relative
 .fp-name{font:7cqw/1 Caveat,cursive;color:#2f3f6e;border-bottom:1px solid #6b533266;padding:0 6cqw .6cqh}
 
 /* Bas de la page d'accueil miniature, pendant l'animation : table des matières décorée */
-.mini-fill{display:flex;justify-content:center;padding:0 0 120px;color:#3a2a17;font-family:"IM Fell English",serif}
-.mtoc{position:relative;width:min(820px,58%);padding:30px 0 40px}
+.mini-fill{display:flex;justify-content:center;padding:0 0 60px;color:#3a2a17;font-family:"IM Fell English",serif}
+.mtoc{position:relative;width:min(700px,48%);padding:10px 0 20px;zoom:1.32}
 .mtoc svg{overflow:visible}
 .mtoc .fill{fill:currentColor}
-.mt-stain{position:absolute;width:280px;height:280px;right:-40px;top:-60px;fill:#8a5a2a;opacity:.09;filter:blur(1px)}
+.mt-stain{position:absolute;width:260px;height:260px;right:-40px;top:-20px;fill:#8a5a2a;opacity:.09;filter:blur(1px)}
 .mt-ring{position:absolute;width:230px;height:230px;left:-140px;bottom:30px;fill:none;stroke:#7a4b22;stroke-width:5;opacity:.13;stroke-dasharray:180 14 60 9}
 .mt-blot{position:absolute;width:70px;height:70px;right:40px;bottom:10px;fill:#1c1712;opacity:.78}
-.mt-head{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:34px}
+.mt-head{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:24px}
 .mt-head h4{font:600 42px Cinzel,serif;letter-spacing:.12em;margin:0;white-space:nowrap}
 .mt-flour{width:220px;height:30px;fill:none;stroke:#6b5332;stroke-width:2;stroke-linecap:round}
 .mt-flour.r{transform:scaleX(-1)}
-.mtoc ol{list-style:none;margin:0;padding:0;display:grid;gap:34px;position:relative}
+.mtoc ol{list-style:none;margin:0;padding:0;display:grid;gap:22px;position:relative}
 .mtoc li{position:relative;display:flex;align-items:center;gap:18px}
 .mt-ic{flex:none;width:58px;height:58px;border-radius:50%;background:#141414;display:grid;place-items:center;box-shadow:0 2px 0 #0003}
 .mt-ic svg{width:30px;height:30px;color:#F1E3BE;stroke:currentColor;fill:none}
@@ -110,23 +110,28 @@ a.card.story,.thumbs a.card{color:inherit;text-decoration:none;position:relative
 .mt-n em{font-size:21px;color:#6b5332}
 .mtoc li>i{flex:1;align-self:flex-end;margin-bottom:22px;border-bottom:3px dotted #6b533288}
 .mtoc li>b{font:600 32px Cinzel,serif;color:#6b5332;min-width:56px;text-align:right}
-.mt-note{position:absolute;font:26px/1.05 Caveat,cursive;color:#2f3f6e;width:220px;pointer-events:none}
-.mt-note.n0{right:-250px;top:-4px;transform:rotate(-6deg)}
-.mt-note.n1{left:-250px;top:4px;transform:rotate(4deg);color:#8a2b22;text-align:right}
-.mt-note.n2{right:-245px;top:10px;transform:rotate(-2deg)}
+.mt-note{position:absolute;font:26px/1.05 Caveat,cursive;color:#2f3f6e;width:190px;pointer-events:none}
+.mt-note.n0{right:-215px;top:-4px;transform:rotate(-6deg)}
+.mt-note.n1{left:-215px;top:4px;transform:rotate(4deg);color:#8a2b22;text-align:right}
+.mt-note.n2{right:-212px;top:10px;transform:rotate(-2deg)}
 .mt-arrow{position:absolute;right:-70px;top:34px;width:110px;height:55px;fill:none;stroke:#2f3f6e;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .mt-doodle{position:absolute;fill:none;stroke:#3a2a17;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 .mt-doodle text{font:600 14px Cinzel,serif;fill:#3a2a17;stroke:none}
-.mt-doodle.compass{width:120px;height:120px;left:-190px;top:-50px;transform:rotate(-12deg)}
-.mt-doodle.dragon{width:260px;height:130px;right:-40px;bottom:-110px;transform:rotate(-4deg)}
-.mt-doodle.sword{width:44px;height:150px;left:-150px;top:58%;transform:rotate(18deg)}
-.mt-doodle.stars{width:140px;height:70px;left:30%;bottom:-70px}
+.mt-doodle.compass{width:110px;height:110px;left:-175px;top:-10px;transform:rotate(-12deg)}
+.mt-doodle.dragon{width:240px;height:120px;right:-170px;bottom:-40px;transform:rotate(-4deg)}
+.mt-doodle.sword{width:44px;height:150px;left:-120px;top:58%;transform:rotate(18deg)}
+.mt-doodle.stars{width:140px;height:70px;left:34%;bottom:-40px}
 .mt-scrib{position:absolute;font:28px Caveat,cursive;color:#3a2a17;opacity:.82;white-space:nowrap}
-.mt-scrib.a{left:-40px;bottom:-60px;transform:rotate(-3deg);text-decoration:underline wavy #8a2b2299}
-.mt-scrib.b{left:-250px;bottom:30px;transform:rotate(-6deg);color:#8a2b22;font-size:25px}
+.mt-scrib.a{left:-10px;bottom:-34px;transform:rotate(-3deg);text-decoration:underline wavy #8a2b2299}
+.mt-scrib.b{left:-225px;bottom:30px;transform:rotate(-6deg);color:#8a2b22;font-size:25px}
 .mt-scrib.b s{text-decoration-thickness:3px}
 .mt-scrib.c{left:-70px;top:96px;font-size:40px;transform:rotate(-14deg);color:#2f3f6e}
-.mt-foot{display:flex;align-items:center;justify-content:flex-end;gap:22px;margin-top:46px}
+.mt-foot{display:flex;align-items:center;justify-content:flex-end;gap:22px;margin-top:26px}
 .mt-sign{font:italic 24px "IM Fell English",serif;color:#6b5332}
 .mt-seal{width:96px;height:96px;border-radius:47% 53% 50% 48%;background:radial-gradient(circle at 35% 30%,#c8443a,#8a1f1a 60%,#5c120f);box-shadow:0 3px 6px #0005,inset 0 -4px 8px #0004,0 0 0 6px #8a1f1a55;display:grid;place-items:center;transform:rotate(-8deg)}
 .mt-seal svg{width:24px;height:56px;color:#f3c7b8;fill:currentColor;opacity:.85}
+
+/* Logo et nom « Jamila » plus grands dans l'en-tête */
+.hd .brand{font-size:30px!important;gap:14px!important;letter-spacing:.06em}
+.hd .brand svg{width:24px!important;height:58px!important}
+@media (max-width:760px){.hd .brand{font-size:22px!important}.hd .brand svg{width:17px!important;height:42px!important}}

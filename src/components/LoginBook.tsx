@@ -109,7 +109,7 @@ export function LoginBook() {
     if (fill) {
       fill.style.marginTop = "0px";
       const top = fill.getBoundingClientRect().top - m.getBoundingClientRect().top;
-      fill.style.marginTop = Math.max(0, desk.clientHeight + 140 - top) + "px";
+      fill.style.marginTop = Math.max(0, desk.clientHeight + 70 - top) + "px";
     }
     m.style.height = py + fl.clientHeight / k + 40 + "px";
     m.style.left = -px * k + "px";
