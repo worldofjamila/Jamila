@@ -341,3 +341,18 @@ html.navwait,html.navwait a{cursor:progress}
 .ProseMirror section.tx-box[data-look="vitrail"] :is(h3,h4){color:#2f5a86}
 .ProseMirror.ProseMirror-focused section.tx-box:has(.ProseMirror-selectednode, :focus-within){outline:1px dashed #6b533288}
 @media (max-width:760px){.ProseMirror section.tx-box{float:none!important;width:auto!important;margin:16px 2px!important}}
+
+/* ---------- Images de page : taille et position ---------- */
+.rt img[data-size="25"]{width:25%}
+.rt img[data-size="33"]{width:33%}
+.rt img[data-size="50"]{width:50%}
+.rt img[data-size="75"]{width:75%}
+.rt img[data-size]:not([data-side]),.rt img[data-side="centre"]{margin:10px auto 16px}
+.rt img[data-side="gauche"]{float:left;clear:left;margin:4px 22px 14px 0;transform:rotate(-1deg)}
+.rt img[data-side="droite"]{float:right;clear:right;margin:4px 0 14px 22px;transform:rotate(1deg)}
+.rt img[data-side="gauche"]:not([data-size]),.rt img[data-side="droite"]:not([data-size]){width:50%}
+.ProseMirror:has(> img[data-side], > p > img[data-side]){display:flow-root!important}
+.ProseMirror:has(> img[data-side]) > *{margin-top:0;margin-bottom:14px}
+.rt img{cursor:default}
+.ProseMirror[contenteditable="true"] img{cursor:grab}
+@media (max-width:760px){.rt img[data-side]{float:none!important;width:auto!important;max-width:100%;margin:12px auto!important;transform:none}}

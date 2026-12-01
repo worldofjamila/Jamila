@@ -1,7 +1,7 @@
 "use client";
 import { useEditor, useEditorState, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Image from "@tiptap/extension-image";
+import { PageImage, IMG_SIDES, IMG_SIDE_LABELS, IMG_SIZES } from "@/components/editor/PageImage";
 import { TableKit } from "@tiptap/extension-table";
 import { Postit } from "@/components/editor/Postit";
 import { Encadre, ENCADRE_LABELS, ENCADRE_SIDES, ENCADRE_STYLES, SIDE_LABELS } from "@/components/editor/Encadre";
@@ -35,7 +35,7 @@ export function RichText({ value, editable = false, folder, onSave, className = 
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [3, 4] }, link: false }),
-      Image.configure({ inline: false }),
+      PageImage.configure({ inline: false }),
       TableKit.configure({ table: { resizable: false, HTMLAttributes: { class: "gtable" } } }),
       Postit,
       Encadre,
@@ -85,8 +85,11 @@ export function RichText({ value, editable = false, folder, onSave, className = 
       boxSide: (e?.getAttributes("encadre").side as string) ?? "large",
       align: (["center", "right", "justify"].find((a) => e?.isActive({ textAlign: a })) ?? "left") as string,
       size: (e?.getAttributes("textStyle").fontSize as string) ?? "",
+      inImg: !!e?.isActive("image"),
+      imgSize: (e?.getAttributes("image").size as string) ?? "",
+      imgSide: (e?.getAttributes("image").side as string) ?? "centre",
     }),
-  }) ?? { inTable: false, inPostit: false, side: "droite", inBox: false, boxLook: "cadre", boxSide: "large", align: "left", size: "" };
+  }) ?? { inTable: false, inPostit: false, side: "droite", inBox: false, boxLook: "cadre", boxSide: "large", align: "left", size: "", inImg: false, imgSize: "", imgSide: "centre" };
 
   if (!editor) return <div className={className} dangerouslySetInnerHTML={{ __html: "" }} />;
 
@@ -217,6 +220,22 @@ export function RichText({ value, editable = false, folder, onSave, className = 
                 {ctx.side === "large" ? "pleine largeur" : `à ${ctx.side}`}
               </button>
               <button type="button" title="Retirer le post-it (garde le texte)" onClick={() => editor.chain().focus().unsetPostit().run()}>
+                ✕
+              </button>
+            </span>
+          )}
+          {ctx.inImg && (
+            <span className="tb-ctx">
+              <span className="tb-lbl">Image :</span>
+              {IMG_SIZES.map((z) => (
+                <button key={z} type="button" title={`Largeur ${z} %`} className={(ctx.imgSize || "100") === z ? "on" : ""} onClick={() => editor.chain().focus().updateAttributes("image", { size: z === "100" ? null : z }).run()}>
+                  {z === "33" ? "⅓" : z === "25" ? "¼" : z === "50" ? "½" : z === "75" ? "¾" : "max"}
+                </button>
+              ))}
+              <button type="button" title="Changer la position" onClick={() => editor.chain().focus().updateAttributes("image", { side: next(IMG_SIDES, ctx.imgSide) }).run()}>
+                {IMG_SIDE_LABELS[ctx.imgSide] ?? ctx.imgSide}
+              </button>
+              <button type="button" title="Supprimer l'image" onClick={() => editor.chain().focus().deleteSelection().run()}>
                 ✕
               </button>
             </span>
