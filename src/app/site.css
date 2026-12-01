@@ -356,3 +356,18 @@ html.navwait,html.navwait a{cursor:progress}
 .rt img{cursor:default}
 .ProseMirror[contenteditable="true"] img{cursor:grab}
 @media (max-width:760px){.rt img[data-side]{float:none!important;width:auto!important;max-width:100%;margin:12px auto!important;transform:none}}
+
+/* ---------- Pages de l'encyclopédie : texte sur toute la largeur ---------- */
+.arti .prose{max-width:none}
+
+/* ---------- Gestion des rubriques ---------- */
+.rub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;align-items:start}
+.rub-h{font:600 15px Cinzel,serif;margin:0 0 12px}
+.rub-list,.rub-pages{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rub-list li{display:grid;grid-template-columns:1fr auto auto auto auto;gap:6px;align-items:center}
+.rub-list input,.rub-add input,.rub-pages select{font:500 15px "EB Garamond",serif;padding:6px 10px;border:1px solid #6b533255;border-radius:6px;background:#fffaf0;color:#1d150c;min-width:0}
+.rub-list input{font:600 15px Cinzel,serif}
+.rub-add{display:flex;gap:8px;margin-top:14px}
+.rub-add input{flex:1}
+.rub-pages li{display:grid;grid-template-columns:1fr minmax(140px,45%);gap:10px;align-items:center;padding:4px 0;border-bottom:1px dotted #a88d5f88}
+.form select{font:inherit;padding:8px 10px;border:1px solid #6b533255;border-radius:6px;background:#fffaf0}

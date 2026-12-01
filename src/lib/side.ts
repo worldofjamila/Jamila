@@ -6,15 +6,36 @@ import type { Profile } from "@/lib/types";
 
 export async function encSide(me: Profile): Promise<SideItem[]> {
   const supabase = await createClient();
-  const { data: pages } = await supabase.from("enc_pages").select("slug, title").order("sort").order("title");
+  const [res, { data: sections }] = await Promise.all([
+    supabase.from("enc_pages").select("slug, title, section_id").order("sort").order("title"),
+    supabase.from("enc_sections").select("id, title").order("sort").order("created_at"),
+  ]);
+  // Tant que le script des rubriques n'a pas été lancé dans Supabase, la colonne section_id n'existe pas.
+  let pages: { slug: string; title: string; section_id: string | null }[] | null = res.data;
+  if (res.error) {
+    const { data } = await supabase.from("enc_pages").select("slug, title").order("sort").order("title");
+    pages = (data ?? []).map((p) => ({ ...p, section_id: null }));
+  }
   const items: SideItem[] = [
     { h: "Encyclopédie" },
     { t: "Carte", href: "/encyclopedie/carte", i: "i-pin" },
     { t: "Frise chronologique", href: "/encyclopedie/frise", i: "i-time" },
-    { h: "Pages" },
-    ...(pages ?? []).map((p) => ({ t: p.title, href: `/encyclopedie/pages/${p.slug}`, i: "i-doc" })),
   ];
-  if (me.role === "mj") items.push({ t: "Nouvelle page", href: "/encyclopedie/nouvelle", i: "i-plus" });
+  const link = (p: { slug: string; title: string }): SideItem => ({ t: p.title, href: `/encyclopedie/pages/${p.slug}`, i: "i-doc" });
+  const ids = new Set((sections ?? []).map((x) => x.id));
+  for (const sec of sections ?? []) {
+    const list = (pages ?? []).filter((p) => p.section_id === sec.id);
+    if (!list.length && me.role !== "mj") continue;
+    items.push({ h: sec.title }, ...list.map(link));
+  }
+  const loose = (pages ?? []).filter((p) => !p.section_id || !ids.has(p.section_id));
+  if (loose.length) items.push({ h: sections?.length ? "Autres pages" : "Pages" }, ...loose.map(link));
+  if (me.role === "mj")
+    items.push(
+      { h: "Gestion" },
+      { t: "Nouvelle page", href: "/encyclopedie/nouvelle", i: "i-plus" },
+      { t: "Gérer les rubriques", href: "/encyclopedie/rubriques", i: "i-edit" },
+    );
   return items;
 }
 
