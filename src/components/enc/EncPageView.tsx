@@ -113,18 +113,6 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
         </article>
         <aside className={edit ? "card pad info" : "info sheets"}>
           {edit ? <InfoboxEditor rows={p.infobox} onSave={(infobox) => patch({ infobox })} /> : <InfoView rows={p.infobox} />}
-          <section className="info-g">
-            <h3>Voir aussi</h3>
-            <p className="small" style={{ margin: "8px 0 0" }}>
-              <Link href="/encyclopedie/carte" style={{ textDecoration: "underline" }}>
-                Carte
-              </Link>
-              ,{" "}
-              <Link href="/encyclopedie/frise" style={{ textDecoration: "underline" }}>
-                Frise
-              </Link>
-            </p>
-          </section>
           {headings.length > 0 && (
             <section className="info-g">
               <h3>Sur cette page</h3>
