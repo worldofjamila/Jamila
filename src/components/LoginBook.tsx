@@ -324,8 +324,11 @@ export function LoginBook() {
                     <svg className="fp-logo" viewBox="0 0 60 142">
                       <use href="#logo" />
                     </svg>
-                    <b className="fp-t">Jamila</b>
-                    <i className="fp-s">Grimoire de campagne</i>
+                    <b className="fp-t">
+                      <small>Le monde de</small>
+                      Jamila
+                    </b>
+                    <i className="fp-s">Codex</i>
                     <span className="fp-orn">❦</span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img className="fp-map" src="/tex/world.jpg" alt="" />
@@ -354,8 +357,11 @@ export function LoginBook() {
                     <svg className="emb" viewBox="0 0 60 142">
                       <use href="#logo" />
                     </svg>
-                    <div className="wm">JAMILA</div>
-                    <div className="sub">Grimoire de campagne</div>
+                    <div className="wm">
+                      <small>Le monde de</small>
+                      JAMILA
+                    </div>
+                    <div className="sub">Codex</div>
                     <form className="plate" onSubmit={submit}>
                       <label htmlFor="lid">
                         Identifiant

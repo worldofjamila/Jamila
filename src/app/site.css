@@ -387,3 +387,9 @@ html.navwait,html.navwait a{cursor:progress}
 .info.sheets .info-g:nth-child(3n)::before{background:radial-gradient(circle at 35% 30%,#fbe7a8,#c99a2e 45%,#7a5a14)}
 .info.sheets .info-g::after{content:"";position:absolute;left:calc(50% - 1px);top:-1px;width:3px;height:6px;background:#0002;border-radius:2px;filter:blur(1px)}
 .info.sheets .info-g h3{margin-top:0}
+
+/* ---------- Couverture : « Le monde de Jamila » · Codex ---------- */
+.wm small,.fp-t small{display:block;font-size:.42em;letter-spacing:.28em;margin-bottom:.25em;font-weight:600}
+.wm small{margin-bottom:.3em}
+.sub{letter-spacing:.32em;text-transform:uppercase;font-style:normal!important;font-size:13px!important;font-family:Cinzel,serif!important}
+.fp-s{letter-spacing:.3em;text-transform:uppercase;font-style:normal}
