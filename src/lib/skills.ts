@@ -17,6 +17,19 @@ export const SKILLS: (string | undefined)[][] = [
 
 export const EXP_BONUS = 15;
 
+/** Bonus ou malus propre à une case, rangé dans la liste « exp » sous la forme « m:0-3:+5 ». */
+export function skillMod(exp: string[], i: number, j: number) {
+  const tag = `m:${i}-${j}:`;
+  const m = exp.find((x) => x.startsWith(tag));
+  return m ? parseInt(m.slice(tag.length), 10) || 0 : 0;
+}
+
+export function withSkillMod(exp: string[], i: number, j: number, v: number) {
+  const tag = `m:${i}-${j}:`;
+  const rest = exp.filter((x) => !x.startsWith(tag));
+  return v ? [...rest, `${tag}${v > 0 ? "+" : ""}${v}`] : rest;
+}
+
 export function skillValue(stats: number[], i: number, j: number, exp: string[]) {
-  return (stats[i] ?? 0) + (stats[j] ?? 0) + (exp.includes(`${i}-${j}`) ? EXP_BONUS : 0);
+  return (stats[i] ?? 0) + (stats[j] ?? 0) + (exp.includes(`${i}-${j}`) ? EXP_BONUS : 0) + skillMod(exp, i, j);
 }

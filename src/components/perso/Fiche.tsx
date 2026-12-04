@@ -9,7 +9,7 @@ import { Icon } from "@/components/icons";
 import { COINS, CoinIcon, type CoinKey } from "@/components/perso/coins";
 import { createClient } from "@/lib/supabase/client";
 import { fullName, mediaUrl } from "@/lib/media";
-import { EXP_BONUS, SKILLS, STATS, skillValue } from "@/lib/skills";
+import { EXP_BONUS, SKILLS, STATS, skillMod, skillValue, withSkillMod } from "@/lib/skills";
 import { pickFile, uploadImage } from "@/lib/upload";
 import { PrintSheet } from "@/components/perso/PrintSheet";
 import type { Character, CharacterPrivate } from "@/lib/types";
@@ -322,13 +322,36 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
                   {STATS.map(([cn, cc], j) => {
                     if (j < i) return <td key={cn} className="no" />;
                     const k = `${i}-${j}`,
-                      on = c.exp.includes(k);
+                      on = c.exp.includes(k),
+                      mod = skillMod(c.exp, i, j);
                     return (
                       <td key={cn} style={{ ["--c" as string]: cc }} className={on ? "xpon" : ""}>
                         <b>{SKILLS[i][j]}</b>
                         <i>{i === j ? `${rn} ×2` : `${rn} + ${cn}`}</i>
                         <em>{skillValue(c.stats, i, j, c.exp)}</em>
                         {on && <sup>+{EXP_BONUS}</sup>}
+                        {mod !== 0 && !ed && (
+                          <span className={"fx-mod " + (mod > 0 ? "up" : "down")} title={mod > 0 ? "Bonus" : "Malus"}>
+                            {mod > 0 ? `+${mod}` : `−${-mod}`}
+                          </span>
+                        )}
+                        {ed && (
+                          <label className="fx-modin" title="Bonus (+) ou malus (−) pour cette case seulement">
+                            ±
+                            <input
+                              type="number"
+                              min={-99}
+                              max={99}
+                              defaultValue={mod || ""}
+                              placeholder="0"
+                              aria-label={`Bonus ou malus : ${SKILLS[i][j]}`}
+                              onChange={(e) => {
+                                const v = e.target.value === "" ? 0 : parseInt(e.target.value, 10);
+                                if (!Number.isNaN(v)) save({ exp: withSkillMod(c.exp, i, j, Math.max(-99, Math.min(99, v))) });
+                              }}
+                            />
+                          </label>
+                        )}
                         <label className="xp">
                           <input
                             type="checkbox"

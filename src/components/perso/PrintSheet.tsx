@@ -1,7 +1,7 @@
 /* Fiche imprimable (PDF) : une page A4, invisible à l'écran. */
 import { portraitSvg } from "@/components/Art";
 import { fullName, mediaUrl } from "@/lib/media";
-import { EXP_BONUS, SKILLS, STATS, skillValue } from "@/lib/skills";
+import { EXP_BONUS, SKILLS, STATS, skillMod, skillValue } from "@/lib/skills";
 import type { Character } from "@/lib/types";
 
 const Flourish = () => (
@@ -125,12 +125,14 @@ export function PrintSheet({ c, playerName }: { c: Character; playerName: string
                 {STATS.map(([cn, cc], j) => {
                   if (j < i) return <td key={cn} className="no" />;
                   const on = c.exp.includes(`${i}-${j}`);
+                  const mod = skillMod(c.exp, i, j);
                   return (
                     <td key={cn} style={{ ["--c" as string]: cc }} className={on ? "xp" : ""}>
                       <span>{SKILLS[i][j]}</span>
                       <b>{skillValue(c.stats, i, j, c.exp)}</b>
                       <em className={"ps-xp" + (on ? " on" : "")}>
                         <i>{on ? "✓" : ""}</i>exp.{on && ` +${EXP_BONUS}`}
+                        {mod !== 0 && <span className={"ps-mod " + (mod > 0 ? "up" : "down")}>{mod > 0 ? `+${mod}` : `−${-mod}`}</span>}
                       </em>
                     </td>
                   );
