@@ -14,7 +14,7 @@ insert into public.eras (name, start_year, end_year, color, kind) values
   ('L''Étude Magique', 5, 167, '#5f8a4a', 'ere'),
   ('L''Ère des changements', 169, 233, '#5f8a4a', 'ere'),
   ('La Grande Paix', 234, 400, '#5f8a4a', 'ere'),
-  ('La grande Révolte', 401, 435, '#5f8a4a', 'ere'),
+  ('La Grande Révolte', 401, 435, '#5f8a4a', 'ere'),
   ('La Reconstruction', 436, 620, '#5f8a4a', 'ere'),
   ('La Nouvelle Ère', 621, 700, '#5f8a4a', 'ere'),
   ('Bataille de l''Exode', -156, -106, '#9b2a24', 'guerre'),
@@ -22,7 +22,7 @@ insert into public.eras (name, start_year, end_year, color, kind) values
   ('La Guerre du Goulet', 214, 233, '#9b2a24', 'guerre'),
   ('La Grande oppression Udur', 258, 296, '#9b2a24', 'guerre'),
   ('La Bataille des Océans', 376, 417, '#9b2a24', 'guerre'),
-  ('La bataille d''Anagoras', 403, 407, '#9b2a24', 'guerre'),
+  ('La Bataille d''Anagoras', 403, 407, '#9b2a24', 'guerre'),
   ('La Chasse des Nobles', 409, 415, '#9b2a24', 'guerre'),
   ('Les Batailles des Lois', 417, 430, '#9b2a24', 'guerre'),
   ('Guerre des Ouvriers', 522, 560, '#9b2a24', 'guerre'),
@@ -40,25 +40,35 @@ insert into public.eras (name, start_year, end_year, color, kind) values
   ('La Question', 455, 459, '#8a8580', 'regne'),
   ('???', 623, 700, '#8a8580', 'regne');
 
+-- Corrections d'orthographe (si une version précédente de ce script a déjà été lancée)
+update public.events set title = 'Naissance des 8 Sublimés' where title = 'Naissance des 8 Sublimé';
+update public.events set title = 'Le Bûcher d''Aagrid' where title = 'Le Bûché d''Aagrid';
+update public.events set title = 'Découverte du monde sous-marin' where title = 'Découvert du monde sous-marin';
+update public.events set title = 'Naissance d''Igoris' where title = 'Naissance de Igoris';
+update public.events set title = 'Naissance d''Amariwik' where title = 'Naissance Amariwik';
+update public.events set title = 'Naissance d''Iiomos Udur' where title = 'Naissance Iiomos Udur';
+update public.events set title = 'Naissance de Raja Inoski' where title = 'Naissance Raja Inoski';
+update public.events set title = 'Alliance entre le Nord et Jamila' where title = 'Alliance entre Le Nord et Jamila';
+
 -- 3. Événements : on met à jour ceux qui existent déjà (même titre : la description, l'image et la page liée sont gardées)
 --    et on ajoute les autres. Les événements absents du document ne sont pas supprimés.
 create temp table _ev (year int, title text, category text, highlight boolean) on commit drop;
 insert into _ev values
   (-289, 'Naissance du Maître', 'Naissance', false),
-  (-258, 'Naissance des 8 Sublimé', 'Naissance', false),
+  (-258, 'Naissance des 8 Sublimés', 'Naissance', false),
   (-256, 'Naissance de Goberul', 'Naissance', false),
   (-246, 'Naissance de Vakrham', 'Naissance', false),
   (-244, 'Naissance de Luxurius', 'Naissance', false),
-  (-166, 'Naissance Amariwik', 'Naissance', false),
+  (-166, 'Naissance d''Amariwik', 'Naissance', false),
   (-115, 'Renaissance du Maître', 'Naissance', false),
   (-59, 'Naissance de Barus', 'Naissance', false),
-  (-10, 'Naissance de Igoris', 'Naissance', false),
+  (-10, 'Naissance d''Igoris', 'Naissance', false),
   (-7, 'Naissance d''Achivas', 'Naissance', false),
   (67, 'Naissance de Lyio Keka', 'Naissance', false),
   (75, 'Naissance d''Aagrid', 'Naissance', false),
   (152, 'Naissance de Traguehr', 'Naissance', false),
-  (234, 'Naissance Iiomos Udur', 'Naissance', false),
-  (292, 'Naissance Raja Inoski', 'Naissance', false),
+  (234, 'Naissance d''Iiomos Udur', 'Naissance', false),
+  (292, 'Naissance de Raja Inoski', 'Naissance', false),
   (309, 'Naissance de Minio', 'Naissance', false),
   (379, 'Naissance d''Amanda', 'Naissance', false),
   (400, 'Naissance de Noémie Riopsé', 'Naissance', false),
@@ -67,11 +77,11 @@ insert into _ev values
   (540, 'Naissance de Béhéthor', 'Naissance', false),
   (27, 'Création de la Ryme et de l''Anti-Ryme', 'Histoire', false),
   (31, 'Mise en place des lois du Rites', 'Histoire', false),
-  (90, 'Le Bûché d''Aagrid', 'Histoire', false),
+  (90, 'Le Bûcher d''Aagrid', 'Histoire', false),
   (96, 'La Cristallisation', 'Histoire', false),
   (122, 'Création de la Tour des Créateurs', 'Histoire', false),
   (170, 'Découverte des terres du Nord', 'Histoire', false),
-  (185, 'Alliance entre Le Nord et Jamila', 'Histoire', false),
+  (185, 'Alliance entre le Nord et Jamila', 'Histoire', false),
   (203, 'Apparition des 5 artéfacts', 'Histoire', false),
   (258, 'Découverte du premier Métamorphe', 'Histoire', false),
   (291, 'Découverte de l''ivoire', 'Histoire', false),
@@ -83,7 +93,7 @@ insert into _ev values
   (469, 'Alliance entre Jamila et le peuple Udur', 'Histoire', false),
   (521, 'Alliance entre Jamila et le peuple Fukah', 'Histoire', false),
   (557, 'Création de l''ordre des Pirates', 'Histoire', false),
-  (583, 'Découvert du monde sous-marin', 'Histoire', false),
+  (583, 'Découverte du monde sous-marin', 'Histoire', false),
   (623, 'Mort de Raja Inoski', 'Histoire', false),
   (-234, 'L''Explosion de Codiran', 'Grand événement', false),
   (-105, 'Création des Beaux-Parleurs', 'Grand événement', false),
