@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Icon, Logo } from "@/components/icons";
-import { SignOut } from "@/components/SignOut";
-import { PARTS, type PartKey } from "@/lib/parts";
-import { ROLE_LABEL, initials } from "@/lib/media";
+import { SiteHeader } from "@/components/frame/Frame";
+import { Icon } from "@/components/icons";
+import type { PartKey } from "@/lib/parts";
 import type { Profile } from "@/lib/types";
 
 export type SideItem =
@@ -24,33 +23,10 @@ type Props = {
 
 /** Le livre ouvert : en-tête (logo, parties, profil), sommaire à gauche, contenu à droite. */
 export function Shell({ me, part, side, id, children, noanim, bare, extraClass, style }: Props) {
-  const [roleLabel, roleClass] = ROLE_LABEL[me.role];
   const section = (
       <section className={`scr on${noanim ? " noanim" : ""}${extraClass ? " " + extraClass : ""}`} id={id} data-part={part} style={style}>
         <div className={`lay${side ? "" : " noside"}`}>
-          <div className="hd">
-            <Link className="brand" href="/accueil">
-              <Logo style={{ width: 15, height: 36 }} />
-              Jamila
-            </Link>
-            <nav className="nav" aria-label="Parties">
-              {PARTS.filter((p) => p.roles.includes(me.role)).map((p) => (
-                <Link key={p.k} href={p.href} className={p.k === part ? "cur" : ""}>
-                  <svg>
-                    <use href={`#${p.i}`} />
-                  </svg>
-                  <span>{p.n}</span>
-                </Link>
-              ))}
-            </nav>
-            <div className="me">
-              <span className={`rb ${roleClass}`}>{roleLabel}</span>
-              <div className="av uav" title={me.display_name}>
-                {initials(me.display_name)}
-              </div>
-              <SignOut />
-            </div>
-          </div>
+          <SiteHeader me={me} part={part ?? "home"} />
           {side && (
             <nav className="side" aria-label="Sous-pages">
               {side.map((x, i) =>
