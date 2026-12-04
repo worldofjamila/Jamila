@@ -521,7 +521,7 @@ html.navwait,html.navwait a{cursor:progress}
   html body .scr[data-part]>.lay::after,html body .lay::after{left:12px!important;right:3px!important;top:4px!important;bottom:4px!important}
 
   /* En-tête : marque + compte ; navigation en barre fixe en bas d'écran */
-  .lay>.hd.hd2{grid-template-columns:minmax(0,1fr) auto!important;padding:8px 10px 6px!important;align-items:center!important}
+  .lay>.hd.hd2{grid-template-columns:minmax(0,1fr) auto!important;padding:8px 10px 6px!important;align-items:center!important;z-index:50!important}
   .lay>.hd.hd2 .hd-r{grid-row:1!important;grid-column:2!important;align-self:center}
   .lay>.hd.hd2 .hd-r .me{gap:8px}
   .lay>.hd.hd2 .brand{padding-bottom:0}
@@ -532,7 +532,7 @@ html.navwait,html.navwait a{cursor:progress}
   .lay>.hd.hd2 :is(.nav-main,.nav-sub) a svg{width:22px!important;height:22px!important}
   .lay>.hd.hd2 :is(.nav-main,.nav-sub) a span{display:block!important;font:600 9.5px Cinzel,serif!important;letter-spacing:.02em;text-transform:none;white-space:nowrap}
   .lay>.hd.hd2 :is(.nav-main,.nav-sub) a.cur{background:linear-gradient(180deg,#95B1C655,#95B1C622)!important;box-shadow:inset 0 3px 0 #4e7392}
-  html body .win{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  html body .win:has(> section.scr){perspective:none!important;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 
   /* Sommaire : une rangée d'onglets qu'on fait défiler du doigt */
   html body .scr[data-part]>.lay>.side,html body .lay>.side,html body .side{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;padding:8px 8px!important;margin:0!important;height:auto!important;min-height:0!important;scroll-snap-type:x proximity;scrollbar-width:none;align-items:center}
