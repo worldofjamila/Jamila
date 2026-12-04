@@ -53,7 +53,8 @@ export function PrintSheet({ c, playerName }: { c: Character; playerName: string
     ["Religion", c.religion],
   ];
   const pos = c.aptitudes.filter((a) => a.k === "p");
-  const neg = c.aptitudes.filter((a) => a.k !== "p");
+  const neg = c.aptitudes.filter((a) => a.k === "n");
+  const comp = c.aptitudes.filter((a) => a.k === "c");
   const today = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
   return (
@@ -171,6 +172,10 @@ export function PrintSheet({ c, playerName }: { c: Character; playerName: string
             <div className="n">
               <h3>Négatives</h3>
               {neg.length ? <ul>{neg.map((a, i) => <li key={i}>{a.n}</li>)}</ul> : <p className="ps-none">Aucune</p>}
+            </div>
+            <div className="c">
+              <h3>Compétences</h3>
+              {comp.length ? <ul>{comp.map((a, i) => <li key={i}>{a.n}</li>)}</ul> : <p className="ps-none">Aucune</p>}
             </div>
           </div>
         </section>

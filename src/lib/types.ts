@@ -84,7 +84,7 @@ export type StoryPage = {
   updated_at: string;
 };
 
-export type Aptitude = { n: string; k: "p" | "n" };
+export type Aptitude = { n: string; k: "p" | "n" | "c" };
 
 export type Character = {
   id: string;

@@ -25,6 +25,8 @@ type Props = {
   stories: { id: string; title: string }[];
 };
 
+const APT_LABEL: Record<string, string> = { p: "Positive", n: "Négative", c: "Compétence" };
+
 const ROT = [-2.2, 1.6, -0.8, 2.4, -1.4];
 
 export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj, playerName, players, stories }: Props) {
@@ -35,7 +37,7 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
   const [play, setPlay] = useState(false);
   const [err, setErr] = useState("");
   const [aptName, setAptName] = useState("");
-  const [aptKind, setAptKind] = useState<"p" | "n">("p");
+  const [aptKind, setAptKind] = useState<"p" | "n" | "c">("p");
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const supabase = createClient();
 
@@ -350,6 +352,7 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
           <em className="fx-leg">
             <b className="p">Positive</b>
             <b className="n">Négative</b>
+            <b className="c">Compétence</b>
           </em>
         </div>
         <div className="fx-apt">
@@ -362,9 +365,9 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
                     type="button"
                     className={`fx-k ${a.k}`}
                     disabled={!ed}
-                    onClick={() => save({ aptitudes: c.aptitudes.map((x, j) => (j === i ? { ...x, k: x.k === "p" ? "n" : "p" } : x)) }, 0)}
+                    onClick={() => save({ aptitudes: c.aptitudes.map((x, j) => (j === i ? { ...x, k: x.k === "p" ? "n" : x.k === "n" ? "c" : "p" } : x)) }, 0)}
                   >
-                    {a.k === "p" ? "Positive" : "Négative"}
+                    {APT_LABEL[a.k] ?? "Positive"}
                   </button>
                   <button type="button" className="fx-x" aria-label="Retirer" onClick={() => save({ aptitudes: c.aptitudes.filter((_, j) => j !== i) }, 0)}>
                     ×
@@ -385,9 +388,10 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
             }}
           >
             <input value={aptName} onChange={(e) => setAptName(e.target.value)} placeholder="Nouvelle aptitude…" aria-label="Nouvelle aptitude" />
-            <select value={aptKind} onChange={(e) => setAptKind(e.target.value as "p" | "n")} aria-label="Type">
+            <select value={aptKind} onChange={(e) => setAptKind(e.target.value as "p" | "n" | "c")} aria-label="Type">
               <option value="p">Positive</option>
               <option value="n">Négative</option>
+              <option value="c">Compétence</option>
             </select>
             <button className="btn" type="submit">
               Ajouter
