@@ -36,7 +36,10 @@ export function Frame({ me, noanim, children }: { me: Profile; noanim: boolean; 
           <div className="hd">
             <Link className="brand" href="/accueil">
               <Logo style={{ width: 15, height: 36 }} />
-              Jamila
+              <span className="brand-t">
+                <small>Le monde de</small>
+                Jamila
+              </span>
             </Link>
             <nav className="nav" aria-label="Parties">
               {PARTS.filter((p) => p.roles.includes(me.role)).map((p) => (

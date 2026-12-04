@@ -410,3 +410,7 @@ html.navwait,html.navwait a{cursor:progress}
 .rub-pages li{grid-template-columns:1fr auto minmax(130px,40%)!important}
 .rub-mv{display:inline-flex}
 .rub-mv .btn{padding:0 5px;min-width:0}
+
+/* ---------- En-tête : « Le monde de Jamila » ---------- */
+.hd .brand .brand-t{display:flex;flex-direction:column;line-height:1}
+.hd .brand .brand-t small{font-size:.36em;letter-spacing:.3em;margin:0 0 .3em .1em;color:#5c4320;font-weight:600}
