@@ -25,7 +25,9 @@ export type MapRow = {
   sort: number;
 };
 
-export type Era = { id: string; name: string; start_year: number; end_year: number; color: string };
+/** kind : "ere" (grandes périodes), "guerre" (conflits) ou "regne" (souverains). */
+export type EraKind = "ere" | "guerre" | "regne";
+export type Era = { id: string; name: string; start_year: number; end_year: number; color: string; kind?: EraKind };
 
 export type EventRow = {
   id: string;

@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Art } from "@/components/Art";
 import { Icon } from "@/components/icons";
 import { Modal } from "@/components/Modal";
 import { createClient } from "@/lib/supabase/client";
 import { mediaUrl } from "@/lib/media";
 import { pickFile, uploadImage } from "@/lib/upload";
-import type { Era, EventRow } from "@/lib/types";
+import type { Era, EraKind, EventRow } from "@/lib/types";
 
 type Props = { eras: Era[]; events: EventRow[]; pages: { slug: string; title: string }[]; canEdit: boolean };
 
@@ -25,11 +25,17 @@ export function Timeline({ eras, events, pages, canEdit }: Props) {
   const supabase = createClient();
 
   const cats = Array.from(new Set(sorted.map((e) => e.category))).filter(Boolean);
-  const years = [...sorted.map((e) => e.year), ...eras.flatMap((e) => [e.start_year, e.end_year])];
-  const min = years.length ? Math.min(...years) : 0,
-    max = years.length ? Math.max(...years) : 100;
-  const pos = (y: number) => (max === min ? 50 : 3 + ((y - min) / (max - min)) * 92);
+  const [zoom, setZoom] = useState(1);
+  const lay = useMemo(() => layout(eras, sorted, ZOOMS[zoom]), [eras, sorted, zoom]);
   const ev = sorted.find((e) => e.id === sel);
+  const scroller = useRef<HTMLDivElement>(null);
+  // Au chargement et au changement de zoom, on montre l'événement sélectionné.
+  useEffect(() => {
+    const el = scroller.current;
+    const e = sorted.find((x) => x.id === sel);
+    if (el && e) el.scrollLeft = lay.x(e.year) - el.clientWidth / 2;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoom]);
 
   async function saveEvent(e: React.FormEvent) {
     e.preventDefault();
@@ -78,32 +84,54 @@ export function Timeline({ eras, events, pages, canEdit }: Props) {
           ))}
         </div>
       )}
-      <div className="card pad scroll">
-        <div className="ft">
-          {eras.map((e) => (
-            <div
-              key={e.id}
-              className="era"
-              style={{ left: `${pos(e.start_year)}%`, width: `calc(${pos(e.end_year) - pos(e.start_year)}% - 4px)`, background: e.color, color: e.color === "#141414" ? "#F1E3BE" : "#141414" }}
-            >
-              {e.name}
+      <div className="tl-zoom">
+        <span>Zoom</span>
+        <button type="button" className="btn sm" disabled={zoom === 0} onClick={() => setZoom(zoom - 1)} aria-label="Dézoomer">
+          −
+        </button>
+        <button type="button" className="btn sm" disabled={zoom === ZOOMS.length - 1} onClick={() => setZoom(zoom + 1)} aria-label="Zoomer">
+          +
+        </button>
+      </div>
+      <div className="card tl-scroll" ref={scroller}>
+        <div className="tl" style={{ width: lay.width, height: lay.height }}>
+          {lay.ticks.map((t) => (
+            <div key={t.y} className={"tl-tick" + (t.major ? " maj" : "")} style={{ left: lay.x(t.y), top: lay.axisY }}>
+              {t.major && <span>{t.y === 0 ? 1 : t.y}</span>}
             </div>
           ))}
-          <div className="axis" />
-          {sorted.map((e) => (
+          {lay.bands.map((b) => (
+            <div key={b.kind} className="tl-band" style={{ top: b.top, height: b.height }}>
+              <span>{BAND_LABEL[b.kind]}</span>
+            </div>
+          ))}
+          {lay.eras.map(({ e, top }) => (
             <div
               key={e.id}
-              className={"ev" + (e.highlight ? " hi" : "") + (e.id === sel ? " sel" : "") + (pos(e.year) > 82 ? " end" : "")}
-              style={{ left: `${pos(e.year)}%`, opacity: flt !== "all" && e.category !== flt ? 0.25 : undefined }}
+              className={"tl-era k-" + (e.kind ?? "ere")}
+              style={{ left: lay.x(e.start_year), width: Math.max(lay.x(e.end_year) - lay.x(e.start_year), 3), top, ["--c" as string]: e.color }}
+              title={`${e.name} (${e.start_year} à ${e.end_year})`}
+            >
+              <b>{e.name}</b>
+              <small>
+                {e.start_year} à {e.end_year}
+              </small>
+            </div>
+          ))}
+          <div className="tl-axis" style={{ top: lay.axisY }} />
+          {lay.events.map(({ e, row, top }) => (
+            <div
+              key={e.id}
+              className={"tl-ev" + (e.highlight ? " hi" : "") + (e.id === sel ? " sel" : "") + (/^naissance/i.test(e.category) ? " nai" : "")}
+              style={{ left: lay.x(e.year), top, height: lay.axisY - top, opacity: flt !== "all" && e.category !== flt ? 0.25 : undefined, zIndex: 100 - row }}
               tabIndex={0}
               onClick={() => setSel(e.id)}
               onKeyDown={(k) => k.key === "Enter" && setSel(e.id)}
             >
-              <i />
               <span>
-                <b>{e.year_label || e.year}</b>
-                {e.title}
+                <b>{e.year_label || e.year}</b> {e.title}
               </span>
+              <i />
             </div>
           ))}
         </div>
@@ -251,10 +279,18 @@ function EraEditor({ eras, onClose }: { eras: Era[]; onClose: () => void }) {
   return (
     <Modal title="Époques de la frise" onClose={onClose}>
       {rows.map((r, i) => (
-        <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 90px 90px 44px 34px", gap: 8, alignItems: "end" }}>
+        <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 110px 80px 80px 44px 34px", gap: 8, alignItems: "end" }}>
           <label className="field">
             Nom
             <input value={r.name} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+          </label>
+          <label className="field">
+            Type
+            <select className="in" value={r.kind ?? "ere"} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, kind: e.target.value as EraKind } : x)))}>
+              <option value="ere">Ère</option>
+              <option value="guerre">Guerre</option>
+              <option value="regne">Règne</option>
+            </select>
           </label>
           <label className="field">
             Début
@@ -270,7 +306,7 @@ function EraEditor({ eras, onClose }: { eras: Era[]; onClose: () => void }) {
           </button>
         </div>
       ))}
-      <button type="button" className="btn" onClick={() => setRows([...rows, { name: "Nouvelle époque", start_year: 0, end_year: 100, color: "#E6D3A6" }])}>
+      <button type="button" className="btn" onClick={() => setRows([...rows, { name: "Nouvelle époque", start_year: 0, end_year: 100, color: "#E6D3A6", kind: "ere" }])}>
         <Icon id="i-plus" />
         Ajouter une époque
       </button>
@@ -282,4 +318,65 @@ function EraEditor({ eras, onClose }: { eras: Era[]; onClose: () => void }) {
       </div>
     </Modal>
   );
+}
+
+/* ---------- Mise en page de la frise ---------- */
+
+const ZOOMS = [1.5, 3, 6]; // pixels par année
+const PAD = 60;
+const LANE = 40; // hauteur d'une ligne d'époques
+const ROW = 26; // hauteur d'une ligne d'événements
+const KINDS: EraKind[] = ["ere", "guerre", "regne"];
+const BAND_LABEL: Record<EraKind, string> = { ere: "Ères", guerre: "Guerres", regne: "Règnes" };
+
+/** Range des intervalles dans le moins de lignes possible, sans chevauchement. */
+function pack<T>(items: T[], from: (t: T) => number, to: (t: T) => number, gap: number) {
+  const ends: number[] = [];
+  return items.map((it) => {
+    let row = ends.findIndex((end) => end + gap <= from(it));
+    if (row < 0) row = ends.push(-Infinity) - 1;
+    ends[row] = to(it);
+    return { it, row };
+  });
+}
+
+function layout(eras: Era[], events: EventRow[], px: number) {
+  const years = [...events.map((e) => e.year), ...eras.flatMap((e) => [e.start_year, e.end_year])];
+  const min = Math.floor((years.length ? Math.min(...years) : 0) / 50) * 50;
+  const max = Math.ceil((years.length ? Math.max(...years) : 100) / 50) * 50;
+  const x = (y: number) => PAD + (y - min) * px;
+  const width = x(max) + PAD;
+
+  // Bandes du haut (ères, guerres) et du bas (règnes)
+  const bands: { kind: EraKind; top: number; height: number }[] = [];
+  const placedEras: { e: Era; top: number }[] = [];
+  let placedEvents: { e: EventRow; row: number; top: number }[] = [];
+  let y = 26;
+  let axisY = 0;
+  for (const kind of KINDS) {
+    const list = eras.filter((e) => (e.kind ?? "ere") === kind).sort((a, b) => a.start_year - b.start_year);
+    if (kind === "regne") {
+      // Les événements se placent entre les bandes du haut et l'axe.
+      const rows = pack(events, (e) => x(e.year) - 6, (e) => x(e.year) - 6 + labelWidth(e), 8);
+      const nRows = rows.reduce((m, r) => Math.max(m, r.row + 1), 0);
+      const evTop = y + 10;
+      axisY = evTop + nRows * ROW + 24;
+      placedEvents = rows.map(({ it, row }) => ({ e: it, row, top: axisY - 24 - (row + 1) * ROW }));
+      y = axisY + 52;
+    }
+    if (!list.length) continue;
+    const packed = pack(list, (e) => x(e.start_year), (e) => Math.max(x(e.end_year), x(e.start_year) + e.name.length * 7.2 + 12), 2);
+    const lanes = packed.reduce((m, r) => Math.max(m, r.row + 1), 0);
+    bands.push({ kind, top: y - 4, height: lanes * LANE + 8 });
+    for (const { it, row } of packed) placedEras.push({ e: it, top: y + row * LANE });
+    y += lanes * LANE + 18;
+  }
+  const out = { x, width, height: y + 6, axisY, bands, eras: placedEras, events: placedEvents, ticks: [] as { y: number; major: boolean }[] };
+  const step = px < 2 ? 10 : 5;
+  for (let t = min; t <= max; t += step) out.ticks.push({ y: t, major: t % 50 === 0 });
+  return out;
+}
+
+function labelWidth(e: EventRow) {
+  return (String(e.year_label || e.year).length + e.title.length + 1) * 6.6 + 22;
 }
