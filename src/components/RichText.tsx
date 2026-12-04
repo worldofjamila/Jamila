@@ -219,6 +219,12 @@ export function RichText({ value, editable = false, folder, onSave, className = 
               >
                 {ctx.side === "large" ? "pleine largeur" : `à ${ctx.side}`}
               </button>
+              <button type="button" title="Monter le post-it d'un paragraphe" onClick={() => editor.chain().focus().movePostit(-1).run()}>
+                ↑
+              </button>
+              <button type="button" title="Descendre le post-it d'un paragraphe" onClick={() => editor.chain().focus().movePostit(1).run()}>
+                ↓
+              </button>
               <button type="button" title="Retirer le post-it (garde le texte)" onClick={() => editor.chain().focus().unsetPostit().run()}>
                 ✕
               </button>

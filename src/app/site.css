@@ -583,3 +583,11 @@ html.navwait,html.navwait a{cursor:progress}
   /* Colonne de droite des pages : sous le texte, sur toute la largeur */
   html body .arti{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* ===== Post-its : poignée de déplacement (ruban adhésif) dans l'éditeur ===== */
+.ProseMirror[contenteditable="true"] aside.pi-note::before{display:none}
+.ProseMirror aside.pi-note .pi-grip{position:absolute;top:-9px;left:50%;width:74px;height:20px;transform:translateX(-50%) rotate(-3deg);background:#f4ecd8cc;box-shadow:0 1px 2px #0002;cursor:grab;user-select:none}
+.ProseMirror aside.pi-note .pi-grip:hover{background:#efe2c2}
+.ProseMirror aside.pi-note .pi-grip:active{cursor:grabbing}
+.ProseMirror aside.pi-note .pi-body > :last-child{margin-bottom:0}
+.ProseMirror aside.pi-note.ProseMirror-selectednode{outline:2px solid #7a5a2a66;outline-offset:3px}
