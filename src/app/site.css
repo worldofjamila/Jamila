@@ -507,3 +507,79 @@ html.navwait,html.navwait a{cursor:progress}
 .fxp-top .fxp-acts .btn{position:static!important}
 @media (max-width:760px){.fxp-top h2{padding-right:100px}}
 @media (min-width:761px){.fxp-top .fxp-acts{position:static}}
+
+/* =====================================================================
+   Version mobile (≤ 760 px) — rien ici ne s'applique sur ordinateur
+   ===================================================================== */
+@media (max-width:760px){
+  /* Livre : reliure plus fine, plus de place pour le texte */
+  html body .scr{padding:6px 4px 10px!important}
+  html body .scr[data-part]>.lay,html body .lay{margin:0!important;padding:4px 4px 4px 14px!important}
+  html body .scr[data-part]>.lay::before{width:12px!important;top:6px!important;bottom:6px!important}
+  html body .main{padding:14px 12px 22px!important}
+  html body .scr[data-part]>.lay,html body .lay{align-content:start!important;grid-auto-rows:auto!important;grid-template-rows:none!important}
+  html body .scr[data-part]>.lay::after,html body .lay::after{left:12px!important;right:3px!important;top:4px!important;bottom:4px!important}
+
+  /* En-tête : marque + compte ; navigation en barre fixe en bas d'écran */
+  .lay>.hd.hd2{grid-template-columns:minmax(0,1fr) auto!important;padding:8px 10px 6px!important;align-items:center!important}
+  .lay>.hd.hd2 .hd-r{grid-row:1!important;grid-column:2!important;align-self:center}
+  .lay>.hd.hd2 .hd-r .me{gap:8px}
+  .lay>.hd.hd2 .brand{padding-bottom:0}
+  .lay>.hd.hd2 :is(.nav-main,.nav-sub){position:fixed!important;bottom:0;z-index:60;height:calc(58px + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom)!important;margin:0!important;display:flex!important;align-items:stretch!important;gap:0!important;background:linear-gradient(180deg,#f3e6c4,#e8d6a8)!important;border-top:1px solid #6b533266;box-shadow:0 -6px 14px -8px #3b2a1466;border-radius:0!important}
+  .lay>.hd.hd2 .nav-main{left:0;width:62%;justify-content:space-around!important}
+  .lay>.hd.hd2 .nav-sub{right:0;width:38%;justify-content:space-around!important;border-left:1px solid #6b533233}
+  .lay>.hd.hd2 :is(.nav-main,.nav-sub) a{flex:1;height:auto!important;padding:6px 2px 4px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px!important;background:none!important;border-radius:0!important}
+  .lay>.hd.hd2 :is(.nav-main,.nav-sub) a svg{width:22px!important;height:22px!important}
+  .lay>.hd.hd2 :is(.nav-main,.nav-sub) a span{display:block!important;font:600 9.5px Cinzel,serif!important;letter-spacing:.02em;text-transform:none;white-space:nowrap}
+  .lay>.hd.hd2 :is(.nav-main,.nav-sub) a.cur{background:linear-gradient(180deg,#95B1C655,#95B1C622)!important;box-shadow:inset 0 3px 0 #4e7392}
+  html body .win{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+
+  /* Sommaire : une rangée d'onglets qu'on fait défiler du doigt */
+  html body .scr[data-part]>.lay>.side,html body .lay>.side,html body .side{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;padding:8px 8px!important;margin:0!important;height:auto!important;min-height:0!important;scroll-snap-type:x proximity;scrollbar-width:none;align-items:center}
+  html body .side::-webkit-scrollbar{display:none}
+  html body .side::before{display:none!important}
+  html body .side h4{display:none!important}
+  html body .side a{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap;padding:6px 11px!important;margin:0!important;border:1px solid #6b533244!important;border-radius:16px!important;background:#fffaf0aa!important;font-size:13px!important;line-height:1.2!important}
+  html body .side a::after{display:none!important}
+  html body .side a.on{background:#2a1d10!important;color:#f3e6c4!important;border-color:#2a1d10!important}
+  html body .side a.on svg{color:#f3e6c4}
+
+  /* Titres et en-têtes de page plus compacts */
+  html body .ph h2{font-size:24px!important}
+  html body .ph{gap:10px!important}
+  html body .ph .acts{flex-wrap:wrap;gap:8px}
+
+  /* Accueil : les parties côte à côte */
+  html body .parts .prow.big{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:14px 0!important;height:auto!important}
+  html body .parts .prow.small{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;height:auto!important}
+  html body .parts :is(.pbig,.psm){position:relative!important;left:auto!important;top:auto!important;width:auto!important;min-width:0!important;height:auto!important;margin:0!important;transform:none!important;padding:12px 4px!important}
+  html body .parts .pbig .bigi{width:58px!important;height:58px!important}
+  html body .parts .pbig :is(.pname){font-size:15px!important}
+  html body .parts .pbig .pphrase{display:none!important}
+
+  /* Fiche : tableau des compétences en cartes, sans défilement horizontal */
+  html body .fx-mat-w{overflow:visible!important}
+  html body .fx-mat,html body .fx-mat tbody{display:block!important;width:auto!important}
+  html body .fx-mat thead{display:none!important}
+  html body .fx-mat tbody{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  html body .fx-mat td{width:auto!important;min-width:0!important}
+  html body .fx .fx-mat-w .fx-mat{min-width:0!important;width:100%!important;margin:0!important}
+  html body .fx-mat-w{padding:10px 8px!important}
+  html body .fx-mat tr{display:contents!important}
+  html body .fx-mat th,html body .fx-mat td.no{display:none!important}
+  html body .fx-mat td{display:block!important;border:1px solid #14141424!important;border-left:4px solid var(--c)!important;border-radius:6px;padding:8px 6px!important;background:#fffaf0aa!important}
+  html body .fx-mat td.xpon{background:color-mix(in srgb,var(--c) 10%,#fffaf0)!important}
+
+  /* Gestion des comptes : boutons qui ne débordent plus */
+  html body .stack td .btn{white-space:normal;text-align:center;line-height:1.2;padding:6px 10px!important;height:auto!important}
+  html body .stack td:has(.btn){flex-wrap:wrap;justify-content:flex-end}
+
+  /* Catégories : nom sur toute la largeur, boutons dessous */
+  html body .rub-list li{grid-template-columns:1fr auto auto auto!important}
+  html body .rub-list li input{grid-column:1/-1}
+  html body .rub-pages li{grid-template-columns:1fr auto!important}
+  html body .rub-pages li select{grid-column:1/-1}
+
+  /* Colonne de droite des pages : sous le texte, sur toute la largeur */
+  html body .arti{grid-template-columns:minmax(0,1fr)!important}
+}
