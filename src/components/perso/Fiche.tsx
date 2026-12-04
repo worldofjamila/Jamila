@@ -485,6 +485,7 @@ type PlayProps = {
 
 function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState<"jauges" | "fiche">("jauges");
   const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef({ c, priv });
   const close = useRef(onClose);
@@ -547,6 +548,7 @@ function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
           </span>
         </div>
         <div className="fxp-row">
+          {/* eslint-disable-next-line react-hooks/refs -- les gestionnaires lisent les refs au clic, pas pendant le rendu */}
           <button type="button" className="fxp-b" data-s="-1" disabled={v <= 0} aria-label={`Retirer un ${label}`} onPointerDown={start(t, -1)} onPointerUp={stop} onPointerLeave={stop} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), step(t, -1))}>
             −
           </button>
@@ -565,21 +567,30 @@ function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
     );
   };
 
+  const gPv = gauge("pv");
+  const gMana = gauge("mana");
   return createPortal(
-    <div className="fxp fs" ref={ref} role="dialog" aria-modal="true" aria-label={`En jeu : ${fullName(c)}`}>
+    <div className={"fxp fs" + (view === "fiche" ? " fxp-sheet" : "")} ref={ref} role="dialog" aria-modal="true" aria-label={`En jeu : ${fullName(c)}`}>
       <div className="fxp-top">
         <div>
           <small>En jeu · Jamila</small>
           <h2>{fullName(c)}</h2>
         </div>
-        <button type="button" className="btn" onClick={onClose}>
-          <Icon id="i-x" />
-          <span>Quitter le mode jeu</span>
-        </button>
+        <div className="fxp-acts">
+          <button type="button" className="btn fxp-view" onClick={() => setView(view === "jauges" ? "fiche" : "jauges")}>
+            <Icon id={view === "jauges" ? "i-doc" : "i-dice"} />
+            <span>{view === "jauges" ? "Compétences et aptitudes" : "Vie, mana et bourse"}</span>
+          </button>
+          <button type="button" className="btn" onClick={onClose}>
+            <Icon id="i-x" />
+            <span>Quitter le mode jeu</span>
+          </button>
+        </div>
       </div>
-      {gauge("pv")}
-      {gauge("mana")}
-      {priv && (
+      {view === "fiche" && <PlaySheet c={c} />}
+      {view === "jauges" && gPv}
+      {view === "jauges" && gMana}
+      {view === "jauges" && priv && (
         <div className="fxp-purse">
           <h4>Bourse</h4>
           <div className="fxp-coins">
@@ -601,8 +612,68 @@ function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
           </div>
         </div>
       )}
-      <p className="fxp-tip">Maintenez un bouton appuyé pour aller plus vite. Les changements sont enregistrés dans la fiche et dans l&apos;inventaire.</p>
+      {view === "jauges" && <p className="fxp-tip">Maintenez un bouton appuyé pour aller plus vite. Les changements sont enregistrés dans la fiche et dans l&apos;inventaire.</p>}
     </div>,
     document.body,
+  );
+}
+
+/** Vue « Compétences et aptitudes » du mode jeu : lecture seule, grands chiffres. */
+function PlaySheet({ c }: { c: Character }) {
+  return (
+    <div className="fxp-alt">
+      <div className="fxp-stats">
+        {STATS.map(([n, col], i) => (
+          <div key={n} style={{ ["--c" as string]: col }}>
+            <b>{c.stats[i] ?? 0}</b>
+            <small>{n}</small>
+          </div>
+        ))}
+      </div>
+      <div className="fxp-skills">
+        {STATS.map(([rn], i) =>
+          STATS.map(([, cc], j) => {
+            if (j < i) return null;
+            const on = c.exp.includes(`${i}-${j}`);
+            const mod = skillMod(c.exp, i, j);
+            return (
+              <div key={`${i}-${j}`} className={"fxp-sk" + (on ? " xp" : "")} style={{ ["--c" as string]: cc, ["--r" as string]: STATS[i][1], gridColumn: j + 1, gridRow: i + 1 }} title={i === j ? `${rn} ×2` : `${rn} + ${STATS[j][0]}`}>
+                <span>{SKILLS[i][j]}</span>
+                <b>{skillValue(c.stats, i, j, c.exp)}</b>
+                <em>
+                  {on && `exp. +${EXP_BONUS}`}
+                  {mod !== 0 && <i className={mod > 0 ? "up" : "down"}>{mod > 0 ? `+${mod}` : `−${-mod}`}</i>}
+                </em>
+              </div>
+            );
+          }),
+        )}
+      </div>
+      <div className="fxp-apts">
+        {(
+          [
+            ["p", "Positives"],
+            ["n", "Négatives"],
+            ["c", "Compétences"],
+          ] as const
+        ).map(([k, t]) => {
+          const list = c.aptitudes.filter((a) => a.k === k);
+          return (
+            <div key={k} className={"fxp-apt " + k}>
+              <h4>{t}</h4>
+              {list.length ? (
+                <ul>
+                  {list.map((a, i) => (
+                    <li key={i}>{a.n}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>Aucune</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

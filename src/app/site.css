@@ -474,3 +474,36 @@ html.navwait,html.navwait a{cursor:progress}
 .psheet .ps-mat .ps-mod.up{color:#3d6b3a;background:#3d6b3a14}
 .psheet .ps-mat .ps-mod.down{color:#8a2b22;background:#8a2b2214}
 .fx .fx-mat td label.fx-modin input{height:24px!important;min-height:0!important;max-height:24px;padding:0 4px!important;line-height:22px!important;box-shadow:none!important}
+
+/* ---------- Mode jeu : vue « Compétences et aptitudes » ---------- */
+.fxp-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.fxp.fs.fxp-sheet{grid-template-rows:auto 1fr}
+.fxp-alt{grid-column:1/-1;display:grid;gap:clamp(14px,2vw,24px);align-content:start}
+.fxp-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.5vw,18px)}
+.fxp-stats div{display:grid;justify-items:center;gap:6px;padding:12px 6px;border:1.5px solid var(--c);border-radius:10px;background:color-mix(in srgb,var(--c) 8%,#fffaf0)}
+.fxp-stats b{display:grid;place-items:center;width:clamp(54px,7vw,76px);aspect-ratio:1;border-radius:50%;border:3px double var(--c);background:#fffdf6;font:700 clamp(30px,4vw,44px)/1 Caveat,cursive;color:var(--c)}
+.fxp-stats small{font:600 clamp(10px,1.1vw,13px) Cinzel,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.fxp-skills{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1vw,12px)}
+.fxp-sk{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;padding:10px 12px;background:#fffaf0;border:1px solid #c9b78f;border-left:5px solid var(--r);border-radius:6px;box-shadow:0 6px 10px -8px #0005}
+.fxp-sk span{font:600 clamp(12px,1.2vw,15px) "EB Garamond",serif;color:#2a1d10}
+.fxp-sk b{grid-row:1/3;grid-column:2;font:700 clamp(28px,3vw,38px)/1 Caveat,cursive;color:var(--c)}
+.fxp-sk em{font:italic 600 11px "EB Garamond",serif;color:#8a6a1c;display:flex;gap:6px;align-items:center;min-height:14px}
+.fxp-sk em i{font-style:normal;padding:0 5px;border-radius:8px;border:1px solid}
+.fxp-sk em i.up{color:#3d6b3a;background:#3d6b3a14}.fxp-sk em i.down{color:#8a2b22;background:#8a2b2214}
+.fxp-sk.xp{background:#fff3d0;border-color:#d8b860}
+.fxp-apts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
+.fxp-apt{padding:16px 18px;border-radius:4px;box-shadow:0 8px 14px -10px #0006;min-height:90px}
+.fxp-apt.p{background:#e4edd5;transform:rotate(-.6deg)}.fxp-apt.n{background:#f2d9d3;transform:rotate(.5deg)}.fxp-apt.c{background:#e8def0;transform:rotate(-.3deg)}
+.fxp-apt.p h4{color:#3d6b3a}.fxp-apt.n h4{color:#8a2b22}.fxp-apt.c h4{color:#6a3f86}
+.fxp-apt ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:2px}
+.fxp-apt li{font:600 clamp(18px,1.8vw,22px)/1.2 Caveat,cursive;color:#2a1d10}
+.fxp-apt p{margin:8px 0 0;font:italic 14px "EB Garamond",serif;color:#8a7350}
+@media (max-width:900px){.fxp-skills{grid-template-columns:repeat(3,minmax(0,1fr))}.fxp-apts{grid-template-columns:1fr}}
+@media (max-width:560px){.fxp-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.fxp-skills{grid-template-columns:repeat(2,minmax(0,1fr))}.fxp-view span{display:none}}
+.fxp-top{flex-wrap:wrap}
+@media (max-width:900px){.fxp-sk{grid-column:auto!important;grid-row:auto!important}}
+@media (max-width:560px){.fxp-acts .btn span{display:none}.fxp-acts{gap:6px}}
+.fxp-top .fxp-acts{position:absolute;top:0;right:0}
+.fxp-top .fxp-acts .btn{position:static!important}
+@media (max-width:760px){.fxp-top h2{padding-right:100px}}
+@media (min-width:761px){.fxp-top .fxp-acts{position:static}}
