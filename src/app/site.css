@@ -405,3 +405,8 @@ html.navwait,html.navwait a{cursor:progress}
 .rub-pages li{display:grid;grid-template-columns:1fr minmax(140px,45%);gap:10px;align-items:center;padding:4px 0;border-bottom:1px dotted #a88d5f88}
 .form select{font:inherit;padding:8px 10px;border:1px solid #6b533255;border-radius:6px;background:#fffaf0}
 
+.rub-grp + .rub-grp{margin-top:16px}
+.rub-grp h4{font:600 12px Cinzel,serif;letter-spacing:.1em;text-transform:uppercase;color:#6b5332;margin:0 0 6px}
+.rub-pages li{grid-template-columns:1fr auto minmax(130px,40%)!important}
+.rub-mv{display:inline-flex}
+.rub-mv .btn{padding:0 5px;min-width:0}

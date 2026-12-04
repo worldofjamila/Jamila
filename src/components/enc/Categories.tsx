@@ -37,6 +37,14 @@ export function Categories({ sections, pages }: { sections: Section[]; pages: Pa
     router.refresh();
   }
 
+  async function movePage(list: Page[], i: number, d: -1 | 1) {
+    const next = [...list];
+    [next[i], next[i + d]] = [next[i + d], next[i]];
+    const res = await Promise.all(next.map((p, k) => supabase.from("enc_pages").update({ sort: k }).eq("id", p.id)));
+    setErr(res.find((r) => r.error)?.error?.message ?? "");
+    router.refresh();
+  }
+
   async function remove(s: Section) {
     const n = pages.filter((p) => p.section_id === s.id).length;
     const msg = n ? `Supprimer la catégorie « ${s.title} » ? Ses ${n} page(s) ne seront pas supprimées : elles iront dans « Autres pages ».` : `Supprimer la catégorie « ${s.title} » ?`;
@@ -90,26 +98,44 @@ export function Categories({ sections, pages }: { sections: Section[]; pages: Pa
         </section>
 
         <section className="card pad">
-          <h3 className="rub-h">Catégorie de chaque page</h3>
+          <h3 className="rub-h">Pages de chaque catégorie</h3>
           {pages.length === 0 && <p className="small muted">Aucune page pour l&apos;instant.</p>}
-          <ul className="rub-pages">
-            {pages.map((p) => (
-              <li key={p.id}>
-                <span>{p.title}</span>
-                <select
-                  value={p.section_id && sections.some((s) => s.id === p.section_id) ? p.section_id : ""}
-                  onChange={(e) => run(supabase.from("enc_pages").update({ section_id: e.target.value || null }).eq("id", p.id))}
-                >
-                  <option value="">Autres pages</option>
-                  {sections.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.title}
-                    </option>
+          {[...sections.map((sec) => ({ id: sec.id, title: sec.title })), { id: "", title: "Autres pages" }].map((g) => {
+            const known = (id: string | null) => !!id && sections.some((x) => x.id === id);
+            const list = pages.filter((p) => (g.id ? p.section_id === g.id : !known(p.section_id)));
+            if (!list.length) return null;
+            return (
+              <div key={g.id || "autres"} className="rub-grp">
+                <h4>{g.title}</h4>
+                <ul className="rub-pages">
+                  {list.map((p, i) => (
+                    <li key={p.id}>
+                      <span>{p.title}</span>
+                      <span className="rub-mv">
+                        <button className="btn g sm" title="Monter" disabled={i === 0} onClick={() => movePage(list, i, -1)}>
+                          ↑
+                        </button>
+                        <button className="btn g sm" title="Descendre" disabled={i === list.length - 1} onClick={() => movePage(list, i, 1)}>
+                          ↓
+                        </button>
+                      </span>
+                      <select
+                        value={known(p.section_id) ? (p.section_id as string) : ""}
+                        onChange={(e) => run(supabase.from("enc_pages").update({ section_id: e.target.value || null }).eq("id", p.id))}
+                      >
+                        <option value="">Autres pages</option>
+                        {sections.map((x) => (
+                          <option key={x.id} value={x.id}>
+                            {x.title}
+                          </option>
+                        ))}
+                      </select>
+                    </li>
                   ))}
-                </select>
-              </li>
-            ))}
-          </ul>
+                </ul>
+              </div>
+            );
+          })}
         </section>
       </div>
     </>
