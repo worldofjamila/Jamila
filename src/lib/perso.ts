@@ -16,5 +16,7 @@ export async function loadCharacter(me: Profile, id: string) {
     const { data: p } = await supabase.from("profiles").select("display_name").eq("id", c.player_id).maybeSingle();
     playerName = p?.display_name ?? "";
   }
-  return { supabase, c, isMj, isOwner, canEdit: isMj || isOwner, canSeePrivate: isMj || isOwner, playerName };
+  const dead = c.dead === true;
+  // Un personnage mort reste consultable par les mêmes personnes, mais n'est plus modifiable par personne.
+  return { supabase, c, isMj, isOwner, dead, canEdit: (isMj || isOwner) && !dead, canSeePrivate: isMj || isOwner, playerName };
 }

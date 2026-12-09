@@ -13,14 +13,14 @@ export default async function Gestion() {
   const supabase = await createClient();
   const [{ data: profiles }, { data: chars }] = await Promise.all([
     supabase.from("profiles").select("*").order("created_at"),
-    supabase.from("characters").select("id, firstname, lastname, player_id").order("sort").order("created_at"),
+    supabase.from("characters").select("*").order("sort").order("created_at"),
   ]);
   return (
     <>
       <AccountTable
         meId={me.id}
         accounts={(profiles ?? []) as Profile[]}
-        chars={(chars ?? []).map((c) => ({ id: c.id, name: fullName(c), player_id: c.player_id as string | null }))}
+        chars={(chars ?? []).map((c) => ({ id: c.id, name: fullName(c), player_id: c.player_id as string | null, dead: c.dead === true }))}
       />
     </>
   );

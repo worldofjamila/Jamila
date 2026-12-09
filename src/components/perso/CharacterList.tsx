@@ -57,7 +57,7 @@ export function CharacterList({ chars, names, players, stories, isMj, meId }: Pr
       <div className="ph">
         <div>
           <h2>Personnages</h2>
-          <p>Chaque personnage est rattaché à une histoire et à un joueur.</p>
+          <p>Chaque personnage est rattaché à une histoire et à un joueur ; un joueur peut en avoir plusieurs.</p>
         </div>
         <div className="acts">
           {storyNames.length > 0 && (
@@ -85,7 +85,7 @@ export function CharacterList({ chars, names, players, stories, isMj, meId }: Pr
       ) : (
         <div className="pcards">
           {shown.map((c) => (
-            <Link key={c.id} href={`/personnages/${c.id}`} className="card pc">
+            <Link key={c.id} href={`/personnages/${c.id}`} className={"card pc" + (c.dead ? " dead" : "")}>
               <div className="port">
                 {c.portrait ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -97,7 +97,10 @@ export function CharacterList({ chars, names, players, stories, isMj, meId }: Pr
               <div className="pad">
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
                   <h3>{fullName(c)}</h3>
-                  {c.player_id === meId && <span className="badge">Le vôtre</span>}
+                  <span style={{ display: "flex", gap: 6 }}>
+                    {c.dead && <span className="badge k">✝ Mort</span>}
+                    {c.player_id === meId && <span className="badge">Le vôtre</span>}
+                  </span>
                 </div>
                 <span className="small muted">
                   {[c.title, c.player_id && names[c.player_id] ? `joué par ${names[c.player_id]}` : "sans joueur"].filter(Boolean).join(" · ")}

@@ -56,16 +56,25 @@ export async function setRole(userId: string, role: Role): Promise<Res> {
   return error ? { error: error.message } : { ok: "Profil modifié." };
 }
 
+/** Ajoute un personnage à un joueur (un joueur peut en avoir plusieurs). */
 export async function linkCharacter(userId: string, characterId: string): Promise<Res> {
   if (!(await mjOnly())) return { error: "Réservé au maître du jeu." };
-  const admin = createAdminClient();
-  await admin.from("characters").update({ player_id: null }).eq("player_id", userId);
-  if (characterId) {
-    const { error } = await admin.from("characters").update({ player_id: userId }).eq("id", characterId);
-    if (error) return { error: error.message };
-  }
+  if (!characterId) return {};
+  const { error } = await createAdminClient().from("characters").update({ player_id: userId }).eq("id", characterId);
+  if (error) return { error: error.message };
   revalidatePath("/compte/gestion");
+  revalidatePath("/personnages", "layout");
   return { ok: "Personnage affilié." };
+}
+
+/** Retire un personnage à son joueur : le personnage reste, sans joueur. */
+export async function unlinkCharacter(characterId: string): Promise<Res> {
+  if (!(await mjOnly())) return { error: "Réservé au maître du jeu." };
+  const { error } = await createAdminClient().from("characters").update({ player_id: null }).eq("id", characterId);
+  if (error) return { error: error.message };
+  revalidatePath("/compte/gestion");
+  revalidatePath("/personnages", "layout");
+  return { ok: "Personnage retiré du joueur." };
 }
 
 export async function deleteAccount(userId: string): Promise<Res> {
