@@ -629,3 +629,10 @@ html.navwait,html.navwait a{cursor:progress}
 .inv-ro .qty button,.inv-ro .invadd,.inv-ro .del{display:none}
 .chars-linked{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chars-linked .badge button{border:0;background:none;cursor:pointer;padding:0 0 0 4px;font-size:13px;color:inherit}
+
+/* Portrait : même cadrage 4:5 sur la fiche et dans la liste ; outil de recadrage */
+.pc .port{aspect-ratio:4/5}
+.port-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.crop-frame{position:relative;overflow:hidden;border-radius:4px;background:#2a2218;cursor:grab;touch-action:none;user-select:none;box-shadow:0 0 0 1px #0003}
+.crop-frame:active{cursor:grabbing}
+.crop-frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff4,#fff4) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff4,#fff4) 66.66% 0/1px 100% no-repeat,linear-gradient(#fff4,#fff4) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff4,#fff4) 0 66.66%/100% 1px no-repeat}
