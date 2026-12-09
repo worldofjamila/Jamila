@@ -7,9 +7,9 @@ import { de, fullName } from "@/lib/media";
 import { createClient } from "@/lib/supabase/client";
 import type { Character, CharacterPrivate, InventoryItem } from "@/lib/types";
 
-type Props = { c: Character; priv: CharacterPrivate; isMj: boolean; playerName: string };
+type Props = { c: Character; priv: CharacterPrivate; isMj: boolean; playerName: string; readOnly?: boolean };
 
-export function Inventory({ c, priv: p0, isMj, playerName }: Props) {
+export function Inventory({ c, priv: p0, isMj, playerName, readOnly = false }: Props) {
   const [p, setP] = useState(p0);
   const [err, setErr] = useState("");
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
@@ -17,6 +17,7 @@ export function Inventory({ c, priv: p0, isMj, playerName }: Props) {
   const name = fullName(c);
 
   function save(patch: Partial<CharacterPrivate>, delay = 400) {
+    if (readOnly) return;
     setP((x) => ({ ...x, ...patch }));
     const key = Object.keys(patch).join(",");
     clearTimeout(timers.current[key]);
@@ -37,7 +38,11 @@ export function Inventory({ c, priv: p0, isMj, playerName }: Props) {
           <h2>Inventaire {de(c.firstname || name)}</h2>
           <p className="lock">
             <Icon id="i-lock" />
-            <span>Privé : visible et modifiable par {playerName || "le joueur"} et le maître du jeu.</span>
+            <span>
+              {readOnly
+                ? `Personnage mort : inventaire consultable par ${playerName || "le joueur"} et le maître du jeu, mais plus modifiable.`
+                : `Privé : visible et modifiable par ${playerName || "le joueur"} et le maître du jeu.`}
+            </span>
           </p>
         </div>
         <div className="acts">
@@ -49,7 +54,7 @@ export function Inventory({ c, priv: p0, isMj, playerName }: Props) {
         </div>
       </div>
       {err && <p className="err">{err}</p>}
-      <div className="card pad bourse">
+      <div className={"card pad bourse" + (readOnly ? " inv-ro" : "")}>
         <h3>Bourse</h3>
         <div className="coins">
           {COINS.map((k) => (
@@ -60,6 +65,7 @@ export function Inventory({ c, priv: p0, isMj, playerName }: Props) {
                 min={0}
                 value={p[k.k as CoinKey]}
                 aria-label={k.aria}
+                readOnly={readOnly}
                 onChange={(e) => save({ [k.k]: Math.max(0, Math.floor(+e.target.value || 0)) } as Partial<CharacterPrivate>)}
               />
               <span>{k.n.toLowerCase()}</span>
@@ -67,7 +73,7 @@ export function Inventory({ c, priv: p0, isMj, playerName }: Props) {
           ))}
         </div>
       </div>
-      <div className="card pad invlist">
+      <div className={"card pad invlist" + (readOnly ? " inv-ro" : "")}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <h3>Inventaire</h3>
           <span className="small muted">
@@ -91,6 +97,7 @@ export function Inventory({ c, priv: p0, isMj, playerName }: Props) {
                     className="in"
                     value={it.n}
                     aria-label="Nom"
+                    readOnly={readOnly}
                     onChange={(e) => setInv(p.inventory.map((x, j) => (j === i ? { ...x, n: e.target.value } : x)), 800)}
                   />
                 </td>
@@ -118,6 +125,7 @@ export function Inventory({ c, priv: p0, isMj, playerName }: Props) {
                     value={it.d}
                     placeholder="—"
                     aria-label="Notes"
+                    readOnly={readOnly}
                     onChange={(e) => setInv(p.inventory.map((x, j) => (j === i ? { ...x, d: e.target.value } : x)), 800)}
                   />
                 </td>
@@ -151,7 +159,7 @@ export function Inventory({ c, priv: p0, isMj, playerName }: Props) {
           </button>
         </form>
       </div>
-      {isMj && (
+      {isMj && !readOnly && (
         <p className="small muted mjnote">
           En tant que maître du jeu, vous pouvez aussi donner ou retirer des objets : le joueur verra la modification à sa prochaine visite.
         </p>

@@ -9,14 +9,14 @@ export const metadata = { title: "Inventaire" };
 export default async function InventairePage(props: PageProps<"/personnages/[id]/inventaire">) {
   const { id } = await props.params;
   const me = await requireMe();
-  const { supabase, c, isMj, canSeePrivate, playerName } = await loadCharacter(me, id);
+  const { supabase, c, isMj, dead, canSeePrivate, playerName } = await loadCharacter(me, id);
   if (!canSeePrivate) return <Denied me={me} part="perso" msg="L'inventaire est visible seulement par le joueur de ce personnage et le maître du jeu." />;
   const [{ data: priv } ] = await Promise.all([
     supabase.from("character_private").select("*").eq("character_id", id).single(),
   ]);
   return (
     <>
-      <Inventory c={c} priv={priv as CharacterPrivate} isMj={isMj} playerName={playerName} />
+      <Inventory c={c} priv={priv as CharacterPrivate} isMj={isMj} playerName={playerName} readOnly={dead} />
     </>
   );
 }

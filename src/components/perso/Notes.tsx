@@ -8,9 +8,18 @@ import { createClient } from "@/lib/supabase/client";
 import { pickFile, uploadImage } from "@/lib/upload";
 import type { Character, GalleryItem } from "@/lib/types";
 
-type Props = { c: Character; content: string; gallery: GalleryItem[]; canEdit: boolean; playerName: string };
+type Props = {
+  c: Character;
+  playerId: string | null;
+  content: string;
+  gallery: GalleryItem[];
+  canEdit: boolean;
+  playerName: string;
+  others: { id: string; name: string }[];
+  setupMissing?: boolean;
+};
 
-export function Notes({ c, content, gallery: g0, canEdit, playerName }: Props) {
+export function Notes({ c, playerId, content, gallery: g0, canEdit, playerName, others, setupMissing }: Props) {
   const [gallery, setGallery] = useState(g0);
   const [lb, setLb] = useState<number | null>(null);
   const [err, setErr] = useState("");
@@ -24,8 +33,8 @@ export function Notes({ c, content, gallery: g0, canEdit, playerName }: Props) {
     for (const f of files) {
       if (!f.type.startsWith("image/")) continue;
       try {
-        const { path } = await uploadImage(f, `notes/${c.id}`, 2000);
-        const { data, error } = await supabase.from("gallery").insert({ character_id: c.id, path, caption: "" }).select("*").single();
+        const { path } = await uploadImage(f, `notes/${playerId}`, 2000);
+        const { data, error } = await supabase.from("gallery").insert({ player_id: playerId, character_id: c.id, path, caption: "" }).select("*").single();
         if (error) throw error;
         setGallery((g) => [...g, data as GalleryItem]);
       } catch (e) {
@@ -55,15 +64,29 @@ export function Notes({ c, content, gallery: g0, canEdit, playerName }: Props) {
       </div>
       <div className="ph">
         <div>
-          <h2>Notes {de(c.firstname || name)}</h2>
+          <h2>{canEdit ? "Mes notes" : playerName ? `Notes ${de(playerName)}` : "Notes"}</h2>
           <p className="lock">
             <Icon id="i-lock" />
             <span>
-              {canEdit
-                ? "Privé : visible par vous et le maître du jeu."
-                : `Privé : écrit par ${playerName || "le joueur"}, visible par le joueur et le maître du jeu.`}
+              {!playerId
+                ? "Ce personnage n'a pas de joueur : les notes appartiennent au joueur."
+                : canEdit
+                  ? "Privé : visible par vous et le maître du jeu. Ce carnet est le même pour tous vos personnages."
+                  : `Privé : écrit par ${playerName || "le joueur"}, visible par le joueur et le maître du jeu.`}
             </span>
           </p>
+          {others.length > 0 && (
+            <p className="small muted">
+              Carnet partagé avec{" "}
+              {others.map((o, i) => (
+                <span key={o.id}>
+                  {i > 0 && (i === others.length - 1 ? " et " : ", ")}
+                  <Link href={`/personnages/${o.id}`}>{o.name}</Link>
+                </span>
+              ))}
+              .
+            </p>
+          )}
         </div>
         <div className="acts">
           <div className="tabs">
@@ -73,14 +96,19 @@ export function Notes({ c, content, gallery: g0, canEdit, playerName }: Props) {
           </div>
         </div>
       </div>
+      {setupMissing && <p className="err">Les notes par joueur ne sont pas encore installées : lancez le script SQL « personnages et joueurs » dans Supabase.</p>}
+      {!playerId ? (
+        <p className="empty-state">Affiliez d&apos;abord un joueur à {name} (Gestion des comptes ou « Modifier la fiche ») pour voir ses notes.</p>
+      ) : (
+      <>
       <div className="card">
         <RichText
           value={content}
           editable={canEdit}
-          folder={`notes/${c.id}`}
+          folder={`notes/${playerId}`}
           placeholder="Écrivez vos notes de séance ici…"
           onSave={async (html) => {
-            const { error } = await supabase.from("character_notes").update({ content: html }).eq("character_id", c.id);
+            const { error } = await supabase.from("player_notes").upsert({ player_id: playerId, content: html, updated_at: new Date().toISOString() });
             if (error) throw error;
           }}
         />
@@ -134,6 +162,9 @@ export function Notes({ c, content, gallery: g0, canEdit, playerName }: Props) {
           {!canEdit && gallery.length === 0 && <p className="small muted">Aucune image.</p>}
         </div>
       </div>
+
+      </>
+      )}
 
       {cur && lb !== null && (
         <div className="lb" onMouseDown={(e) => e.target === e.currentTarget && setLb(null)} role="dialog" aria-modal="true" aria-label="Image">

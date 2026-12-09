@@ -112,6 +112,8 @@ export type Character = {
   maladies: string[];
   maledictions: string[];
   sort: number;
+  /** Personnage mort : fiche consultable mais plus modifiable. Absent tant que le script SQL n'a pas été lancé. */
+  dead?: boolean;
 };
 
 export type InventoryItem = { n: string; q: number; d: string };
@@ -125,4 +127,4 @@ export type CharacterPrivate = {
   inventory: InventoryItem[];
 };
 
-export type GalleryItem = { id: string; character_id: string; path: string; caption: string; created_at: string };
+export type GalleryItem = { id: string; character_id: string | null; player_id: string | null; path: string; caption: string; created_at: string };

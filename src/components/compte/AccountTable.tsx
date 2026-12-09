@@ -1,13 +1,13 @@
 "use client";
 import { useState, useTransition } from "react";
-import { deleteAccount, linkCharacter, resetPassword, setRole } from "@/app/(site)/compte/actions";
+import { deleteAccount, linkCharacter, resetPassword, setRole, unlinkCharacter } from "@/app/(site)/compte/actions";
 import { genPassword } from "@/components/compte/CreateAccountForm";
 import { Icon } from "@/components/icons";
 import { Modal } from "@/components/Modal";
 import { ROLE_LABEL, initials, timeAgo } from "@/lib/media";
 import type { Profile, Role } from "@/lib/types";
 
-type Props = { meId: string; accounts: Profile[]; chars: { id: string; name: string; player_id: string | null }[] };
+type Props = { meId: string; accounts: Profile[]; chars: { id: string; name: string; player_id: string | null; dead: boolean }[] };
 
 export function AccountTable({ meId, accounts, chars }: Props) {
   const [q, setQ] = useState("");
@@ -26,7 +26,7 @@ export function AccountTable({ meId, accounts, chars }: Props) {
       <div className="ph">
         <div>
           <h2>Gestion des comptes</h2>
-          <p>Affiliez chaque compte joueur à un personnage.</p>
+          <p>Affiliez à chaque joueur un ou plusieurs personnages.</p>
         </div>
         <div className="acts">
           <span style={{ position: "relative", display: "block" }}>
@@ -47,14 +47,14 @@ export function AccountTable({ meId, accounts, chars }: Props) {
             <tr>
               <th>Compte</th>
               <th>Profil</th>
-              <th>Personnage affilié</th>
+              <th>Personnages affiliés</th>
               <th>Dernière connexion</th>
               <th />
             </tr>
           </thead>
           <tbody>
             {shown.map((a) => {
-              const mine = chars.find((c) => c.player_id === a.id);
+              const mine = chars.filter((c) => c.player_id === a.id);
               return (
                 <tr key={a.id}>
                   <td data-l="Compte">
@@ -79,16 +79,36 @@ export function AccountTable({ meId, accounts, chars }: Props) {
                   </td>
                   <td data-l="Personnage">
                     {a.role === "joueur" ? (
-                      <select className="in" value={mine?.id ?? ""} aria-label={`Personnage de ${a.display_name}`} onChange={(e) => run(() => linkCharacter(a.id, e.target.value))}>
-                        <option value="">À affilier</option>
-                        {chars
-                          .filter((c) => !c.player_id || c.player_id === a.id)
-                          .map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name}
-                            </option>
-                          ))}
-                      </select>
+                      <div className="chars-linked">
+                        {mine.map((c) => (
+                          <span key={c.id} className={"badge" + (c.dead ? " k" : " b")}>
+                            {c.dead && "✝ "}
+                            {c.name}
+                            <button
+                              type="button"
+                              aria-label={`Retirer ${c.name} à ${a.display_name}`}
+                              title="Retirer ce personnage au joueur"
+                              onClick={() => confirm(`Retirer ${c.name} à ${a.display_name} ? Le personnage reste, sans joueur.`) && run(() => unlinkCharacter(c.id))}
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                        {chars.some((c) => !c.player_id) && (
+                          <select className="in" value="" aria-label={`Ajouter un personnage à ${a.display_name}`} onChange={(e) => e.target.value && run(() => linkCharacter(a.id, e.target.value))}>
+                            <option value="">{mine.length ? "Ajouter…" : "À affilier"}</option>
+                            {chars
+                              .filter((c) => !c.player_id)
+                              .map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.name}
+                                  {c.dead ? " (mort)" : ""}
+                                </option>
+                              ))}
+                          </select>
+                        )}
+                        {!mine.length && !chars.some((c) => !c.player_id) && <span className="muted">Aucun personnage libre</span>}
+                      </div>
                     ) : (
                       <span className="muted">Sans objet</span>
                     )}
@@ -110,7 +130,7 @@ export function AccountTable({ meId, accounts, chars }: Props) {
                       <button
                         className="btn g sm"
                         aria-label={`Supprimer le compte de ${a.display_name}`}
-                        onClick={() => confirm(`Supprimer le compte de ${a.display_name} ? Son personnage reste, sans joueur.`) && run(() => deleteAccount(a.id))}
+                        onClick={() => confirm(`Supprimer le compte de ${a.display_name} ? Ses personnages restent, sans joueur, et ses notes sont supprimées.`) && run(() => deleteAccount(a.id))}
                       >
                         ✕
                       </button>

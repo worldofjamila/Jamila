@@ -191,8 +191,27 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
         </div>
       </div>
       {err && <p className="err">{err}</p>}
+      {c.dead && (
+        <div className="card pad dead-note" role="status">
+          <b>✝ {name} est mort.</b> Sa fiche, son inventaire et ses notes restent consultables, mais plus rien n&apos;est modifiable.
+        </div>
+      )}
+      {isMj && (
+        <CharacterAdmin
+          id={c.id}
+          name={name}
+          dead={c.dead === true}
+          onStatus={(dead) => {
+            setEd(false);
+            setPlay(false);
+            setC((x) => ({ ...x, dead }));
+            router.refresh();
+          }}
+          onError={setErr}
+        />
+      )}
 
-      <div className={"fx" + (ed ? " editing" : "")} id="fx">
+      <div className={"fx" + (ed ? " editing" : "") + (c.dead ? " is-dead" : "")} id="fx">
         {ed && isMj && (
           <div className="card pad fx-admin">
             <label className="field">
@@ -437,7 +456,6 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
           Les compétences se calculent seules à partir des caractéristiques. Cochez « exp. » quand une compétence gagne de l&apos;expérience (+{EXP_BONUS}). En
           séance, cliquez sur une case de vie ou de mana pour mettre à jour la valeur actuelle.
         </p>
-        {isMj && ed && <DeleteCharacter id={c.id} name={name} />}
       </div>
 
       <PrintSheet c={c} playerName={playerName} />
@@ -458,19 +476,51 @@ function printSheet(name: string) {
   window.print();
 }
 
-function DeleteCharacter({ id, name }: { id: string; name: string }) {
+/* Barre du maître du jeu : statut vivant / mort et suppression du personnage. */
+function CharacterAdmin({ id, name, dead, onStatus, onError }: { id: string; name: string; dead: boolean; onStatus: (dead: boolean) => void; onError: (m: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const supabase = createClient();
+
+  async function setDead(v: boolean) {
+    const q = v
+      ? `Déclarer ${name} mort ? Sa fiche, son inventaire et ses notes resteront consultables, mais plus rien ne sera modifiable (vous pourrez le ramener à la vie).`
+      : `Ramener ${name} à la vie ? Sa fiche redeviendra modifiable.`;
+    if (!confirm(q)) return;
+    setBusy(true);
+    const { error } = await supabase.from("characters").update({ dead: v }).eq("id", id);
+    setBusy(false);
+    if (error) return onError("Statut non enregistré : " + error.message);
+    onError("");
+    onStatus(v);
+  }
+
+  async function remove() {
+    if (!confirm(`Supprimer définitivement ${name}, sa fiche et son inventaire ? Les notes de son joueur sont conservées. Cette action est irréversible.`)) return;
+    setBusy(true);
+    const { error } = await supabase.from("characters").delete().eq("id", id);
+    if (error) {
+      setBusy(false);
+      return onError("Suppression impossible : " + error.message);
+    }
+    // Ménage des portraits importés (sans bloquer si cela échoue)
+    const { data: files } = await supabase.storage.from("media").list(`portraits/${id}`);
+    if (files?.length) await supabase.storage.from("media").remove(files.map((f) => `portraits/${id}/${f.name}`));
+    window.location.assign("/personnages");
+  }
+
   return (
-    <button
-      className="btn g"
-      style={{ color: "#8a1f1f", justifySelf: "start" }}
-      onClick={async () => {
-        if (!confirm(`Supprimer définitivement ${name}, ses notes et son inventaire ?`)) return;
-        await createClient().from("characters").delete().eq("id", id);
-        window.location.assign("/personnages");
-      }}
-    >
-      Supprimer ce personnage
-    </button>
+    <div className="card pad mj-bar">
+      <span className="small muted">Maître du jeu</span>
+      <span>
+        Statut : <span className={"badge" + (dead ? " k" : " b")}>{dead ? "✝ Mort" : "Vivant"}</span>
+      </span>
+      <button className="btn sm" disabled={busy} onClick={() => setDead(!dead)}>
+        {dead ? "Ramener à la vie" : "Déclarer mort"}
+      </button>
+      <button className="btn g sm" style={{ color: "#8a1f1f" }} disabled={busy} onClick={remove}>
+        Supprimer ce personnage
+      </button>
+    </div>
   );
 }
 

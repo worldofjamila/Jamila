@@ -58,10 +58,10 @@ export async function ecrSide(): Promise<SideItem[]> {
 
 export async function persoSide(me: Profile): Promise<SideItem[]> {
   const supabase = await createClient();
-  const { data: chars } = await supabase.from("characters").select("id, firstname, lastname, player_id").order("sort").order("created_at");
+  const { data: chars } = await supabase.from("characters").select("*").order("sort").order("created_at");
   const items: SideItem[] = [{ h: "Personnages" }, { t: "Tous les personnages", href: "/personnages", i: "i-users" }];
   (chars ?? []).forEach((c) => {
-    items.push({ h: fullName(c) });
+    items.push({ h: (c.dead ? "✝ " : "") + fullName(c) });
     items.push({ t: "Fiche", href: `/personnages/${c.id}`, i: "i-per" });
     if (me.role === "mj" || c.player_id === me.id) {
       items.push({ t: "Notes", href: `/personnages/${c.id}/notes`, i: "i-lock" });
