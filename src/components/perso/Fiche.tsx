@@ -12,6 +12,7 @@ import { fullName, mediaUrl } from "@/lib/media";
 import { EXP_BONUS, SKILLS, STATS, skillMod, skillValue, withSkillMod } from "@/lib/skills";
 import { pickFile, uploadImage } from "@/lib/upload";
 import { PrintSheet } from "@/components/perso/PrintSheet";
+import { PortraitCropper } from "@/components/perso/PortraitCropper";
 import type { Character, CharacterPrivate } from "@/lib/types";
 
 type Props = {
@@ -38,6 +39,7 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
   const [err, setErr] = useState("");
   const [aptName, setAptName] = useState("");
   const [aptKind, setAptKind] = useState<"p" | "n" | "c">("p");
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const supabase = createClient();
 
@@ -268,23 +270,24 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
             </div>
             <span>{name}</span>
             {ed && (
-              <button
-                className="btn sm port-btn"
-                type="button"
-                onClick={async () => {
-                  const f = await pickFile();
-                  if (!f) return;
-                  try {
-                    const { path } = await uploadImage(f, `portraits/${c.id}`, 900);
-                    save({ portrait: path }, 0);
-                  } catch (e) {
-                    setErr((e as Error).message);
-                  }
-                }}
-              >
-                <Icon id="i-img" />
-                Portrait
-              </button>
+              <span className="port-btns">
+                <button
+                  className="btn sm port-btn"
+                  type="button"
+                  onClick={async () => {
+                    const f = await pickFile();
+                    if (f) setCropSrc(URL.createObjectURL(f));
+                  }}
+                >
+                  <Icon id="i-img" />
+                  Portrait
+                </button>
+                {c.portrait && (
+                  <button className="btn sm port-btn" type="button" onClick={() => setCropSrc(mediaUrl(c.portrait))}>
+                    Recadrer
+                  </button>
+                )}
+              </span>
             )}
           </div>
           <div className="fx-grid">
@@ -458,6 +461,22 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
         </p>
       </div>
 
+      {cropSrc && (
+        <PortraitCropper
+          src={cropSrc}
+          onCancel={() => {
+            if (cropSrc.startsWith("blob:")) URL.revokeObjectURL(cropSrc);
+            setCropSrc(null);
+          }}
+          onDone={async (blob) => {
+            const { path } = await uploadImage(new File([blob], "portrait.jpg", { type: "image/jpeg" }), `portraits/${c.id}`, 900);
+            save({ portrait: path }, 0);
+            if (cropSrc.startsWith("blob:")) URL.revokeObjectURL(cropSrc);
+            setCropSrc(null);
+            setTimeout(() => router.refresh(), 600);
+          }}
+        />
+      )}
       <PrintSheet c={c} playerName={playerName} />
       {play && <PlayMode c={c} priv={canSeePrivate ? priv : null} onClose={() => setPlay(false)} save={save} savePriv={savePriv} />}
     </>

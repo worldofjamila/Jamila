@@ -62,7 +62,7 @@ export async function persoSide(me: Profile): Promise<SideItem[]> {
   const items: SideItem[] = [{ h: "Personnages" }, { t: "Tous les personnages", href: "/personnages", i: "i-users" }];
   (chars ?? []).forEach((c) => {
     items.push({ h: (c.dead ? "✝ " : "") + fullName(c) });
-    items.push({ t: "Fiche", href: `/personnages/${c.id}`, i: "i-per" });
+    items.push({ t: c.firstname?.trim() || fullName(c), href: `/personnages/${c.id}`, i: "i-per" });
     if (me.role === "mj" || c.player_id === me.id) {
       items.push({ t: "Notes", href: `/personnages/${c.id}/notes`, i: "i-lock" });
       items.push({ t: "Inventaire", href: `/personnages/${c.id}/inventaire`, i: "i-lock" });
