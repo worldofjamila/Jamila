@@ -122,7 +122,6 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
     else run();
   }
   async function removeEvent(ev: ScenarioEvent) {
-    if (!confirm(`Supprimer l'événement « ${ev.title} » ?`)) return;
     const { error } = await supabase.from("scenario_events").delete().eq("id", ev.id);
     report(error);
     if (!error) setEvents((xs) => xs.filter((x) => x.id !== ev.id));
@@ -163,7 +162,6 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
     else run();
   }
   async function removeChar(c: ScenarioCharacter) {
-    if (!confirm(`Supprimer « ${c.name} » de la liste ?`)) return;
     const { error } = await supabase.from("scenario_characters").delete().eq("id", c.id);
     report(error);
     if (!error) setChars((xs) => xs.filter((x) => x.id !== c.id));
@@ -265,9 +263,7 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
                     <button type="button" className="btn sm" onClick={() => moveEvent(ev.id, 1)} disabled={i === events.length - 1} aria-label="Descendre">
                       ↓
                     </button>
-                    <button type="button" className="btn g sm scp-del" onClick={() => removeEvent(ev)}>
-                      Supprimer
-                    </button>
+                    <DeleteButton onConfirm={() => removeEvent(ev)} />
                     <button type="button" className="btn p sm" onClick={() => setEditEv(null)}>
                       Terminé
                     </button>
@@ -344,9 +340,7 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
                         <input type="checkbox" checked={c.dead} onChange={(e) => patchChar(c.id, { dead: e.target.checked })} />
                         Mort
                       </label>
-                      <button type="button" className="btn g sm scp-del" onClick={() => removeChar(c)}>
-                        Supprimer
-                      </button>
+                      <DeleteButton onConfirm={() => removeChar(c)} />
                       <button type="button" className="btn p sm" onClick={() => setEditCh(null)}>
                         Terminé
                       </button>
@@ -398,5 +392,27 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
       <p className="fxp-tip scp-tip">Cliquez sur la case d&apos;un événement quand il survient. Cliquez sur un personnage pour lire ses notes, sur le crayon pour le modifier. Tout est enregistré au fil de l&apos;eau.</p>
     </div>,
     document.body,
+  );
+}
+
+/** Suppression en deux clics, sans fenêtre du navigateur (qui ferait sortir du plein écran). */
+function DeleteButton({ onConfirm }: { onConfirm: () => void }) {
+  const [ask, setAsk] = useState(false);
+  if (!ask)
+    return (
+      <button type="button" className="btn g sm scp-del" onClick={() => setAsk(true)}>
+        Supprimer
+      </button>
+    );
+  return (
+    <span className="scp-del scp-ask" role="group" aria-label="Confirmer la suppression">
+      Supprimer ?
+      <button type="button" className="btn sm scp-yes" autoFocus onClick={onConfirm}>
+        Oui
+      </button>
+      <button type="button" className="btn sm" onClick={() => setAsk(false)}>
+        Non
+      </button>
+    </span>
   );
 }
