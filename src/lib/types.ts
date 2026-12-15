@@ -86,6 +86,28 @@ export type StoryPage = {
   updated_at: string;
 };
 
+export type ScenarioEvent = {
+  id: string;
+  story_id: string;
+  title: string;
+  detail: string;
+  done: boolean;
+  sort: number;
+};
+
+export type Attitude = "" | "allie" | "neutre" | "hostile";
+
+export type ScenarioCharacter = {
+  id: string;
+  story_id: string;
+  name: string;
+  role: string;
+  notes: string;
+  attitude: Attitude;
+  dead: boolean;
+  sort: number;
+};
+
 export type Aptitude = { n: string; k: "p" | "n" | "c" };
 
 export type Character = {
