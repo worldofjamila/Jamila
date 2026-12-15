@@ -5,18 +5,26 @@ import { useMemo, useState } from "react";
 import { Art } from "@/components/Art";
 import { Icon } from "@/components/icons";
 import { RichText } from "@/components/RichText";
+import { ScenarioPlay, type PlayerChar } from "@/components/ecr/ScenarioPlay";
 import { StoryForm } from "@/components/ecr/StoryForm";
 import { createClient } from "@/lib/supabase/client";
-import type { ScriptNode, Story, StoryPage } from "@/lib/types";
+import type { ScenarioCharacter, ScenarioEvent, ScriptNode, Story, StoryPage } from "@/lib/types";
 
-type Props = { story: Story; nodes: ScriptNode[]; pages: StoryPage[] };
+type Props = {
+  story: Story;
+  nodes: ScriptNode[];
+  pages: StoryPage[];
+  scenario: { events: ScenarioEvent[]; characters: ScenarioCharacter[]; players: PlayerChar[]; missing: boolean };
+};
 
-export function ScriptEditor({ story, nodes: initial, pages }: Props) {
+export function ScriptEditor({ story, nodes: initial, pages, scenario: scInit }: Props) {
   const router = useRouter();
   const [nodes, setNodes] = useState(initial);
   const [sel, setSel] = useState<string | null>(initial.find((n) => !n.parent_id)?.id ?? null);
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const [editStory, setEditStory] = useState(false);
+  const [play, setPlay] = useState(false);
+  const [sc, setSc] = useState(scInit);
   const [err, setErr] = useState("");
   const supabase = createClient();
 
@@ -125,6 +133,10 @@ export function ScriptEditor({ story, nodes: initial, pages }: Props) {
             <a className="on">Script</a>
             <Link href={pages[0] ? `/ecriture/${story.id}/pages/${pages[0].id}` : `/ecriture/${story.id}/pages/nouvelle`}>Notes illustrées</Link>
           </div>
+          <button className="btn fx-playbtn" aria-pressed={play} onClick={() => setPlay(true)} title="Piste des événements et personnages, en plein écran">
+            <Icon id="i-dice" />
+            En jeu
+          </button>
           <button className="btn" onClick={() => setEditStory(true)}>
             <Icon id="i-edit" />
             Histoire
@@ -193,6 +205,19 @@ export function ScriptEditor({ story, nodes: initial, pages }: Props) {
           </div>
         </div>
       </div>
+      {play && (
+        <ScenarioPlay
+          story={story}
+          events={sc.events}
+          characters={sc.characters}
+          players={sc.players}
+          missing={sc.missing}
+          onClose={(v) => {
+            setSc((x) => ({ ...x, ...v }));
+            setPlay(false);
+          }}
+        />
+      )}
       {editStory && <StoryForm story={story} onClose={() => (setEditStory(false), router.refresh())} />}
     </>
   );
