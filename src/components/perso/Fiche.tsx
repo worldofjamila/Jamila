@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { portraitSvg } from "@/components/Art";
 import { Icon } from "@/components/icons";
 import { COINS, CoinIcon, type CoinKey } from "@/components/perso/coins";
+import { closeOnFsExit, enterFs, exitFs, fsElement, fsSupported, onFsChange } from "@/lib/fullscreen";
 import { createClient } from "@/lib/supabase/client";
 import { fullName, mediaUrl } from "@/lib/media";
 import { EXP_BONUS, SKILLS, STATS, skillMod, skillValue, withSkillMod } from "@/lib/skills";
@@ -563,19 +564,24 @@ function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
     close.current = onClose;
   });
 
+  const [fs, setFs] = useState(true);
+  const [canFs] = useState(fsSupported); // monté seulement côté navigateur (après un clic)
   useEffect(() => {
     document.documentElement.classList.add("fxp-lock");
-    ref.current?.requestFullscreen?.().catch(() => {});
+    enterFs(ref.current);
     const esc = (e: KeyboardEvent) => e.key === "Escape" && close.current();
-    const fsc = () => !document.fullscreenElement && close.current();
+    const offFs = onFsChange(() => {
+      const on = !!fsElement();
+      setFs(on);
+      if (!on && closeOnFsExit()) close.current();
+    });
     document.addEventListener("keydown", esc);
-    document.addEventListener("fullscreenchange", fsc);
     setTimeout(() => ref.current?.querySelector<HTMLElement>(".fxp-top .btn")?.focus(), 50);
     return () => {
       document.documentElement.classList.remove("fxp-lock");
       document.removeEventListener("keydown", esc);
-      document.removeEventListener("fullscreenchange", fsc);
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      offFs();
+      exitFs();
     };
   }, []);
 
@@ -650,6 +656,12 @@ function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
             <Icon id={view === "jauges" ? "i-doc" : "i-dice"} />
             <span>{view === "jauges" ? "Compétences et aptitudes" : "Vie, mana et bourse"}</span>
           </button>
+          {!fs && canFs && (
+            <button type="button" className="btn fxp-fsbtn" onClick={() => enterFs(ref.current)} title="Repasser en plein écran">
+              <Icon id="i-expand" />
+              <span>Plein écran</span>
+            </button>
+          )}
           <button type="button" className="btn" onClick={onClose}>
             <Icon id="i-x" />
             <span>Quitter le mode jeu</span>
