@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/icons";
 import { RichText } from "@/components/RichText";
+import { closeOnFsExit, enterFs, exitFs, fsElement, fsSupported, onFsChange } from "@/lib/fullscreen";
 import { createClient } from "@/lib/supabase/client";
 import type { Attitude, ScenarioCharacter, ScenarioEvent, ScriptNode, Story } from "@/lib/types";
 
@@ -41,6 +42,8 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
   const [nch, setNch] = useState<{ name: string; role: string; attitude: Attitude }>({ name: "", role: "", attitude: "" });
   const [current, setCurrent] = useState<string | null>(story.current_node_id ?? null);
   const [read, setRead] = useState(false);
+  const [fs, setFs] = useState(true);
+  const [canFs] = useState(fsSupported); // monté seulement côté navigateur (après un clic)
   const supabase = createClient();
 
   // Script à plat, dans l'ordre de lecture (acte, scène, sous-scène…)
@@ -81,22 +84,25 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
   useEffect(() => {
     const m = timers.current;
     document.documentElement.classList.add("fxp-lock");
-    ref.current?.requestFullscreen?.().catch(() => {});
+    enterFs(ref.current);
     const esc = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (isTyping(e.target)) return (e.target as HTMLElement).blur();
       done();
     };
-    const fsc = () => !document.fullscreenElement && done();
+    const offFs = onFsChange(() => {
+      const on = !!fsElement();
+      setFs(on);
+      if (!on && closeOnFsExit()) done();
+    });
     document.addEventListener("keydown", esc);
-    document.addEventListener("fullscreenchange", fsc);
     return () => {
       m.forEach((x) => (clearTimeout(x.t), x.run()));
       m.clear();
       document.documentElement.classList.remove("fxp-lock");
       document.removeEventListener("keydown", esc);
-      document.removeEventListener("fullscreenchange", fsc);
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      offFs();
+      exitFs();
     };
   }, []);
 
@@ -178,6 +184,12 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
           <h2>{story.title}</h2>
         </div>
         <div className="fxp-acts">
+          {!fs && canFs && (
+            <button type="button" className="btn fxp-fsbtn" onClick={() => enterFs(ref.current)} title="Repasser en plein écran">
+              <Icon id="i-expand" />
+              <span>Plein écran</span>
+            </button>
+          )}
           <button type="button" className="btn" onClick={done}>
             <Icon id="i-x" />
             <span>Quitter le mode jeu</span>

@@ -734,3 +734,6 @@ li:hover>.scp-pen,.scp-pen:focus-visible{opacity:1;background:#fffdf6;border-col
  .scp-jump{flex:1 1 0!important;min-width:0}
  .scp-tip{padding-bottom:12px}
 }
+/* Tablette : pas de rebond ni de « tirer pour rafraîchir » dans les modes jeu */
+html.fxp-lock,html.fxp-lock body{overscroll-behavior:none}
+.scp,.fxp.fs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
