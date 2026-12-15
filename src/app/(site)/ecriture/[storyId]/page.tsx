@@ -25,6 +25,7 @@ export default async function Script(props: PageProps<"/ecriture/[storyId]">) {
   if (!story) notFound();
   const names = Object.fromEntries((profiles ?? []).map((p) => [p.id, p.display_name as string]));
   const scenario = {
+    current: ((story as Story).current_node_id as string | null | undefined) ?? null,
     // Tant que le script SQL « scénario en jeu » n'a pas été lancé, ces tables n'existent pas.
     missing: !!(evs.error || npcs.error),
     events: (evs.data ?? []) as ScenarioEvent[],

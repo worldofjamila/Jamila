@@ -64,6 +64,7 @@ export type Story = {
   cover: string;
   sort: number;
   created_at: string;
+  current_node_id?: string | null; // scène en cours (mode « En jeu »)
 };
 
 export type ScriptNode = {

@@ -1,20 +1,22 @@
 "use client";
 /* Mode « En jeu » d'un scénario : plein écran, piste des événements et liste des personnages. */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/icons";
+import { RichText } from "@/components/RichText";
 import { createClient } from "@/lib/supabase/client";
-import type { Attitude, ScenarioCharacter, ScenarioEvent, Story } from "@/lib/types";
+import type { Attitude, ScenarioCharacter, ScenarioEvent, ScriptNode, Story } from "@/lib/types";
 
 export type PlayerChar = { id: string; name: string; player: string; hp_cur: number; hp_max: number; mana_cur: number; mana_max: number; dead: boolean };
 
 type Props = {
   story: Story;
+  nodes: ScriptNode[];
   events: ScenarioEvent[];
   characters: ScenarioCharacter[];
   players: PlayerChar[];
   missing: boolean; // le script SQL n'a pas encore été lancé
-  onClose: (changed: { events: ScenarioEvent[]; characters: ScenarioCharacter[] }) => void;
+  onClose: (changed: { events: ScenarioEvent[]; characters: ScenarioCharacter[]; current: string | null }) => void;
 };
 
 const ATT: { k: Attitude; n: string }[] = [
@@ -26,7 +28,7 @@ const ATT: { k: Attitude; n: string }[] = [
 const attLabel = (a: Attitude) => ATT.find((x) => x.k === a)?.n ?? "";
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT");
 
-export function ScenarioPlay({ story, events: evInit, characters: chInit, players, missing, onClose }: Props) {
+export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit, players, missing, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [events, setEvents] = useState(() => [...evInit].sort((a, b) => a.sort - b.sort));
   const [chars, setChars] = useState(() => [...chInit].sort((a, b) => a.sort - b.sort));
@@ -37,7 +39,31 @@ export function ScenarioPlay({ story, events: evInit, characters: chInit, player
   const [err, setErr] = useState(missing ? "Le script SQL « scénario en jeu » n'a pas encore été lancé dans Supabase : rien ne peut être enregistré." : "");
   const [nev, setNev] = useState({ title: "", detail: "" });
   const [nch, setNch] = useState<{ name: string; role: string; attitude: Attitude }>({ name: "", role: "", attitude: "" });
+  const [current, setCurrent] = useState<string | null>(story.current_node_id ?? null);
+  const [read, setRead] = useState(false);
   const supabase = createClient();
+
+  // Script à plat, dans l'ordre de lecture (acte, scène, sous-scène…)
+  const order = useMemo(() => {
+    const kids = new Map<string | null, ScriptNode[]>();
+    nodes.forEach((n) => kids.set(n.parent_id, [...(kids.get(n.parent_id) ?? []), n]));
+    kids.forEach((v) => v.sort((a, b) => a.sort - b.sort));
+    const out: { n: ScriptNode; depth: number }[] = [];
+    const walk = (p: string | null, depth: number) => (kids.get(p) ?? []).forEach((n) => (out.push({ n, depth }), walk(n.id, depth + 1)));
+    walk(null, 0);
+    return out;
+  }, [nodes]);
+  const curIdx = order.findIndex((x) => x.n.id === current);
+  const path: ScriptNode[] = [];
+  for (let n: ScriptNode | undefined = order[curIdx]?.n; n; n = nodes.find((x) => x.id === n!.parent_id)) path.unshift(n);
+  function goTo(id: string | null) {
+    setCurrent(id);
+    supabase
+      .from("stories")
+      .update({ current_node_id: id })
+      .eq("id", story.id)
+      .then(({ error }) => report(error));
+  }
 
   // Enregistrements différés (texte tapé), exécutés tout de suite à la fermeture.
   const timers = useRef(new Map<string, { t: ReturnType<typeof setTimeout>; run: () => void }>());
@@ -46,11 +72,11 @@ export function ScenarioPlay({ story, events: evInit, characters: chInit, player
     if (m.has(key)) clearTimeout(m.get(key)!.t);
     m.set(key, { t: setTimeout(() => (m.delete(key), run()), delay), run });
   };
-  const latest = useRef({ events, chars, onClose });
+  const latest = useRef({ events, chars, current, onClose });
   useLayoutEffect(() => {
-    latest.current = { events, chars, onClose };
+    latest.current = { events, chars, current, onClose };
   });
-  const close = () => latest.current.onClose({ events: latest.current.events, characters: latest.current.chars });
+  const done = () => latest.current.onClose({ events: latest.current.events, characters: latest.current.chars, current: latest.current.current });
 
   useEffect(() => {
     const m = timers.current;
@@ -59,12 +85,11 @@ export function ScenarioPlay({ story, events: evInit, characters: chInit, player
     const esc = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (isTyping(e.target)) return (e.target as HTMLElement).blur();
-      latest.current.onClose({ events: latest.current.events, characters: latest.current.chars });
+      done();
     };
-    const fsc = () => !document.fullscreenElement && latest.current.onClose({ events: latest.current.events, characters: latest.current.chars });
+    const fsc = () => !document.fullscreenElement && done();
     document.addEventListener("keydown", esc);
     document.addEventListener("fullscreenchange", fsc);
-    setTimeout(() => ref.current?.querySelector(".scp-ev.now")?.scrollIntoView({ block: "center" }), 120);
     return () => {
       m.forEach((x) => (clearTimeout(x.t), x.run()));
       m.clear();
@@ -88,7 +113,7 @@ export function ScenarioPlay({ story, events: evInit, characters: chInit, player
     if (error) return;
     setEvents((v) => [...v, data as ScenarioEvent]);
     setNev({ title: "", detail: "" });
-    setTimeout(() => ref.current?.querySelector(".scp-track li:last-child")?.scrollIntoView({ block: "nearest" }), 30);
+    setTimeout(() => ref.current?.querySelector(".scp-evs li:last-child")?.scrollIntoView({ block: "nearest" }), 30);
   }
   function patchEvent(id: string, v: Partial<ScenarioEvent>, delay = 0) {
     setEvents((xs) => xs.map((x) => (x.id === id ? { ...x, ...v } : x)));
@@ -97,7 +122,6 @@ export function ScenarioPlay({ story, events: evInit, characters: chInit, player
     else run();
   }
   async function removeEvent(ev: ScenarioEvent) {
-    if (!confirm(`Supprimer l'événement « ${ev.title} » ?`)) return;
     const { error } = await supabase.from("scenario_events").delete().eq("id", ev.id);
     report(error);
     if (!error) setEvents((xs) => xs.filter((x) => x.id !== ev.id));
@@ -112,7 +136,6 @@ export function ScenarioPlay({ story, events: evInit, characters: chInit, player
     setEvents(order.map((x, k) => ({ ...x, sort: k })));
     order.forEach((x, k) => x.sort !== k && supabase.from("scenario_events").update({ sort: k }).eq("id", x.id).then(({ error }) => report(error)));
   }
-  const nowId = events.find((x) => !x.done)?.id;
   const doneCount = events.filter((x) => x.done).length;
 
   /* ---------- Personnages ---------- */
@@ -139,7 +162,6 @@ export function ScenarioPlay({ story, events: evInit, characters: chInit, player
     else run();
   }
   async function removeChar(c: ScenarioCharacter) {
-    if (!confirm(`Supprimer « ${c.name} » de la liste ?`)) return;
     const { error } = await supabase.from("scenario_characters").delete().eq("id", c.id);
     report(error);
     if (!error) setChars((xs) => xs.filter((x) => x.id !== c.id));
@@ -156,7 +178,7 @@ export function ScenarioPlay({ story, events: evInit, characters: chInit, player
           <h2>{story.title}</h2>
         </div>
         <div className="fxp-acts">
-          <button type="button" className="btn" onClick={close}>
+          <button type="button" className="btn" onClick={done}>
             <Icon id="i-x" />
             <span>Quitter le mode jeu</span>
           </button>
@@ -164,65 +186,104 @@ export function ScenarioPlay({ story, events: evInit, characters: chInit, player
       </div>
       {err && <p className="scp-err">{err}</p>}
 
+      {/* Suivi du scénario : acte et scène en cours */}
+      <section className="scp-story" aria-label="Où en est le scénario">
+        <div className="scp-where">
+          {path.length ? (
+            path.map((n, i) => (
+              <div key={n.id} className={"scp-lvl" + (i === path.length - 1 ? " cur" : "")}>
+                <small>{i === 0 ? "Acte" : i === 1 ? "Scène" : "Sous-scène"}</small>
+                <b>{n.title}</b>
+              </div>
+            ))
+          ) : (
+            <p className="scp-none">{order.length ? "Choisissez la scène en cours." : "Le script de cette histoire est vide."}</p>
+          )}
+        </div>
+        {order.length > 0 && (
+          <div className="scp-nav">
+            <button type="button" className="btn" disabled={curIdx <= 0} onClick={() => goTo(order[curIdx - 1].n.id)} aria-label="Scène précédente">
+              ‹<span> Précédente</span>
+            </button>
+            <select className="scp-in sm scp-jump" value={current ?? ""} onChange={(e) => goTo(e.target.value || null)} aria-label="Aller à la scène">
+              <option value="">—</option>
+              {order.map(({ n, depth }) => (
+                <option key={n.id} value={n.id}>
+                  {"\u00a0\u00a0\u00a0".repeat(depth) + n.title}
+                </option>
+              ))}
+            </select>
+            <button type="button" className="btn p" disabled={curIdx >= order.length - 1} onClick={() => goTo(order[curIdx + 1].n.id)} aria-label="Scène suivante">
+              <span>Suivante </span>›
+            </button>
+            {curIdx >= 0 && (
+              <button type="button" className="btn g" aria-expanded={read} onClick={() => setRead(!read)}>
+                <Icon id="i-doc" />
+                <span>{read ? "Masquer le texte" : "Lire la scène"}</span>
+              </button>
+            )}
+          </div>
+        )}
+        {read && curIdx >= 0 && (
+          <div className="scp-text">
+            {order[curIdx].n.content ? <RichText key={order[curIdx].n.id} value={order[curIdx].n.content} /> : <p className="scp-none">Cette scène n&apos;a pas encore de texte.</p>}
+          </div>
+        )}
+      </section>
+
       {/* Piste des événements */}
-      <section className="scp-col scp-evcol" aria-label="Piste des événements">
+      <section className="scp-col scp-evcol" aria-label="Événements">
         <header>
-          <h3>Piste des événements</h3>
+          <h3>Événements</h3>
           <span>
-            {doneCount} / {events.length} passé{doneCount > 1 ? "s" : ""}
+            {doneCount} / {events.length} survenu{doneCount > 1 ? "s" : ""}
           </span>
         </header>
-        <ol className="scp-track">
-          {events.map((ev, i) => {
-            const st = ev.done ? "done" : ev.id === nowId ? "now" : "next";
-            return (
-              <li key={ev.id} className={`scp-ev ${st}`}>
-                <button
-                  type="button"
-                  className="scp-dot"
-                  aria-pressed={ev.done}
-                  title={ev.done ? "Marquer comme à venir" : "Marquer comme passé"}
-                  aria-label={ev.done ? `Remettre « ${ev.title} » à venir` : `Marquer « ${ev.title} » comme passé`}
-                  onClick={() => patchEvent(ev.id, { done: !ev.done })}
-                >
-                  {ev.done ? <Icon id="i-check" /> : i + 1}
+        <ul className="scp-evs">
+          {events.map((ev, i) => (
+            <li key={ev.id} className={"scp-ev" + (ev.done ? " done" : "")}>
+              <button
+                type="button"
+                className="scp-dot"
+                aria-pressed={ev.done}
+                title={ev.done ? "Marquer comme à venir" : "Marquer comme survenu"}
+                aria-label={ev.done ? `Remettre « ${ev.title} » à venir` : `Marquer « ${ev.title} » comme survenu`}
+                onClick={() => patchEvent(ev.id, { done: !ev.done })}
+              >
+                {ev.done && <Icon id="i-check" />}
+              </button>
+              {editEv === ev.id ? (
+                <div className="scp-edit">
+                  <input className="scp-in big" value={ev.title} autoFocus aria-label="Titre de l'événement" onChange={(e) => patchEvent(ev.id, { title: e.target.value }, 600)} onBlur={(e) => !e.target.value.trim() && patchEvent(ev.id, { title: "Sans titre" })} />
+                  <textarea className="scp-in" rows={3} value={ev.detail} placeholder="Précisions, indices, lieu, moment…" aria-label="Précisions" onChange={(e) => patchEvent(ev.id, { detail: e.target.value }, 600)} />
+                  <div className="scp-row">
+                    <button type="button" className="btn sm" onClick={() => moveEvent(ev.id, -1)} disabled={i === 0} aria-label="Monter">
+                      ↑
+                    </button>
+                    <button type="button" className="btn sm" onClick={() => moveEvent(ev.id, 1)} disabled={i === events.length - 1} aria-label="Descendre">
+                      ↓
+                    </button>
+                    <DeleteButton onConfirm={() => removeEvent(ev)} />
+                    <button type="button" className="btn p sm" onClick={() => setEditEv(null)}>
+                      Terminé
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="scp-body">
+                  <b>{ev.title}</b>
+                  {ev.detail && <p>{ev.detail}</p>}
+                </div>
+              )}
+              {editEv !== ev.id && (
+                <button type="button" className="scp-pen" aria-label={`Modifier « ${ev.title} »`} onClick={() => setEditEv(ev.id)}>
+                  <Icon id="i-edit" />
                 </button>
-                {editEv === ev.id ? (
-                  <div className="scp-edit">
-                    <input className="scp-in big" value={ev.title} autoFocus aria-label="Titre de l'événement" onChange={(e) => patchEvent(ev.id, { title: e.target.value }, 600)} onBlur={(e) => !e.target.value.trim() && patchEvent(ev.id, { title: "Sans titre" })} />
-                    <textarea className="scp-in" rows={3} value={ev.detail} placeholder="Précisions, indices, lieu, moment…" aria-label="Précisions" onChange={(e) => patchEvent(ev.id, { detail: e.target.value }, 600)} />
-                    <div className="scp-row">
-                      <button type="button" className="btn sm" onClick={() => moveEvent(ev.id, -1)} disabled={i === 0} aria-label="Monter">
-                        ↑
-                      </button>
-                      <button type="button" className="btn sm" onClick={() => moveEvent(ev.id, 1)} disabled={i === events.length - 1} aria-label="Descendre">
-                        ↓
-                      </button>
-                      <button type="button" className="btn g sm scp-del" onClick={() => removeEvent(ev)}>
-                        Supprimer
-                      </button>
-                      <button type="button" className="btn p sm" onClick={() => setEditEv(null)}>
-                        Terminé
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="scp-body">
-                    {st === "now" && <em className="scp-now">En cours</em>}
-                    <b>{ev.title}</b>
-                    {ev.detail && <p>{ev.detail}</p>}
-                  </div>
-                )}
-                {editEv !== ev.id && (
-                  <button type="button" className="scp-pen" aria-label={`Modifier « ${ev.title} »`} onClick={() => setEditEv(ev.id)}>
-                    <Icon id="i-edit" />
-                  </button>
-                )}
-              </li>
-            );
-          })}
+              )}
+            </li>
+          ))}
           {!events.length && <li className="scp-empty">Aucun événement. Ajoutez le premier ci-dessous.</li>}
-        </ol>
+        </ul>
         <form className="scp-add" onSubmit={addEvent}>
           <input className="scp-in big" value={nev.title} onChange={(e) => setNev({ ...nev, title: e.target.value })} placeholder="Nouvel événement…" aria-label="Nouvel événement" />
           <input className="scp-in" value={nev.detail} onChange={(e) => setNev({ ...nev, detail: e.target.value })} placeholder="Précision (facultatif)" aria-label="Précision" />
@@ -279,9 +340,7 @@ export function ScenarioPlay({ story, events: evInit, characters: chInit, player
                         <input type="checkbox" checked={c.dead} onChange={(e) => patchChar(c.id, { dead: e.target.checked })} />
                         Mort
                       </label>
-                      <button type="button" className="btn g sm scp-del" onClick={() => removeChar(c)}>
-                        Supprimer
-                      </button>
+                      <DeleteButton onConfirm={() => removeChar(c)} />
                       <button type="button" className="btn p sm" onClick={() => setEditCh(null)}>
                         Terminé
                       </button>
@@ -330,8 +389,30 @@ export function ScenarioPlay({ story, events: evInit, characters: chInit, player
           </button>
         </form>
       </section>
-      <p className="fxp-tip scp-tip">Cliquez sur un rond pour marquer un événement comme passé. Cliquez sur un personnage pour lire ses notes, sur le crayon pour le modifier. Tout est enregistré au fil de l&apos;eau.</p>
+      <p className="fxp-tip scp-tip">Cliquez sur la case d&apos;un événement quand il survient. Cliquez sur un personnage pour lire ses notes, sur le crayon pour le modifier. Tout est enregistré au fil de l&apos;eau.</p>
     </div>,
     document.body,
+  );
+}
+
+/** Suppression en deux clics, sans fenêtre du navigateur (qui ferait sortir du plein écran). */
+function DeleteButton({ onConfirm }: { onConfirm: () => void }) {
+  const [ask, setAsk] = useState(false);
+  if (!ask)
+    return (
+      <button type="button" className="btn g sm scp-del" onClick={() => setAsk(true)}>
+        Supprimer
+      </button>
+    );
+  return (
+    <span className="scp-del scp-ask" role="group" aria-label="Confirmer la suppression">
+      Supprimer ?
+      <button type="button" className="btn sm scp-yes" autoFocus onClick={onConfirm}>
+        Oui
+      </button>
+      <button type="button" className="btn sm" onClick={() => setAsk(false)}>
+        Non
+      </button>
+    </span>
   );
 }
