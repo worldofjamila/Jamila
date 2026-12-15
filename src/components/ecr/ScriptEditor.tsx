@@ -14,7 +14,7 @@ type Props = {
   story: Story;
   nodes: ScriptNode[];
   pages: StoryPage[];
-  scenario: { events: ScenarioEvent[]; characters: ScenarioCharacter[]; players: PlayerChar[]; missing: boolean };
+  scenario: { current: string | null; events: ScenarioEvent[]; characters: ScenarioCharacter[]; players: PlayerChar[]; missing: boolean };
 };
 
 export function ScriptEditor({ story, nodes: initial, pages, scenario: scInit }: Props) {
@@ -207,7 +207,8 @@ export function ScriptEditor({ story, nodes: initial, pages, scenario: scInit }:
       </div>
       {play && (
         <ScenarioPlay
-          story={story}
+          story={{ ...story, current_node_id: sc.current }}
+          nodes={nodes}
           events={sc.events}
           characters={sc.characters}
           players={sc.players}
