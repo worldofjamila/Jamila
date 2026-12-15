@@ -636,3 +636,7 @@ html.navwait,html.navwait a{cursor:progress}
 .crop-frame{position:relative;overflow:hidden;border-radius:4px;background:#2a2218;cursor:grab;touch-action:none;user-select:none;box-shadow:0 0 0 1px #0003}
 .crop-frame:active{cursor:grabbing}
 .crop-frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff4,#fff4) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff4,#fff4) 66.66% 0/1px 100% no-repeat,linear-gradient(#fff4,#fff4) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff4,#fff4) 0 66.66%/100% 1px no-repeat}
+
+/* Mode jeu : montant de la bourse modifiable au clavier */
+.fxp-row.sm .fxp-coinin{width:3.2em;min-width:48px;text-align:center;font:700 34px/1 Caveat,cursive;color:#1d2a44;background:#fff6;border:1px dashed #6b533266;border-radius:6px;padding:2px 4px;-moz-appearance:textfield}
+.fxp-row.sm .fxp-coinin:focus{outline:2px solid #1d2a44;background:#fff;border-style:solid}
