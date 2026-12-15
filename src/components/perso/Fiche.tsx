@@ -671,7 +671,7 @@ function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
                   <button type="button" className="fxp-b" data-s="-1" disabled={priv[k.k] <= 0} aria-label={`Retirer un ${k.n}`} onPointerDown={start(k.k, -1)} onPointerUp={stop} onPointerLeave={stop}>
                     −
                   </button>
-                  <b className="val">{priv[k.k]}</b>
+                  <CoinInput value={priv[k.k]} label={`Nombre de ${k.n.toLowerCase()}`} onChange={(v) => savePriv({ [k.k]: v } as Partial<CharacterPrivate>)} />
                   <button type="button" className="fxp-b" data-s="1" aria-label={`Ajouter un ${k.n}`} onPointerDown={start(k.k, 1)} onPointerUp={stop} onPointerLeave={stop}>
                     +
                   </button>
@@ -684,6 +684,32 @@ function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
       {view === "jauges" && <p className="fxp-tip">Maintenez un bouton appuyé pour aller plus vite. Les changements sont enregistrés dans la fiche et dans l&apos;inventaire.</p>}
     </div>,
     document.body,
+  );
+}
+
+/** Montant de la bourse en mode jeu : se modifie aux boutons + et −, ou en tapant directement un nombre. */
+function CoinInput({ value, label, onChange }: { value: number; label: string; onChange: (v: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input
+      className="val fxp-coinin"
+      type="text"
+      inputMode="numeric"
+      pattern="[0-9]*"
+      aria-label={label}
+      value={draft ?? String(value)}
+      onFocus={(e) => {
+        setDraft(String(value));
+        e.currentTarget.select();
+      }}
+      onChange={(e) => {
+        const t = e.target.value.replace(/[^0-9]/g, "").slice(0, 7);
+        setDraft(t);
+        if (t !== "") onChange(parseInt(t, 10));
+      }}
+      onBlur={() => setDraft(null)}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+    />
   );
 }
 
