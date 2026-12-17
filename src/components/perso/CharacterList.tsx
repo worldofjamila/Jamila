@@ -85,7 +85,7 @@ export function CharacterList({ chars, names, players, stories, isMj, meId }: Pr
       <div className="pc-wrap">
       {/* Jeu de piste : une plume dans la marge gauche, à moitié cachée derrière les portraits, ouvre une carte cachée. */}
       <button type="button" className="pc-plume" aria-label="Une plume" onClick={() => setPlume(true)}>
-        <svg viewBox="-12 -28 24 58" width="22" height="52" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="-12 -28 24 58" width="13" height="31" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M0 26 L0 -22 M0 -22 C9 -14 10 2 0 14 C-9 2 -8 -14 0 -22 M0 -10 L6 -15 M0 -3 L7 -8 M0 4 L6 0 M0 -10 L-6 -15 M0 -3 L-7 -8 M0 4 L-6 0" />
         </svg>
       </button>

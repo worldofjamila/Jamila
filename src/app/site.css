@@ -801,10 +801,8 @@ html.envol-en-cours{overflow:hidden}
 .tl-racine{all:unset;position:absolute;left:14px;margin-top:-1px;color:var(--ink);cursor:pointer;opacity:.75;line-height:0}
 .tl-racine:hover{opacity:1}
 .tl-racine:focus-visible{outline:2px dashed #6b5332;outline-offset:2px}
-.map-plume{cursor:pointer;stroke:#9b2a24;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.map-plume:hover{stroke:#c8443a}
-.map-plume:focus-visible{outline:none;stroke:#c8443a;stroke-width:3.4}
+.map-plume{cursor:inherit;stroke:#1d1810;stroke-opacity:.85;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.map-plume:focus-visible{outline:none;stroke-opacity:.9}
 .pc-wrap{position:relative;isolation:isolate}
-.pc-plume{all:unset;position:absolute;left:-15px;top:46px;z-index:-1;color:#9b2a24;cursor:pointer;transform:rotate(-24deg);transition:transform .25s;line-height:0}
-.pc-plume:hover,.pc-plume:focus-visible{transform:translateX(-4px) rotate(-30deg)}
+.pc-plume{all:unset;position:absolute;left:-9px;top:52px;z-index:-1;color:#2b2418;opacity:.8;cursor:inherit;transform:rotate(-24deg);transition:transform .25s;line-height:0}
 .pc-plume:focus-visible{outline:2px dashed #6b5332;outline-offset:2px}
