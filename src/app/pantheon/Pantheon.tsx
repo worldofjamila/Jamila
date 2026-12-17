@@ -96,24 +96,16 @@ export function Pantheon({ titre, rangs }: { titre: string; rangs: Rang[] }) {
             <div className="pt-filet" aria-hidden="true">
               <span>◆</span>
             </div>
-            <table className="pt-table">
-              <thead>
-                <tr>
-                  <th scope="col">N°</th>
-                  <th scope="col">Nom</th>
-                  <th scope="col">Puissance</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rangs.map((r, i) => (
-                  <tr key={i}>
-                    <td>{i + 1}</td>
-                    <td className={r.nom === "???" ? "pt-inconnu" : undefined}>{r.nom}</td>
-                    <td>{r.puissance}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+<ol className="pt-liste">
+              {rangs.map((r, i) => (
+                <li key={i}>
+                  <span className="pt-rang">{i + 1}</span>
+                  <span className={r.nom === "???" ? "pt-nom pt-inconnu" : "pt-nom"}>{r.nom}</span>
+                  <span className="pt-points" aria-hidden="true" />
+                  <span className="pt-puissance">{r.puissance}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
         <div className="pt-brume pt-brume-pres" aria-hidden="true" />

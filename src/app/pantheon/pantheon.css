@@ -103,16 +103,17 @@
 .pt-gravure>svg{flex:none;height:min(4.2vh,50px)!important}
 .pt-gravure h1{font-size:clamp(16px,2.5vh,26px);margin:0}
 .pt-gravure .pt-filet{margin:0 0 2px}
-/* Le tableau : trois colonnes gravées, rang, nom, puissance */
-.pt-table{width:100%;border-collapse:collapse;font-variant-numeric:lining-nums tabular-nums;color:#4f3a1e;text-shadow:0 1px 0 #fffd,0 -1px 0 #2a1d0e33;
-  font-size:clamp(11px,1.3vh,15px);line-height:1.18}
-.pt-table th{font:600 clamp(9px,1.1vh,12px) Cinzel,serif;letter-spacing:.16em;text-transform:uppercase;color:#8a6728;padding:0 4px 3px;
-  border-bottom:1px solid #b08a3c99;box-shadow:0 1px 0 #fff8}
-.pt-table td{padding:0 4px;border-bottom:1px solid #b08a3c26}
-.pt-table td:first-child,.pt-table th:first-child{width:2.6em;text-align:right;padding-right:10px;font-family:Cinzel,serif;color:#8a6728}
-.pt-table td:nth-child(2),.pt-table th:nth-child(2){text-align:left}
-.pt-table td:last-child,.pt-table th:last-child{text-align:right;width:6em}
-.pt-table .pt-inconnu{letter-spacing:.2em;color:#4f3a1e99}
+/* La liste gravée : rang, nom, puissance, reliés par une ligne de points comme sur un monument */
+.pt-liste{list-style:none;margin:2px 0 0;padding:0 4%;width:100%;box-sizing:border-box;color:#5a4322;
+  font:500 clamp(10px,1.22vh,14px)/1.4 Cinzel,serif;letter-spacing:.06em;font-variant-numeric:lining-nums;
+  text-shadow:0 1px 0 #fffe,0 -1px 0 #3a280f40}
+.pt-liste li{display:flex;align-items:center;gap:.7em}
+.pt-rang{flex:none;width:1.8em;text-align:right;color:#a07c3a;font-size:.86em;line-height:1}
+.pt-nom{flex:none;max-width:68%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-inconnu{color:#5a432266;letter-spacing:.3em}
+.pt-points{flex:1;min-width:1em;height:1px;margin-top:.35em;
+  background:radial-gradient(circle,#a07c3a88 .6px,#0000 1px) 0 50%/6px 2px repeat-x}
+.pt-puissance{flex:none;color:#7a5a24}
 .pt-gravure p{margin:0;font-size:clamp(16px,2.3vh,20px);line-height:1.55;color:#4f3a1e;text-shadow:0 1px 0 #fffd,0 -1px 0 #2a1d0e33}
 
 /* Les derniers nuages que l'on traverse */
