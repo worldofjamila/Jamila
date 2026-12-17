@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Art } from "@/components/Art";
 import { Icon } from "@/components/icons";
 import { RichText } from "@/components/RichText";
+import { envolVersPantheon, prechargerEnvol } from "@/components/enc/envolPantheon";
 import { createClient } from "@/lib/supabase/client";
 import { mediaUrl } from "@/lib/media";
 import { pickFile, uploadImage } from "@/lib/upload";
@@ -14,25 +15,16 @@ import type { EncPage, InfoItem } from "@/lib/types";
 const sansAccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 const estMagie = (p: EncPage) => ["la magie", "magie"].includes(sansAccent(p.title));
 
-function versPantheon(e: React.MouseEvent<HTMLAnchorElement>, router: ReturnType<typeof useRouter>) {
-  // Le lecteur s'éloigne du livre : le grimoire recule et s'efface, puis le Panthéon prend le relais.
-  const livre = document.querySelector<HTMLElement>(".win");
-  if (!livre || matchMedia("(prefers-reduced-motion: reduce)").matches || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault();
-  livre.style.transformOrigin = `${e.clientX}px ${e.clientY}px`;
-  const a = livre.animate(
-    [{ transform: "none", filter: "none", opacity: 1 }, { transform: "scale(.55)", filter: "blur(2px) brightness(1.4)", opacity: 0 }],
-    { duration: 700, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" },
-  );
-  a.onfinish = () => router.push("/pantheon");
-}
-
 export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; canEdit: boolean; startEditing?: boolean }) {
   const router = useRouter();
   const [p, setP] = useState(page);
   const [edit, setEdit] = useState(!!startEditing && canEdit);
   const [msg, setMsg] = useState("");
   const supabase = createClient();
+  const magie = estMagie(p) && !edit;
+  useEffect(() => {
+    if (magie) prechargerEnvol();
+  }, [magie]);
   const headings = Array.from(p.content.matchAll(/<h[34][^>]*>(.*?)<\/h[34]>/g)).map((m) => m[1].replace(/<[^>]+>/g, ""));
 
   async function patch(v: Partial<EncPage>) {
@@ -58,9 +50,21 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
           {edit ? (
             <input className="title-in" defaultValue={p.title} aria-label="Titre" onBlur={(e) => e.target.value.trim() && e.target.value !== p.title && patch({ title: e.target.value.trim() }).then(() => router.refresh())} />
           ) : (
-            <h2 className={estMagie(p) ? "orn-h" : undefined}>
+            <h2 className={magie ? "orn-h" : undefined}>
               {p.title}
-              {estMagie(p) && <Link href="/pantheon" className="orn-lien" aria-label="Losange" onClick={(e) => versPantheon(e, router)} prefetch={false} />}
+              {magie && (
+                <Link
+                  href="/pantheon"
+                  className="orn-lien"
+                  aria-label="Losange"
+                  prefetch={false}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                    e.preventDefault();
+                    envolVersPantheon(router);
+                  }}
+                />
+              )}
             </h2>
           )}
           {edit ? (

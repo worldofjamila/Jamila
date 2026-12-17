@@ -1,76 +1,61 @@
-/* Page secrète du Panthéon : le lecteur s'éloigne du livre, traverse les nuages, et découvre une stèle au-dessus d'eux. */
-.pt{position:fixed;inset:0;overflow:hidden;cursor:default;font-family:"IM Fell English",Georgia,serif;color:#5b4320;background:#1a0f07}
+/* Page secrète du Panthéon : on sort des nuages, puis la vue s'approche d'une stèle de marbre posée sur eux. */
+.pt{position:fixed;inset:0;overflow:hidden;cursor:default;font-family:"IM Fell English",Georgia,serif;color:#5b4320;background:#fff8ea}
 
-/* Ciel */
-.pt-ciel{position:absolute;inset:0;background:linear-gradient(#5f8fcb 0%,#9ebde3 30%,#e9dcc8 62%,#fff2d8 80%,#fff8ea 100%)}
-.pt-rayons{position:absolute;left:50%;top:58%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;opacity:.45;
-  background:repeating-conic-gradient(from 0deg,#fff8 0deg 2.5deg,#fff0 4deg 13deg);
-  -webkit-mask:radial-gradient(circle,#000 0,#0008 18%,#0000 45%);mask:radial-gradient(circle,#000 0,#0008 18%,#0000 45%);
-  animation:pt-tourne 140s linear infinite}
+/* Ciel : bleu profond en haut, lumière dorée à l'horizon */
+.pt-ciel{position:absolute;inset:0;background:
+  radial-gradient(ellipse 70% 45% at 50% 62%,#fff6dccc,#ffe9b844 45%,#0000 75%),
+  linear-gradient(#3f74b8 0%,#6f9ad0 22%,#a9c3e4 45%,#e6dccd 64%,#fbe8c8 74%,#fff6e6 100%)}
+.pt-rayons{position:absolute;left:50%;top:52%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;opacity:.3;mix-blend-mode:soft-light;
+  background:repeating-conic-gradient(from 0deg,#fff 0deg 1.5deg,#fff0 3.5deg 11deg,#fff8 12deg 12.6deg,#fff0 14deg 19deg);
+  -webkit-mask:radial-gradient(circle,#000 0,#0009 15%,#0000 42%);mask:radial-gradient(circle,#000 0,#0009 15%,#0000 42%);
+  filter:blur(2px);animation:pt-tourne 160s linear infinite}
 @keyframes pt-tourne{to{transform:rotate(360deg)}}
 
-/* Le monde au-dessus des nuages : le zoom final se fait vers la stèle */
-.pt-monde{position:absolute;inset:0;transform-origin:50% 52%;will-change:transform;animation:pt-monde 7.6s both}
+/* Le monde au-dessus des nuages : on s'y élève, puis la vue s'approche de la stèle */
+.pt-monde{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;animation:pt-monde 5.2s both}
 @keyframes pt-monde{
-  0%{transform:translateY(-100vh) scale(.42)}
-  31%{transform:translateY(-100vh) scale(.42);animation-timing-function:cubic-bezier(.3,0,.2,1)}
-  52%{transform:translateY(0) scale(.42)}
-  62%{transform:translateY(0) scale(.42);animation-timing-function:cubic-bezier(.55,0,.2,1)}
+  0%{transform:translateY(-70vh) scale(.55);animation-timing-function:cubic-bezier(.2,.6,.3,1)}
+  34%{transform:translateY(0) scale(.55)}
+  46%{transform:translateY(0) scale(.55);animation-timing-function:cubic-bezier(.55,0,.2,1)}
   100%{transform:none}
 }
-.pt-halo{position:absolute;left:50%;top:46%;width:150vmin;height:110vmin;transform:translate(-50%,-50%);
-  background:radial-gradient(closest-side,#fff8e6,#ffe7b0aa 35%,#ffd9a000 100%)}
-.pt-mer{position:absolute;left:-150vw;width:400vw}
-.pt-mer-loin{bottom:-6vh;height:44vh}
-.pt-mer-pres{bottom:-9vh;height:30vh;z-index:2}
-.pt-mer-bas{top:96vh;height:46vh;z-index:2}
-.pt-monde::after{content:"";position:absolute;left:-150vw;width:400vw;top:135vh;height:400vh;background:radial-gradient(ellipse 30% 8% at 30% 6%,#f7efe6,#0000),radial-gradient(ellipse 25% 6% at 70% 12%,#f3ebe8,#0000),linear-gradient(#e6dfea,#d6cfe2 30%)}
+.pt-halo{position:absolute;left:50%;top:44%;width:140vmin;height:120vmin;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,#fffaf0,#fff1d0cc 30%,#ffe2a855 60%,#ffd9a000 100%)}
+.pt-mer{position:absolute;left:-90vw;width:280vw;background-repeat:no-repeat;background-position:50% 0;background-size:cover}
+.pt-mer-loin{top:56vh;height:90vh;background-image:url(/tex/pantheon/mer-loin.webp)}
+.pt-mer-loin::after{content:"";position:absolute;left:0;right:0;top:99%;height:400vh;background:#dbd7e0}
+.pt-mer-pres{z-index:2;top:72vh;height:95vh;background-image:url(/tex/pantheon/mer-pres.webp);
+  filter:drop-shadow(0 -8px 20px #fff8)}
+.pt-mer-pres::after{content:"";position:absolute;left:0;right:0;top:99%;height:400vh;background:#e1dde3}
 
-/* La stèle */
-.pt-stele{position:absolute;z-index:1;left:50%;bottom:1vh;width:min(480px,84vw);height:min(84vh,820px);transform:translateX(-50%);box-sizing:border-box;
-  border-radius:50% 50% 3px 3px/20% 20% 3px 3px;padding:min(13vh,120px) clamp(22px,7%,44px) 15vh;display:flex;
+/* La stèle de marbre */
+.pt-stele{position:absolute;z-index:1;left:50%;bottom:2vh;width:min(480px,84vw);height:min(84vh,820px);transform:translateX(-50%);box-sizing:border-box;
+  border-radius:50% 50% 3px 3px/19% 19% 3px 3px;padding:min(13vh,120px) clamp(22px,7%,44px) 16vh;display:flex;
   background:
-    radial-gradient(ellipse 60% 40% at 30% 20%,#fff9 0,#fff0 70%),
-    repeating-linear-gradient(112deg,#0000 0 38px,#b9b0a218 40px 41px,#0000 43px 90px),
-    repeating-linear-gradient(64deg,#0000 0 70px,#a89f9014 72px 73px,#0000 75px 130px),
-    linear-gradient(90deg,#c9c1b4,#efe9de 18%,#fffdf8 48%,#f1ebe0 78%,#bfb6a8);
-  box-shadow:inset 0 0 0 9px #ffffff55,inset 0 0 0 11px #c9a85c99,inset 0 0 0 13px #ffffff66,0 0 80px #fff4d6,0 40px 60px -30px #6d5f8a66}
-.pt-gravure{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;
-  animation:pt-apparait 1.4s 7.1s ease-out both}
+    linear-gradient(90deg,#5a4a3a30,#0000 9%,#fff3 28%,#fff0 50%,#0000 78%,#3a2a1a38),
+    radial-gradient(ellipse 80% 45% at 50% 0,#fff8e6aa,#0000 70%),
+    url(/tex/pantheon/marbre.webp) 50% 0/cover,#f2ede3;
+  box-shadow:
+    inset 0 0 0 7px #ffffff26,inset 0 0 0 8px #b8955a99,inset 0 0 0 9px #fff9,inset 0 0 0 16px #00000008,inset 0 2px 1px #fff,
+    0 0 60px #fff1d0,0 0 140px #ffe4b066,30px 30px 60px -30px #6d5f8a55}
+.pt-stele::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,#fff0 30%,#ffffff30 45%,#fff0 60%)}
+.pt-gravure{position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;
+  animation:pt-apparait 1.4s 4.6s ease-out both}
 @keyframes pt-apparait{from{opacity:0;filter:blur(3px)}}
-.pt-gravure h1{margin:6px 0 0;font:600 clamp(20px,3.4vh,30px) Cinzel,serif;letter-spacing:.22em;text-transform:uppercase;color:#8a6420;
-  text-shadow:0 1px 0 #fff,0 -1px 0 #5b432033}
-.pt-filet{width:70%;height:1px;background:linear-gradient(90deg,#b08a3c00,#b08a3c,#b08a3c00);position:relative;margin:4px 0 6px}
-.pt-filet span{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:13px;color:#95B1C6;-webkit-text-stroke:.6px #5b4320;
-  background:#fbf8f1;padding:0 6px;line-height:1}
-.pt-gravure p{margin:0;font-size:clamp(16px,2.3vh,20px);line-height:1.55;color:#5b4320;text-shadow:0 1px 0 #fff,0 -1px 0 #3a2a1022}
+/* Lettres gravées : creux sombre, arête éclairée dessous */
+.pt-gravure h1{margin:6px 0 0;font:600 clamp(20px,3.4vh,30px) Cinzel,serif;letter-spacing:.22em;text-transform:uppercase;color:#8a6728;
+  text-shadow:0 1px 0 #fffc,0 -1px 0 #4a341466}
+.pt-filet{width:70%;height:1px;background:linear-gradient(90deg,#b08a3c00,#b08a3c,#b08a3c00);position:relative;margin:4px 0 6px;box-shadow:0 1px 0 #fff8}
+.pt-filet span{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:13px;color:#95B1C6;-webkit-text-stroke:.6px #5b4320;padding:0 6px;line-height:1}
+.pt-gravure p{margin:0;font-size:clamp(16px,2.3vh,20px);line-height:1.55;color:#4f3a1e;text-shadow:0 1px 0 #fffd,0 -1px 0 #2a1d0e33}
 
-/* Le bureau et le livre : on s'en éloigne, puis il tombe sous nos pieds */
-.pt-bureau{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(ellipse at 50% 45%,#0000 30%,#000c 100%),url(/tex/wood.jpg) center/cover,#1a0f07;
-  animation:pt-bureau 1.1s 2s ease-in both}
-@keyframes pt-bureau{to{opacity:0;visibility:hidden}}
-.pt-livre{display:flex;width:min(900px,92vw);aspect-ratio:900/600;padding:12px;box-sizing:border-box;border-radius:8px;
-  background:url(/tex/leather.jpg) center/cover,#4a2414;box-shadow:0 40px 60px #000c;will-change:transform;animation:pt-livre 3.2s both}
-@keyframes pt-livre{
-  0%{transform:scale(2.9)}
-  60%{transform:scale(.42);animation-timing-function:cubic-bezier(.5,0,.8,.4)}
-  100%{transform:translateY(120vh) scale(.42)}
-}
-.pt-page{flex:1;display:flex;flex-direction:column;gap:5.5%;padding:9% 8%;background:url(/tex/paper.jpg) 0 0/384px,#F1E3BE}
-.pt-page.g{border-radius:3px 0 0 3px;box-shadow:inset -30px 0 40px -20px #5a3a1a88}
-.pt-page.d{border-radius:0 3px 3px 0;box-shadow:inset 30px 0 40px -20px #5a3a1a88}
-.pt-page i{height:2.2%;border-radius:2px;background:#5c4a3333}
-.pt-page i:nth-child(3n){width:70%}
-.pt-page i:first-child{height:4%;width:55%;align-self:center;background:#2a1d1255}
-
-/* La traversée des nuages */
-.pt-traversee{position:absolute;inset:0;z-index:6;pointer-events:none;animation:pt-traversee 2.6s 1.8s cubic-bezier(.4,0,.6,1) both}
-@keyframes pt-traversee{0%{transform:translateY(-170vh)}100%{transform:translateY(170vh)}}
-.pt-traversee span{position:absolute;height:55vh;border-radius:50%;filter:blur(18px);
-  background:radial-gradient(ellipse at 50% 50%,#fffdf8 0,#f6efe8ee 35%,#e8e2ec88 60%,#fff0 72%)}
-.pt-blanc{position:absolute;inset:0;z-index:7;pointer-events:none;background:#fffaf0;opacity:0;animation:pt-blanc 1.5s 2.4s ease-in-out both}
-@keyframes pt-blanc{0%{opacity:0}45%{opacity:.88}100%{opacity:0}}
+/* Les derniers nuages que l'on traverse */
+.pt-traversee{position:absolute;inset:0;z-index:6;pointer-events:none}
+.pt-traversee img{position:absolute;height:auto;opacity:0;will-change:transform;animation:pt-traversee 1.6s cubic-bezier(.3,.2,.6,1) both}
+@keyframes pt-traversee{0%{transform:translateY(-40vh) scale(1.5);opacity:1}100%{transform:translateY(140vh) scale(2.2);opacity:1}}
+.pt-blanc{position:absolute;inset:0;z-index:7;pointer-events:none;background:#fffaf0;animation:pt-blanc 1.1s ease-out both}
+@keyframes pt-blanc{from{opacity:1}to{opacity:0}}
 
 /* Retour */
 .pt-retour{position:absolute;z-index:8;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);
@@ -79,11 +64,11 @@
 .pt.fini .pt-retour{opacity:1;pointer-events:auto}
 .pt-retour:hover,.pt-retour:focus-visible{background:#fffaf0;outline:none;border-color:#b08a3c}
 
-/* Clic pendant l'envol, ou mouvements réduits : on arrive directement devant la stèle */
+/* Clic pendant l'arrivée, ou mouvements réduits : on arrive directement devant la stèle */
 .pt.vite .pt-monde,.pt.vite .pt-gravure{animation:none}
-.pt.vite .pt-bureau,.pt.vite .pt-traversee,.pt.vite .pt-blanc{display:none}
+.pt.vite .pt-traversee,.pt.vite .pt-blanc{display:none}
 @media (prefers-reduced-motion:reduce){
   .pt-monde,.pt-rayons{animation:none}
   .pt-gravure{animation:pt-apparait 1s ease-out both}
-  .pt-bureau,.pt-traversee,.pt-blanc{display:none}
+  .pt-traversee{display:none}
 }

@@ -754,3 +754,21 @@ html.fxp-lock,html.fxp-lock body{overscroll-behavior:none}
 .ph h2.orn-h:has(.orn-lien:hover,.orn-lien:focus-visible)::after{filter:drop-shadow(0 0 3px #bfe0ff) drop-shadow(0 0 6px #95B1C6)}
 .orn-lien{position:absolute;z-index:1;left:76px;bottom:-3px;width:18px;height:18px;border-radius:50%}
 .orn-lien:focus-visible{outline:1px dotted #95B1C6;outline-offset:1px}
+/* Envol vers le Panthéon (scène posée au-dessus du site pendant la transition) */
+html.envol-en-cours{overflow:hidden}
+.envol{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#0b0704;cursor:default}
+.envol-cam{position:absolute;inset:0;will-change:transform}
+.envol-bois{position:absolute}
+.envol-copie{pointer-events:none}
+.envol-copie .scr::after{display:none}
+.envol-gauche{position:absolute;box-sizing:border-box;padding:11px 0 11px 11px;border-radius:10px 0 0 10px;
+  background:url(/tex/leather2.jpg) center/400px,#141210;
+  box-shadow:-4px 5px 0 -1px #e8d9b2,-5px 6px 0 -1px #a58d5e,-8px 9px 0 -2px #e2d1a6,-9px 10px 0 -2px #9b8457,-12px 13px 0 -3px #ddca9c,-13px 14px 0 -3px #8f7a50,0 26px 40px #000c}
+.envol-papier{height:100%;border-radius:3px 0 0 3px;display:grid;place-items:center;
+  background:linear-gradient(270deg,#1e120688 0,#2a1a0a44 12px,#2a1a0a14 40px,#0000 80px),url(/tex/paper.jpg) 0 0/384px,#F1E3BE}
+.envol-papier svg{width:90px;height:213px;color:#5c4a33;opacity:.13}
+.envol-lampe{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 60% 55% at 50% 52%,#ffcf8a14,#0000 60%),radial-gradient(ellipse 75% 70% at 50% 50%,#0000 50%,#000c 100%)}
+.envol-ciel{position:absolute;inset:0;opacity:0;background:linear-gradient(#7fa6d6,#b9cde6 45%,#efe4d4 85%,#fff4e0)}
+.envol-nuage{position:absolute;top:0;height:auto;pointer-events:none;opacity:0;will-change:transform}
+.envol-voile{position:absolute;inset:0;background:#fffaf0;opacity:0}
