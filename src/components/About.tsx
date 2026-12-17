@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { RichText } from "@/components/RichText";
 import { createClient } from "@/lib/supabase/client";
@@ -16,6 +16,14 @@ export function About({ body: b0, isMj }: { body: AboutBody; isMj: boolean }) {
   const [body, setBody] = useState(b0);
   const [ed, setEd] = useState(false);
   const [saved, setSaved] = useState(true);
+  const [zoom, setZoom] = useState(false);
+
+  useEffect(() => {
+    if (!zoom) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setZoom(false);
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [zoom]);
 
   async function save(patch: Partial<AboutBody>) {
     const next = { ...body, ...patch };
@@ -47,7 +55,7 @@ export function About({ body: b0, isMj }: { body: AboutBody; isMj: boolean }) {
           </button>
         )}
       </div>
-      <div className="g3">
+      <div className="g3 about-g">
         {BLOCKS.map((x) => (
           <div key={x.k + ed} className={`card pad about-pi ${x.k}`} style={{ display: "grid", gap: 10, alignContent: "start" }}>
             <div className="bigi">
@@ -59,7 +67,18 @@ export function About({ body: b0, isMj }: { body: AboutBody; isMj: boolean }) {
             <RichText value={body[x.k] ?? ""} editable={ed} className="small about-txt" onSave={(html) => save({ [x.k]: html })} />
           </div>
         ))}
+        {/* Un vieux papier glissé sous le dernier post-it : seul un coin dépasse. */}
+        <button type="button" className="fragm" aria-label="Un vieux papier" onClick={() => setZoom(true)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/tex/fragment.png" alt="" draggable={false} />
+        </button>
       </div>
+      {zoom && (
+        <div className="fragm-lb" role="dialog" aria-modal="true" aria-label="Vieux papier" onClick={() => setZoom(false)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/tex/fragment.png" alt="Grille de lettres en cinq lignes et six colonnes" />
+        </div>
+      )}
       {ed && <p className="small muted">{saved ? "Les modifications sont enregistrées automatiquement." : "Enregistrement…"}</p>}
     </>
   );
