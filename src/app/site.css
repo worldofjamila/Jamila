@@ -830,8 +830,8 @@ html.envol-en-cours{overflow:hidden}
 .rename-btn{padding:2px 6px!important;min-height:0!important;vertical-align:middle;opacity:.7}.rename-btn:hover{opacity:1}.rename-btn svg{width:14px;height:14px}
 
 /* Jeu de piste : signet en tissu rouge qui dépasse en bas de la page « Jamila » (discret, marqué /79). */
-.signet-79{position:relative;height:0;pointer-events:none}
-.signet-79>span{position:absolute;right:31%;top:12px;width:17px;height:72px;padding-top:30px;box-sizing:border-box;
+.signet-79{position:relative;height:64px;margin-top:-20px;pointer-events:none}
+.signet-79>span{position:absolute;right:31%;top:0;width:17px;height:72px;padding-top:30px;box-sizing:border-box;
   display:flex;justify-content:center;
   background:
     repeating-linear-gradient(90deg,#ffffff0d 0 1px,#0000 1px 3px),
