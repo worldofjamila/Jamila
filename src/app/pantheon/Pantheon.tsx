@@ -10,10 +10,10 @@ const MERITE =
   "Le mérite est calculé en fonction de la puissance magique développée ou octroyée. Ici, 1 de puissance représente la puissance d’un membre de la Garde d’Ébène.";
 
 const NUAGES = [
-  { src: "/tex/pantheon/nuage-1.webp", l: -25, t: -10, w: 120, d: 0 },
-  { src: "/tex/pantheon/nuage-2.webp", l: 30, t: 20, w: 110, d: 0.12 },
-  { src: "/tex/pantheon/nuage-3.webp", l: -10, t: 50, w: 140, d: 0.25 },
-  { src: "/tex/pantheon/nuage-1.webp", l: 40, t: 75, w: 120, d: 0.38 },
+  { src: "/tex/pantheon/nuage-1.webp", l: -15, t: -10, w: 85, d: 0 },
+  { src: "/tex/pantheon/nuage-2.webp", l: 35, t: 20, w: 80, d: 0.12 },
+  { src: "/tex/pantheon/nuage-3.webp", l: -5, t: 50, w: 100, d: 0.25 },
+  { src: "/tex/pantheon/nuage-1.webp", l: 40, t: 75, w: 85, d: 0.38 },
 ];
 
 // Nuages flottant dans le ciel, autour du temple (loin : derrière lui ; sinon devant).
