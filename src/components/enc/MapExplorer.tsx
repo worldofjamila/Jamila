@@ -11,6 +11,9 @@ import { pickFile, uploadImage } from "@/lib/upload";
 import type { MapRow, Zone } from "@/lib/types";
 
 const VW = 1600;
+// Jeu de piste : une image subliminale apparaît une fraction de seconde à l'arrivée sur la carte de Kidda.
+const BRUME = "/tex/brume.webp";
+const isKidda = (m: MapRow | null) => m?.name.trim().toLowerCase() === "kidda";
 
 type Props = { initial: MapRow[]; pages: { slug: string; title: string }[]; canEdit: boolean };
 
@@ -32,6 +35,7 @@ export function MapExplorer({ initial, pages, canEdit }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
+  const brumeRef = useRef<SVGImageElement>(null);
   const drag = useRef<null | { x: number; y: number; vx: number; vy: number; moved: boolean }>(null);
   const supabase = createClient();
 
@@ -122,6 +126,24 @@ export function MapExplorer({ initial, pages, canEdit }: Props) {
       svgRef.current?.animate([{ opacity: 0, transform: "scale(1.06)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "ease-out" }),
     );
   };
+
+  // Kidda : précharge l'image, puis un seul flash bref (pas de clignotement) à chaque arrivée sur sa carte.
+  useEffect(() => {
+    if (maps.some(isKidda)) new Image().src = BRUME;
+  }, [maps]);
+  const kidda = isKidda(cur) && !edit;
+  useEffect(() => {
+    const el = brumeRef.current;
+    if (!kidda || !el) return;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const a = el.animate(
+      calm
+        ? [{ opacity: 0 }, { opacity: 0.85, offset: 0.4 }, { opacity: 0.85, offset: 0.6 }, { opacity: 0 }]
+        : [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }],
+      { duration: calm ? 900 : 160, delay: 350, easing: "linear" },
+    );
+    return () => a.cancel();
+  }, [kidda, curId]);
 
   // Plein écran
   useEffect(() => {
@@ -323,6 +345,7 @@ export function MapExplorer({ initial, pages, canEdit }: Props) {
                 {canEdit ? "Pas encore d'image : « Modifier la carte » puis « Changer l'image »" : "Carte à venir"}
               </text>
             )}
+            {kidda && <image ref={brumeRef} href={BRUME} x="0" y="0" width={VW} height={VH} preserveAspectRatio="none" opacity="0" pointerEvents="none" aria-hidden="true" />}
             {children
               .filter((c) => c.zone)
               .map((c) => {
