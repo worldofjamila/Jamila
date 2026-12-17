@@ -748,3 +748,9 @@ li:hover>.scp-pen,.scp-pen:focus-visible{opacity:1;background:#fffdf6;border-col
 /* Tablette : pas de rebond ni de « tirer pour rafraîchir » dans les modes jeu */
 html.fxp-lock,html.fxp-lock body{overscroll-behavior:none}
 .scp,.fxp.fs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Jeu de piste : le losange sous le titre de « La Magie » est une porte vers le Panthéon */
+.ph h2.orn-h{position:relative}
+.ph h2.orn-h::after{transition:filter .4s}
+.ph h2.orn-h:has(.orn-lien:hover,.orn-lien:focus-visible)::after{filter:drop-shadow(0 0 3px #bfe0ff) drop-shadow(0 0 6px #95B1C6)}
+.orn-lien{position:absolute;z-index:1;left:76px;bottom:-3px;width:18px;height:18px;border-radius:50%}
+.orn-lien:focus-visible{outline:1px dotted #95B1C6;outline-offset:1px}
