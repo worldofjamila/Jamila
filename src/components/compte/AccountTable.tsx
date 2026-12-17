@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { deleteAccount, linkCharacter, resetPassword, setRole, unlinkCharacter } from "@/app/(site)/compte/actions";
+import { deleteAccount, linkCharacter, renameAccount, resetPassword, setRole, unlinkCharacter } from "@/app/(site)/compte/actions";
 import { genPassword } from "@/components/compte/CreateAccountForm";
 import { Icon } from "@/components/icons";
 import { Modal } from "@/components/Modal";
@@ -14,6 +14,8 @@ export function AccountTable({ meId, accounts, chars }: Props) {
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({});
   const [reset, setReset] = useState<Profile | null>(null);
   const [newPw, setNewPw] = useState("");
+  const [rename, setRename] = useState<Profile | null>(null);
+  const [newName, setNewName] = useState("");
   const [pending, start] = useTransition();
   const run = (f: () => Promise<{ ok?: string; error?: string }>) => start(async () => setMsg(await f()));
   const shown = accounts.filter((a) => (a.username + " " + a.display_name).toLowerCase().includes(q.toLowerCase()));
@@ -61,7 +63,21 @@ export function AccountTable({ meId, accounts, chars }: Props) {
                     <div className="who">
                       <div className="av">{initials(a.display_name)}</div>
                       <div>
-                        <b style={{ fontWeight: 500 }}>{a.display_name}</b>
+                        <b style={{ fontWeight: 500 }}>
+                          {a.display_name}{" "}
+                          <button
+                            type="button"
+                            className="btn g sm rename-btn"
+                            title="Modifier le nom affiché"
+                            aria-label={`Modifier le nom de ${a.display_name}`}
+                            onClick={() => {
+                              setNewName(a.display_name);
+                              setRename(a);
+                            }}
+                          >
+                            <Icon id="i-edit" />
+                          </button>
+                        </b>
                         <div className="small muted">{a.username}</div>
                       </div>
                     </div>
@@ -142,6 +158,33 @@ export function AccountTable({ meId, accounts, chars }: Props) {
           </tbody>
         </table>
       </div>
+      {rename && (
+        <Modal title={`Modifier le nom de ${rename.display_name}`} onClose={() => setRename(null)}>
+          <form
+            style={{ display: "grid", gap: 12 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const who = rename;
+              setRename(null);
+              run(() => renameAccount(who.id, newName));
+            }}
+          >
+            <label className="field">
+              Nom affiché
+              <input value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={60} required autoFocus />
+            </label>
+            <p className="small muted" style={{ margin: 0 }}>
+              L&apos;identifiant de connexion ({rename.username}) ne change pas.
+            </p>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+              <button type="button" className="btn g" onClick={() => setRename(null)}>
+                Annuler
+              </button>
+              <button className="btn p">Enregistrer</button>
+            </div>
+          </form>
+        </Modal>
+      )}
       {reset && (
         <Modal title={`Nouveau mot de passe pour ${reset.display_name}`} onClose={() => setReset(null)}>
           <form
