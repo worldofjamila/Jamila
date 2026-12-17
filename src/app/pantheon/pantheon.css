@@ -116,8 +116,8 @@
 .pt-puissance{flex:none;color:#7a5a24;cursor:help;border-radius:3px;padding:0 3px;margin-right:-3px;outline:none;transition:background .2s,color .2s}
 .pt-puissance:hover,.pt-puissance:focus-visible{background:#b08a3c22;color:#4f3a1e}
 /* Infobulle du mérite : une seule bulle, placée près de la puissance survolée */
-.pt-merite{position:absolute;z-index:5;right:4%;width:min(300px,86%);margin:0;padding:12px 15px;box-sizing:border-box;pointer-events:none;
-  font:italic 400 15px/1.4 "IM Fell English",Georgia,serif;letter-spacing:0;text-align:left;color:#3f2e17;text-shadow:none;
+.pt-gravure .pt-merite{position:absolute;z-index:5;right:4%;width:min(220px,80%);margin:0;padding:7px 10px;box-sizing:border-box;pointer-events:none;
+  font:italic 400 11.5px/1.3 "IM Fell English",Georgia,serif;letter-spacing:0;text-align:left;color:#3f2e17;text-shadow:none;
   background:linear-gradient(#fffaf0f2,#f6ecd8f2);border:1px solid #b08a3c88;border-radius:6px;
   box-shadow:0 10px 30px -8px #3a2a1066,inset 0 0 0 3px #fff8;
   opacity:0;transition:opacity .2s;visibility:hidden}

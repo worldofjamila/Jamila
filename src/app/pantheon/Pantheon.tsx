@@ -6,7 +6,7 @@ import { Logo } from "@/components/icons";
 export type Rang = { nom: string; puissance: string };
 
 const MERITE =
-  "Le mérite est calculé en fonction de la puissance magique développée ou octroyée. Ici, 1 de puissance représente la puissance d’un membre de la garde d’ébène.";
+  "Le mérite est calculé en fonction de la puissance magique développée ou octroyée. Ici, 1 de puissance représente la puissance d’un membre de la Garde d’Ébène.";
 
 const NUAGES = [
   { src: "/tex/pantheon/nuage-1.webp", l: -25, t: -10, w: 120, d: 0 },
