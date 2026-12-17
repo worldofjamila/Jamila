@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/icons";
-import { NOIR, RECIT } from "@/components/enc/envolPantheon";
+import { NOIR, RECIT, ecriture } from "@/components/enc/envolPantheon";
 
 export type Rang = { nom: string; puissance: string };
 
@@ -173,7 +173,22 @@ export function Pantheon({ titre, rangs }: { titre: string; rangs: Rang[] }) {
       {/* Repère invisible : son animation démarre quand la caméra atteint la porte du temple */}
       <i className="pt-signal" aria-hidden="true" onAnimationStart={entrerTemple} />
       <div className={`pt-noir pt-noir-${noir}`} aria-hidden={noir === 0}>
-        <p>{RECIT[2]}</p>
+        {noir > 0 && (
+          <p className="recit" aria-label={RECIT[2]} style={{ animationDelay: `${NOIR.entree * 0.6}ms` }}>
+            {ecriture(RECIT[2], NOIR.entree * 0.6).map((mot, i) => (
+              <span key={i}>
+                {i > 0 && " "}
+                <span className="recit-mot">
+                  {mot.map((l, j) => (
+                    <span key={j} className="recit-lettre" style={{ animationDelay: `${l.t}ms` }}>
+                      {l.c}
+                    </span>
+                  ))}
+                </span>
+              </span>
+            ))}
+          </p>
+        )}
       </div>
 
       <button

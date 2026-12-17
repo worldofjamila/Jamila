@@ -13,23 +13,39 @@ export const RECIT = [
   "Ils ont su développer une puissance hors du commun…",
   "… ou se sont vu confier cette puissance pour une mission d’ordre divin.",
 ];
-/** Durées d'un fondu au noir (ms) : le noir monte, la phrase apparaît, reste lisible, puis tout s'efface. */
-export const NOIR = { entree: 700, texte: 2600, sortie: 800 };
+/** Durées d'un fondu au noir (ms) : le noir monte, la phrase s'écrit lettre après lettre et reste lisible, puis tout s'efface. */
+export const NOIR = { entree: 700, texte: 3600, sortie: 900 };
 
-/** Écran noir portant une phrase ; la phrase apparaît un peu après le noir. */
-function ecranNoir(texte: string, classe = "envol-noir") {
+/** Découpe une phrase en mots et en lettres, chacune avec son instant d'apparition (ms) : l'écriture dure environ 2 s. */
+export function ecriture(texte: string, debut = 0) {
+  const pas = Math.min(55, 2000 / Math.max(1, texte.replace(/\s/g, "").length));
+  let n = 0;
+  return texte.split(" ").map((mot) => Array.from(mot).map((c) => ({ c, t: Math.round(debut + pas * n++) })));
+}
+
+/** Écran noir portant une phrase qui s'écrit lettre après lettre, « debut » ms après la création de l'écran. */
+function ecranNoir(texte: string, classe = "envol-noir", debut = NOIR.entree * 0.6) {
   const n = document.createElement("div");
   n.className = classe;
   n.setAttribute("role", "presentation");
   const p = document.createElement("p");
-  p.textContent = texte;
-  n.appendChild(p);
-  p.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], {
-    duration: 900,
-    delay: NOIR.entree * 0.7,
-    easing: "ease-out",
-    fill: "both",
+  p.className = "recit";
+  p.setAttribute("aria-label", texte);
+  p.style.animationDelay = `${debut}ms`;
+  ecriture(texte, debut).forEach((mot, i) => {
+    if (i) p.append(" ");
+    const m = document.createElement("span");
+    m.className = "recit-mot";
+    for (const { c, t } of mot) {
+      const l = document.createElement("span");
+      l.className = "recit-lettre";
+      l.textContent = c;
+      l.style.animationDelay = `${t}ms`;
+      m.appendChild(l);
+    }
+    p.appendChild(m);
   });
+  n.appendChild(p);
   return n;
 }
 
@@ -137,8 +153,7 @@ function envoler(router: Nav) {
     return n;
   });
   // Deuxième fondu au noir, pendant la traversée des nuages ; le Panthéon attend derrière, figé.
-  const voile = ecranNoir(RECIT[1], "envol-voile");
-  voile.querySelector("p")?.getAnimations().forEach((a) => a.effect?.updateTiming({ delay: 3800 + NOIR.entree * 0.7 }));
+  const voile = ecranNoir(RECIT[1], "envol-voile", 3800 + NOIR.entree * 0.6);
   scene.appendChild(voile);
   document.body.appendChild(scene);
   document.documentElement.classList.add("envol-en-cours", "pt-attente");

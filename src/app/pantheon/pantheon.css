@@ -134,17 +134,13 @@
 
 /* Fondu au noir à l'entrée du temple ; pendant le noir complet, et pendant le fondu de la traversée des nuages
    (joué par la page précédente), toute la scène est figée */
-.pt.fige *,html.pt-attente .pt *{animation-play-state:paused!important}
+.pt.fige :not(.pt-noir *),html.pt-attente .pt :not(.pt-noir *){animation-play-state:paused!important}
 .pt-signal{position:absolute;width:0;height:0;animation:pt-signal 1ms 4.25s both}
 @keyframes pt-signal{to{opacity:1}}
 .pt-noir{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:0 8vw;background:#000;text-align:center;
   opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s ease-in,visibility 0s .8s}
-.pt-noir p{margin:0;max-width:32em;font:italic 400 clamp(22px,2.4vw,42px)/1.4 "IM Fell English",Georgia,serif;color:#efe2c4;letter-spacing:.01em;
-  opacity:0;transform:translateY(6px);transition:opacity .9s ease-out .5s,transform .9s ease-out .5s}
 .pt-noir-1,.pt-noir-2{opacity:1;visibility:visible;transition:opacity .7s ease-in}
-.pt-noir-1 p,.pt-noir-2 p{opacity:1;transform:none}
 .pt-noir-3{opacity:0;visibility:visible;transition:opacity .8s ease-out}
-.pt-noir-3 p{opacity:1;transform:none;transition:none}
 
 /* Retour */
 .pt-retour{position:absolute;z-index:8;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);
