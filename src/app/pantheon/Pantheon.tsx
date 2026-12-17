@@ -1,7 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/icons";
+import { NOIR, RECIT } from "@/components/enc/envolPantheon";
 
 export type Rang = { nom: string; puissance: string };
 
@@ -50,15 +51,39 @@ export function Pantheon({ titre, rangs }: { titre: string; rangs: Rang[] }) {
   const quitterMerite = (e: React.MouseEvent) => {
     if (!e.currentTarget.contains(document.activeElement)) setMerite(null);
   };
+  // Troisième fondu au noir, quand on franchit la porte du temple : la scène se fige le temps de la phrase.
+  // « noir » : 0 rien, 1 le noir monte, 2 noir complet (scène figée), 3 le noir se lève.
+  const [noir, setNoir] = useState(0);
+  const minuteurs = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const entrerTemple = () => {
+    if (vite) return;
+    setNoir(1);
+    minuteurs.current = [
+      setTimeout(() => setNoir(2), NOIR.entree),
+      setTimeout(() => setNoir(3), NOIR.entree + NOIR.texte),
+      setTimeout(() => setNoir(0), NOIR.entree + NOIR.texte + NOIR.sortie),
+    ];
+  };
   useEffect(() => {
-    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const t = setTimeout(() => setFini(true), calme ? 800 : 9000);
+    const t = minuteurs.current;
+    return () => t.forEach(clearTimeout);
+  }, []);
+  // La fin de l'arrivée : quand la gravure de la stèle a fini d'apparaître (ou tout de suite si les mouvements sont réduits).
+  useEffect(() => {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setTimeout(() => setFini(true), 800);
     return () => clearTimeout(t);
   }, []);
-  const passer = () => !fini && (setVite(true), setFini(true));
+  const passer = () => {
+    if (fini) return;
+    minuteurs.current.forEach(clearTimeout);
+    setNoir(0);
+    setVite(true);
+    setFini(true);
+  };
 
   return (
-    <main className={`pt${vite ? " vite" : ""}${fini ? " fini" : ""}`} onClick={passer}>
+    <main className={`pt${vite ? " vite" : ""}${fini ? " fini" : ""}${noir === 2 ? " fige" : ""}`} onClick={passer}>
       {/* Le ciel au-dessus des nuages */}
       <div className="pt-ciel" aria-hidden="true">
         <div className="pt-rayons" />
@@ -106,7 +131,7 @@ export function Pantheon({ titre, rangs }: { titre: string; rangs: Rang[] }) {
         <div className="pt-faisceau" aria-hidden="true" />
         <div className="pt-brume" aria-hidden="true" />
         <section className="pt-stele" aria-label="La stèle">
-          <div className="pt-gravure">
+          <div className="pt-gravure" onAnimationEnd={(e) => e.animationName === "pt-apparait" && setFini(true)}>
             <Logo style={{ width: 26, height: 62, color: "#9a7634" }} />
             <h1>{titre}</h1>
             <div className="pt-filet" aria-hidden="true">
@@ -145,6 +170,11 @@ export function Pantheon({ titre, rangs }: { titre: string; rangs: Rang[] }) {
         ))}
       </div>
       <div className="pt-blanc" aria-hidden="true" />
+      {/* Repère invisible : son animation démarre quand la caméra atteint la porte du temple */}
+      <i className="pt-signal" aria-hidden="true" onAnimationStart={entrerTemple} />
+      <div className={`pt-noir pt-noir-${noir}`} aria-hidden={noir === 0}>
+        <p>{RECIT[2]}</p>
+      </div>
 
       <button
         className="pt-retour"

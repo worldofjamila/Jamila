@@ -1,11 +1,37 @@
 /* Jeu de piste : passage de la page « La Magie » au Panthéon.
    Le lecteur s'éloigne du livre ouvert sur le bureau (la vraie page reste visible et reconnaissable),
-   puis s'envole à travers les nuages ; le Panthéon prend le relais derrière un voile de lumière.
+   puis s'envole à travers les nuages ; le Panthéon prend le relais derrière un fondu au noir.
    La scène est une copie figée de la page, posée au-dessus du site : elle survit au changement de page. */
 
 export const NUAGES = ["/tex/pantheon/nuage-1.webp", "/tex/pantheon/nuage-2.webp", "/tex/pantheon/nuage-3.webp"];
 
 type Nav = { push: (href: string) => void; prefetch: (href: string) => void };
+
+/* Les trois fondus au noir qui racontent le Panthéon. Le troisième est joué par la page du Panthéon. */
+export const RECIT = [
+  "Certains êtres ont su se démarquer…",
+  "Ils ont su développer une puissance hors du commun…",
+  "… ou se sont vu confier cette puissance pour une mission d’ordre divin.",
+];
+/** Durées d'un fondu au noir (ms) : le noir monte, la phrase apparaît, reste lisible, puis tout s'efface. */
+export const NOIR = { entree: 700, texte: 2600, sortie: 800 };
+
+/** Écran noir portant une phrase ; la phrase apparaît un peu après le noir. */
+function ecranNoir(texte: string, classe = "envol-noir") {
+  const n = document.createElement("div");
+  n.className = classe;
+  n.setAttribute("role", "presentation");
+  const p = document.createElement("p");
+  p.textContent = texte;
+  n.appendChild(p);
+  p.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], {
+    duration: 900,
+    delay: NOIR.entree * 0.7,
+    easing: "ease-out",
+    fill: "both",
+  });
+  return n;
+}
 
 export function prechargerEnvol() {
   for (const src of [...NUAGES, "/tex/pantheon/mer-loin.webp", "/tex/pantheon/mer-pres.webp", "/tex/pantheon/marbre.webp"]) new Image().src = src;
@@ -18,10 +44,22 @@ export function envolVersPantheon(router: Nav) {
   if (scrollY > 2) {
     scrollTo({ top: 0, behavior: "smooth" });
     const t0 = performance.now();
-    const attendre = () => (scrollY <= 2 || performance.now() - t0 > 900 ? envoler(router) : requestAnimationFrame(attendre));
+    const attendre = () => (scrollY <= 2 || performance.now() - t0 > 900 ? prologue(router) : requestAnimationFrame(attendre));
     return void requestAnimationFrame(attendre);
   }
-  envoler(router);
+  prologue(router);
+}
+
+/* 0. Premier fondu au noir, avant l'envol : le livre réapparaît ensuite et la caméra recule. */
+function prologue(router: Nav) {
+  document.documentElement.classList.add("envol-en-cours");
+  const noir = ecranNoir(RECIT[0]);
+  document.body.appendChild(noir);
+  noir.animate([{ opacity: 0 }, { opacity: 1 }], { duration: NOIR.entree, easing: "ease-in", fill: "both" });
+  setTimeout(() => {
+    envoler(router);
+    noir.animate([{ opacity: 1 }, { opacity: 0 }], { duration: NOIR.sortie, easing: "ease-out", fill: "both" }).onfinish = () => noir.remove();
+  }, NOIR.entree + NOIR.texte);
 }
 
 function envoler(router: Nav) {
@@ -98,11 +136,12 @@ function envoler(router: Nav) {
     scene.appendChild(n);
     return n;
   });
-  const voile = document.createElement("div");
-  voile.className = "envol-voile";
+  // Deuxième fondu au noir, pendant la traversée des nuages ; le Panthéon attend derrière, figé.
+  const voile = ecranNoir(RECIT[1], "envol-voile");
+  voile.querySelector("p")?.getAnimations().forEach((a) => a.effect?.updateTiming({ delay: 3800 + NOIR.entree * 0.7 }));
   scene.appendChild(voile);
   document.body.appendChild(scene);
-  document.documentElement.classList.add("envol-en-cours");
+  document.documentElement.classList.add("envol-en-cours", "pt-attente");
 
   // La caméra recule en recentrant peu à peu le livre ouvert (pli de la reliure au milieu de l'écran).
   const ox = vw / 2,
@@ -140,23 +179,25 @@ function envoler(router: Nav) {
       { duration: 1700, delay: 3200 + i * 220, easing: "cubic-bezier(.4,0,.8,.6)", fill: "both" },
     ),
   );
-  voile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 3800, easing: "ease-in", fill: "forwards" });
+  voile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: NOIR.entree, delay: 3800, easing: "ease-in", fill: "forwards" });
 
   // 3. Derrière le voile, le Panthéon se charge ; le voile ne se lève qu'une fois la page prête.
   const t0 = performance.now();
   setTimeout(() => router.push("/pantheon"), 4300);
   const fin = () => {
-    document.documentElement.classList.remove("envol-en-cours");
+    document.documentElement.classList.remove("envol-en-cours", "pt-attente");
     scene.remove();
   };
   const guetter = () => {
     const pret = document.querySelector(".pt");
-    if (pret && performance.now() - t0 > 4600) {
-      scene.getAnimations({ subtree: true }).forEach((a) => a.pause());
+    if (pret && performance.now() - t0 > 3800 + NOIR.entree + NOIR.texte) {
+      for (const el of Array.from(scene.children)) if (el !== voile) el.getAnimations({ subtree: true }).forEach((a) => a.pause());
       voile.style.opacity = "1";
+      // Le Panthéon reprend son cours au moment où le noir se lève.
+      document.documentElement.classList.remove("pt-attente");
       scene.style.background = "transparent";
       for (const el of Array.from(scene.children)) if (el !== voile) (el as HTMLElement).style.display = "none";
-      voile.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: "ease-out", fill: "forwards" }).onfinish = fin;
+      voile.animate([{ opacity: 1 }, { opacity: 0 }], { duration: NOIR.sortie, easing: "ease-out", fill: "forwards" }).onfinish = fin;
     } else if (performance.now() - t0 > 15000) fin();
     else requestAnimationFrame(guetter);
   };
