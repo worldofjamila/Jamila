@@ -113,7 +113,16 @@
 .pt-inconnu{color:#5a432266;letter-spacing:.3em}
 .pt-points{flex:1;min-width:1em;height:1px;margin-top:.35em;
   background:radial-gradient(circle,#a07c3a88 .6px,#0000 1px) 0 50%/6px 2px repeat-x}
-.pt-puissance{flex:none;color:#7a5a24}
+.pt-puissance{flex:none;color:#7a5a24;cursor:help;border-radius:3px;padding:0 3px;margin-right:-3px;outline:none;transition:background .2s,color .2s}
+.pt-puissance:hover,.pt-puissance:focus-visible{background:#b08a3c22;color:#4f3a1e}
+/* Infobulle du mérite : une seule bulle, placée près de la puissance survolée */
+.pt-merite{position:absolute;z-index:5;right:4%;width:min(300px,86%);margin:0;padding:12px 15px;box-sizing:border-box;pointer-events:none;
+  font:italic 400 15px/1.4 "IM Fell English",Georgia,serif;letter-spacing:0;text-align:left;color:#3f2e17;text-shadow:none;
+  background:linear-gradient(#fffaf0f2,#f6ecd8f2);border:1px solid #b08a3c88;border-radius:6px;
+  box-shadow:0 10px 30px -8px #3a2a1066,inset 0 0 0 3px #fff8;
+  opacity:0;transition:opacity .2s;visibility:hidden}
+.pt-merite.dessus{transform:translateY(-100%)}
+.pt-merite.ouvert{opacity:1;visibility:visible}
 .pt-gravure p{margin:0;font-size:clamp(16px,2.3vh,20px);line-height:1.55;color:#4f3a1e;text-shadow:0 1px 0 #fffd,0 -1px 0 #2a1d0e33}
 
 /* Les derniers nuages que l'on traverse */

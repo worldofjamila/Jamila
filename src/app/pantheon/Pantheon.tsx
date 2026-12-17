@@ -5,6 +5,9 @@ import { Logo } from "@/components/icons";
 
 export type Rang = { nom: string; puissance: string };
 
+const MERITE =
+  "Le mérite est calculé en fonction de la puissance magique développée ou octroyée. Ici, 1 de puissance représente la puissance d’un membre de la garde d’ébène.";
+
 const NUAGES = [
   { src: "/tex/pantheon/nuage-1.webp", l: -25, t: -10, w: 120, d: 0 },
   { src: "/tex/pantheon/nuage-2.webp", l: 30, t: 20, w: 110, d: 0.12 },
@@ -34,6 +37,19 @@ export function Pantheon({ titre, rangs }: { titre: string; rangs: Rang[] }) {
   const router = useRouter();
   const [vite, setVite] = useState(false);
   const [fini, setFini] = useState(false);
+  // Infobulle du mérite : placée au-dessus de la puissance survolée, ou en dessous pour les premiers rangs
+  const [merite, setMerite] = useState<{ y: number; dessus: boolean } | null>(null);
+  const montrerMerite = (e: React.SyntheticEvent) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>(".pt-puissance");
+    if (!el) return setMerite(null);
+    const dessus = el.offsetTop > 130;
+    setMerite({ y: dessus ? el.offsetTop - 6 : el.offsetTop + el.offsetHeight + 6, dessus });
+  };
+  const cacherMerite = () => setMerite(null);
+  // Sur écran tactile, le navigateur envoie un « mouseleave » juste après le toucher : on garde la bulle tant que la puissance a le focus
+  const quitterMerite = (e: React.MouseEvent) => {
+    if (!e.currentTarget.contains(document.activeElement)) setMerite(null);
+  };
   useEffect(() => {
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t = setTimeout(() => setFini(true), calme ? 800 : 9000);
@@ -96,16 +112,26 @@ export function Pantheon({ titre, rangs }: { titre: string; rangs: Rang[] }) {
             <div className="pt-filet" aria-hidden="true">
               <span>◆</span>
             </div>
-<ol className="pt-liste">
+<ol className="pt-liste" onMouseOver={montrerMerite} onFocus={montrerMerite} onMouseLeave={quitterMerite} onBlur={cacherMerite}>
               {rangs.map((r, i) => (
                 <li key={i}>
                   <span className="pt-rang">{i + 1}</span>
                   <span className={r.nom === "???" ? "pt-nom pt-inconnu" : "pt-nom"}>{r.nom}</span>
                   <span className="pt-points" aria-hidden="true" />
-                  <span className="pt-puissance">{r.puissance}</span>
+                  <span className="pt-puissance" tabIndex={0} aria-describedby="pt-merite">
+                    {r.puissance}
+                  </span>
                 </li>
               ))}
             </ol>
+            <p
+              id="pt-merite"
+              role="tooltip"
+              className={`pt-merite${merite ? " ouvert" : ""}${merite?.dessus ? " dessus" : ""}`}
+              style={merite ? { top: merite.y } : undefined}
+            >
+              {MERITE}
+            </p>
           </div>
         </section>
         <div className="pt-brume pt-brume-pres" aria-hidden="true" />
