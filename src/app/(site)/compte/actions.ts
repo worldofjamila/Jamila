@@ -56,6 +56,19 @@ export async function setRole(userId: string, role: Role): Promise<Res> {
   return error ? { error: error.message } : { ok: "Profil modifié." };
 }
 
+/** Corrige le nom affiché d'un compte (l'identifiant de connexion ne change pas). */
+export async function renameAccount(userId: string, name: string): Promise<Res> {
+  if (!(await mjOnly())) return { error: "Réservé au maître du jeu." };
+  const n = name.trim();
+  if (!n) return { error: "Le nom affiché ne peut pas être vide." };
+  if (n.length > 60) return { error: "Le nom affiché est trop long (60 caractères au plus)." };
+  const { error } = await createAdminClient().from("profiles").update({ display_name: n }).eq("id", userId);
+  if (error) return { error: error.message };
+  revalidatePath("/compte/gestion");
+  revalidatePath("/personnages", "layout");
+  return { ok: `Nom modifié : ${n}.` };
+}
+
 /** Ajoute un personnage à un joueur (un joueur peut en avoir plusieurs). */
 export async function linkCharacter(userId: string, characterId: string): Promise<Res> {
   if (!(await mjOnly())) return { error: "Réservé au maître du jeu." };

@@ -827,3 +827,4 @@ html.envol-en-cours{overflow:hidden}
 .jr-old{background:#f3dcd6;text-decoration:line-through;text-decoration-color:#8a1f1f66}
 .jr-new{background:#dcebd7}
 @media (max-width:640px){.jr-row ul{margin-left:0}}
+.rename-btn{padding:2px 6px!important;min-height:0!important;vertical-align:middle;opacity:.7}.rename-btn:hover{opacity:1}.rename-btn svg{width:14px;height:14px}
