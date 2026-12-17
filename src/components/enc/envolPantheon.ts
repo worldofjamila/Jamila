@@ -318,3 +318,75 @@ function notes(R: number) {
   </g>
 </svg>`;
 }
+
+/* Retour au livre : on retombe à travers les nuages, une lumière dorée couvre tout, et le livre réapparaît
+   en se posant doucement. Le voile est posé au-dessus du site : il survit au changement de page. */
+export function redescendre(retour: () => void) {
+  const pt = document.querySelector<HTMLElement>(".pt");
+  if (!pt || matchMedia("(prefers-reduced-motion: reduce)").matches) return retour();
+
+  const scene = document.createElement("div");
+  scene.className = "descente";
+  scene.setAttribute("aria-hidden", "true");
+  const nuages = [0, 1, 2, 3, 4].map((i) => {
+    const n = document.createElement("img");
+    n.src = NUAGES[i % NUAGES.length];
+    n.alt = "";
+    n.className = "descente-nuage";
+    n.style.left = `${[-20, 35, -5, 45, 10][i]}vw`;
+    n.style.width = `${[110, 95, 130, 100, 120][i]}vw`;
+    scene.appendChild(n);
+    return n;
+  });
+  const voile = document.createElement("div");
+  voile.className = "descente-voile";
+  scene.appendChild(voile);
+  document.body.appendChild(scene);
+  document.documentElement.classList.add("envol-en-cours");
+  // Sous le temple qui s'éloigne, le ciel.
+  document.documentElement.style.background = "linear-gradient(#fff4e0,#cfdcec 60%,#b9cde6)";
+
+  // 1. Le temple s'éloigne vers le haut pendant que l'on tombe ; les nuages filent de bas en haut.
+  pt.animate(
+    [
+      { transform: "none", filter: "blur(0px)" },
+      { transform: "translateY(-45vh) scale(.82)", filter: "blur(4px)" },
+    ],
+    { duration: 1500, easing: "cubic-bezier(.5,0,.75,.4)", fill: "forwards" },
+  );
+  nuages.forEach((n, i) =>
+    n.animate(
+      [
+        { transform: "translateY(110vh) scale(1.6)", opacity: 1 },
+        { transform: "translateY(-140vh) scale(.9)", opacity: 1 },
+      ],
+      { duration: 1300, delay: 150 + i * 160, easing: "cubic-bezier(.3,.3,.7,.9)", fill: "both" },
+    ),
+  );
+  voile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 1100, easing: "ease-in", fill: "forwards" });
+
+  // 2. Derrière la lumière, on revient au livre, qui se pose en se rapprochant légèrement.
+  const t0 = performance.now();
+  setTimeout(retour, 1750);
+  const fin = () => {
+    document.documentElement.classList.remove("envol-en-cours");
+    document.documentElement.style.background = "";
+    scene.remove();
+  };
+  const guetter = () => {
+    const win = document.querySelector<HTMLElement>(".win");
+    if (win && !document.querySelector(".pt") && performance.now() - t0 > 1900) {
+      nuages.forEach((n) => n.remove());
+      win.animate(
+        [
+          { transform: "scale(1.06)", filter: "blur(3px) brightness(1.15)" },
+          { transform: "none", filter: "none" },
+        ],
+        { duration: 1100, easing: "cubic-bezier(.2,.7,.3,1)" },
+      );
+      voile.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: "ease-out", fill: "forwards" }).onfinish = fin;
+    } else if (performance.now() - t0 > 10000) fin();
+    else requestAnimationFrame(guetter);
+  };
+  requestAnimationFrame(guetter);
+}
