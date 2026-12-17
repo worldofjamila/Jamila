@@ -3,6 +3,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/icons";
 
+export type Rang = { nom: string; puissance: string };
+
 const NUAGES = [
   { src: "/tex/pantheon/nuage-1.webp", l: -25, t: -10, w: 120, d: 0 },
   { src: "/tex/pantheon/nuage-2.webp", l: 30, t: 20, w: 110, d: 0.12 },
@@ -28,7 +30,7 @@ const COLONNES = [1, 1.7, 2.8].flatMap((f, i) =>
   [-1, 1].map((cote) => ({ x: cote * 60 * f - (cote < 0 ? 9 * f : 0), w: 9 * f, h: 65 * f, b: 20 - 35 * (f - 1), l: 1 - i * 0.14 })),
 );
 
-export function Pantheon({ titre, lignes }: { titre: string; lignes: string[] }) {
+export function Pantheon({ titre, rangs }: { titre: string; rangs: Rang[] }) {
   const router = useRouter();
   const [vite, setVite] = useState(false);
   const [fini, setFini] = useState(false);
@@ -94,9 +96,24 @@ export function Pantheon({ titre, lignes }: { titre: string; lignes: string[] })
             <div className="pt-filet" aria-hidden="true">
               <span>◆</span>
             </div>
-            {lignes.map((l, i) => (
-              <p key={i}>{l}</p>
-            ))}
+            <table className="pt-table">
+              <thead>
+                <tr>
+                  <th scope="col">N°</th>
+                  <th scope="col">Nom</th>
+                  <th scope="col">Puissance</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rangs.map((r, i) => (
+                  <tr key={i}>
+                    <td>{i + 1}</td>
+                    <td className={r.nom === "???" ? "pt-inconnu" : undefined}>{r.nom}</td>
+                    <td>{r.puissance}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
         <div className="pt-brume pt-brume-pres" aria-hidden="true" />

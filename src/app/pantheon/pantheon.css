@@ -81,8 +81,8 @@
 .pt-brume-pres{z-index:5;bottom:-10vh;height:24vh;opacity:.95;background-position:20% 0}
 
 /* La stèle de marbre */
-.pt-stele{position:absolute;z-index:4;left:50%;bottom:4vh;width:min(440px,80vw);height:min(78vh,760px);transform:translateX(-50%);box-sizing:border-box;
-  border-radius:50% 50% 3px 3px/19% 19% 3px 3px;padding:min(13vh,120px) clamp(22px,7%,44px) 16vh;display:flex;
+.pt-stele{position:absolute;z-index:4;left:50%;bottom:4vh;width:min(480px,84vw);height:min(78vh,760px);transform:translateX(-50%);box-sizing:border-box;
+  border-radius:50% 50% 3px 3px/19% 19% 3px 3px;padding:min(7vh,68px) clamp(18px,6%,40px) 9vh;display:flex;
   background:
     linear-gradient(90deg,#5a4a3a30,#0000 9%,#fff3 28%,#fff0 50%,#0000 78%,#3a2a1a38),
     radial-gradient(ellipse 80% 45% at 50% 0,#fff8e6aa,#0000 70%),
@@ -92,7 +92,7 @@
     0 0 60px #fff1d0,0 0 140px #ffe4b066,30px 30px 60px -30px #6d5f8a55}
 .pt-stele::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(115deg,#fff0 30%,#ffffff30 45%,#fff0 60%)}
-.pt-gravure{position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;
+.pt-gravure{position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
   animation:pt-apparait 1.4s 8s ease-out both}
 @keyframes pt-apparait{from{opacity:0;filter:blur(3px)}}
 /* Lettres gravées : creux sombre, arête éclairée dessous */
@@ -100,6 +100,19 @@
   text-shadow:0 1px 0 #fffc,0 -1px 0 #4a341466}
 .pt-filet{width:70%;height:1px;background:linear-gradient(90deg,#b08a3c00,#b08a3c,#b08a3c00);position:relative;margin:4px 0 6px;box-shadow:0 1px 0 #fff8}
 .pt-filet span{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:13px;color:#95B1C6;-webkit-text-stroke:.6px #5b4320;padding:0 6px;line-height:1}
+.pt-gravure>svg{flex:none;height:min(4.2vh,50px)!important}
+.pt-gravure h1{font-size:clamp(16px,2.5vh,26px);margin:0}
+.pt-gravure .pt-filet{margin:0 0 2px}
+/* Le tableau : trois colonnes gravées, rang, nom, puissance */
+.pt-table{width:100%;border-collapse:collapse;font-variant-numeric:lining-nums tabular-nums;color:#4f3a1e;text-shadow:0 1px 0 #fffd,0 -1px 0 #2a1d0e33;
+  font-size:clamp(11px,1.3vh,15px);line-height:1.18}
+.pt-table th{font:600 clamp(9px,1.1vh,12px) Cinzel,serif;letter-spacing:.16em;text-transform:uppercase;color:#8a6728;padding:0 4px 3px;
+  border-bottom:1px solid #b08a3c99;box-shadow:0 1px 0 #fff8}
+.pt-table td{padding:0 4px;border-bottom:1px solid #b08a3c26}
+.pt-table td:first-child,.pt-table th:first-child{width:2.6em;text-align:right;padding-right:10px;font-family:Cinzel,serif;color:#8a6728}
+.pt-table td:nth-child(2),.pt-table th:nth-child(2){text-align:left}
+.pt-table td:last-child,.pt-table th:last-child{text-align:right;width:6em}
+.pt-table .pt-inconnu{letter-spacing:.2em;color:#4f3a1e99}
 .pt-gravure p{margin:0;font-size:clamp(16px,2.3vh,20px);line-height:1.55;color:#4f3a1e;text-shadow:0 1px 0 #fffd,0 -1px 0 #2a1d0e33}
 
 /* Les derniers nuages que l'on traverse */

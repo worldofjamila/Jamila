@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Pantheon } from "./Pantheon";
+import { Pantheon, type Rang } from "./Pantheon";
 import "./pantheon.css";
 
 // Page secrète du jeu de piste : on y arrive par le losange bleu sous le titre de la page « La Magie ».
@@ -9,16 +9,25 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/* Texte gravé sur la stèle. Comme le dépôt est public, le vrai texte se met de préférence dans les variables
-   d'environnement de Vercel (PANTHEON_TITRE, et PANTHEON_STELE où chaque ligne devient un paragraphe).
-   Sans elles, la stèle affiche le texte provisoire ci-dessous. */
+/* Tableau gravé sur la stèle : 29 rangs, numérotés de 1 (en haut) à 29, chacun avec un nom et une puissance.
+   Comme le dépôt est public, la vraie liste se met dans les variables d'environnement de Vercel :
+   PANTHEON_STELE contient une ligne par rang, dans l'ordre, au format « Prénom Nom | puissance ».
+   Un nom vide ou « ??? » s'affiche « ??? » (personnage inconnu). PANTHEON_TITRE change le titre.
+   Sans variable, la stèle affiche 29 rangs provisoires. */
 const TITRE = "Le Panthéon";
-const LIGNES = ["Ici reposeront les mots gravés sur la stèle.", "Ce texte est provisoire : il attend d’être écrit."];
+const RANGS = 29;
+
+function lireStele(brut: string): Rang[] {
+  const lignes = brut.replace(/\\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
+  return Array.from({ length: RANGS }, (_, i) => {
+    const [nom = "", puissance = ""] = (lignes[i] ?? "").split(/\s*[|;\t]\s*/);
+    return { nom: nom.trim() || "???", puissance: puissance.trim() || "?" };
+  });
+}
 
 export const dynamic = "force-dynamic";
 
 export default function PagePantheon() {
   const titre = process.env.PANTHEON_TITRE?.trim() || TITRE;
-  const stele = (process.env.PANTHEON_STELE ?? "").replace(/\\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
-  return <Pantheon titre={titre} lignes={stele.length ? stele : LIGNES} />;
+  return <Pantheon titre={titre} rangs={lireStele(process.env.PANTHEON_STELE ?? "")} />;
 }
