@@ -376,11 +376,11 @@ export function MapExplorer({ initial, pages, canEdit }: Props) {
                   />
                 );
               })}
-            {/* Jeu de piste : une plume rouge sur la côte est du monde (sa « main droite ») ouvre une carte cachée. */}
+            {/* Jeu de piste : une petite plume à l’encre, dans la boussole (côté est du monde), ouvre une carte cachée. */}
             {cur.id === root?.id && !edit && (
               <g
                 className="map-plume"
-                transform={`translate(${VW * 0.962} ${VH * 0.56}) rotate(78) scale(0.55)`}
+                transform={`translate(${VW * 0.879} ${VH * 0.884}) rotate(-135) scale(0.36)`}
                 role="button"
                 tabIndex={0}
                 aria-label="Une plume rouge"
