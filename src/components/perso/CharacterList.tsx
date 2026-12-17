@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { portraitSvg } from "@/components/Art";
+import { CarteCachee } from "@/components/CarteCachee";
 import { Icon } from "@/components/icons";
 import { Modal } from "@/components/Modal";
 import { fullName, mediaUrl } from "@/lib/media";
@@ -49,6 +50,7 @@ export function CharacterList({ chars, names, players, stories, isMj, meId }: Pr
     router.refresh();
   }
 
+  const [plume, setPlume] = useState(false);
   return (
     <>
       <div className="crumb">
@@ -80,6 +82,14 @@ export function CharacterList({ chars, names, players, stories, isMj, meId }: Pr
           )}
         </div>
       </div>
+      <div className="pc-wrap">
+      {/* Jeu de piste : une plume dans la marge gauche, à moitié cachée derrière les portraits, ouvre une carte cachée. */}
+      <button type="button" className="pc-plume" aria-label="Une plume" onClick={() => setPlume(true)}>
+        <svg viewBox="-12 -28 24 58" width="22" height="52" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M0 26 L0 -22 M0 -22 C9 -14 10 2 0 14 C-9 2 -8 -14 0 -22 M0 -10 L6 -15 M0 -3 L7 -8 M0 4 L6 0 M0 -10 L-6 -15 M0 -3 L-7 -8 M0 4 L-6 0" />
+        </svg>
+      </button>
+      {plume && <CarteCachee n={5} onClose={() => setPlume(false)} />}
       {shown.length === 0 ? (
         <p className="empty-state">{isMj ? "Aucun personnage pour l'instant. Créez-en un avec le bouton « Personnage »." : "Aucun personnage pour l'instant."}</p>
       ) : (
@@ -111,6 +121,7 @@ export function CharacterList({ chars, names, players, stories, isMj, meId }: Pr
           ))}
         </div>
       )}
+      </div>
       {open && (
         <Modal title="Nouveau personnage" onClose={() => setOpen(false)}>
           <form action={create} style={{ display: "grid", gap: 12 }}>

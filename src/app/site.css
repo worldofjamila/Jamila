@@ -143,12 +143,12 @@ a.card.story,.thumbs a.card{color:inherit;text-decoration:none;position:relative
 .about-pi.ia{--pi:linear-gradient(180deg,#f3d9d0,#e9c3b6);transform:rotate(-.6deg)}
 /* Vieux papier caché sous le post-it « IA » : seul un coin dépasse en bas à droite */
 .about-g{position:relative;isolation:isolate}
-.fragm{all:unset;position:absolute;grid-column:3;grid-row:1;justify-self:end;align-self:end;width:120px;aspect-ratio:407/356;margin:0 110px -18px 0;z-index:-1;cursor:pointer;transform-origin:100% 100%;transform:rotate(35deg);transition:transform .35s cubic-bezier(.3,.7,.3,1);box-shadow:0 2px 5px #0006}
+.fragm{all:unset;position:absolute;grid-column:3;grid-row:1;justify-self:end;align-self:end;width:110px;aspect-ratio:4/5;margin:0 110px -18px 0;z-index:-1;cursor:pointer;transform-origin:100% 100%;transform:rotate(35deg);transition:transform .35s cubic-bezier(.3,.7,.3,1);box-shadow:0 2px 5px #0006}
 .fragm img{display:block;width:100%;height:100%;border-radius:2px;filter:sepia(.25) brightness(.92)}
 .fragm:hover,.fragm:focus-visible{transform:translate(-2px,7px) rotate(33deg)}
 .fragm:focus-visible{outline:2px dashed #6b5332;outline-offset:3px}
 .fragm-lb{position:fixed;inset:0;z-index:9990;display:grid;place-items:center;padding:20px;background:#141414e6;cursor:zoom-out;animation:fragm-in .25s ease-out}
-.fragm-lb img{width:min(620px,92vw);height:auto;border-radius:4px;box-shadow:0 20px 60px #000a;animation:fragm-up .35s cubic-bezier(.2,.8,.3,1)}
+.fragm-lb img{width:auto;height:auto;max-width:92vw;max-height:88vh;border-radius:4px;box-shadow:0 20px 60px #000a;animation:fragm-up .35s cubic-bezier(.2,.8,.3,1)}
 @keyframes fragm-in{from{opacity:0}}
 @keyframes fragm-up{from{transform:scale(.3) rotate(9deg);opacity:0}}
 @media(max-width:760px){.fragm{grid-column:1;grid-row:3}}
@@ -791,3 +791,20 @@ html.envol-en-cours{overflow:hidden}
 .envol-papier{position:relative}
 .envol-papier svg{position:absolute;inset:0;width:100%;height:100%;opacity:.88;mix-blend-mode:multiply}
 .envol-bas{position:absolute;left:0;right:0;bottom:0;height:11px;z-index:9;background:url(/tex/leather2.jpg) center/400px,#141210;border-radius:0 0 10px 0}
+
+/* ===== Jeu de piste des Sceaux Jumeaux : cartes cachées ===== */
+.ph p.devise .dsig-btn{all:unset;display:block;font-family:Cinzel,serif;font-size:12px;letter-spacing:.06em;color:#6b5332;margin-top:4px;cursor:pointer}
+.ph p.devise .dsig-btn:hover{color:#8a1f1a}
+.ph p.devise .dsig-btn:focus-visible{outline:2px dashed #6b5332;outline-offset:3px}
+.tl-fantome span{background:#efe6cf;border-style:dashed;color:#5b4a33}
+.tl-couronne{display:inline-block;vertical-align:-1px;margin-left:5px}
+.tl-racine{all:unset;position:absolute;left:14px;margin-top:-1px;color:var(--ink);cursor:pointer;opacity:.75;line-height:0}
+.tl-racine:hover{opacity:1}
+.tl-racine:focus-visible{outline:2px dashed #6b5332;outline-offset:2px}
+.map-plume{cursor:pointer;stroke:#9b2a24;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.map-plume:hover{stroke:#c8443a}
+.map-plume:focus-visible{outline:none;stroke:#c8443a;stroke-width:3.4}
+.pc-wrap{position:relative;isolation:isolate}
+.pc-plume{all:unset;position:absolute;left:-15px;top:46px;z-index:-1;color:#9b2a24;cursor:pointer;transform:rotate(-24deg);transition:transform .25s;line-height:0}
+.pc-plume:hover,.pc-plume:focus-visible{transform:translateX(-4px) rotate(-30deg)}
+.pc-plume:focus-visible{outline:2px dashed #6b5332;outline-offset:2px}
