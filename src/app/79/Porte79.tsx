@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Logo } from "@/components/icons";
 import { murmurer, type Lettre } from "./actions";
 
 type Phase = "" | "closing" | "closing closed" | "closing closed gone" | "lettre";
@@ -77,11 +78,7 @@ export function Porte79({ sceaux }: { sceaux: ReactNode }) {
                 </div>
               </div>
               <div className="p79-face p79-board p79-dos" aria-hidden="true">
-                <svg width="70" height="110" viewBox="0 0 70 110" fill="none" stroke="#d9b56a" strokeWidth="3">
-                  <path d="M35 4v102M20 18h30M26 10h18" />
-                  <circle cx="35" cy="62" r="13" />
-                  <path d="M22 62h26M35 49v26" />
-                </svg>
+                <Logo style={{ width: 72, height: 170, color: "#d9b56a" }} />
                 <p className="p79-dos-titre">JAMILA</p>
                 <p className="p79-dos-sous">LXXIX</p>
               </div>
@@ -93,13 +90,10 @@ export function Porte79({ sceaux }: { sceaux: ReactNode }) {
           <div className="p79-lettre">
             <p className="p79-lettre-tete">AUX PORTEURS DU MOT</p>
             <p className="p79-lettre-texte">{lettre?.lignes}</p>
-            <p className="p79-signature">— A.</p>
+            <p className="p79-signature">Araboo<span>Disciple de Minio</span></p>
             {lettre?.indice && <p className="p79-indice">Gravé autour du sceau&nbsp;: «&nbsp;{lettre.indice}&nbsp;»</p>}
             <div className="p79-cachet" aria-hidden="true">
-              <svg width="34" height="54" viewBox="0 0 70 110" fill="none" stroke="#f1c7a0" strokeWidth="5">
-                <path d="M35 4v102M20 18h30" />
-                <circle cx="35" cy="62" r="13" />
-              </svg>
+              <Logo style={{ width: 32, height: 76, color: "#f1c7a0" }} />
             </div>
           </div>
         </div>

@@ -41,7 +41,8 @@
 .p79-lettre p{margin:0}
 .p79-lettre-tete{font:600 13px Cinzel,serif;letter-spacing:.3em;color:#7a1d14;text-align:center}
 .p79-lettre-texte{font:400 clamp(17px,2vw,22px)/1.7 "IM Fell English",serif;letter-spacing:.12em;white-space:pre-line;overflow-wrap:anywhere}
-.p79-signature{text-align:right;font:700 30px Caveat,cursive;color:#1f3a5f}
+.p79-signature{text-align:right;font:700 30px/1.1 Caveat,cursive;color:#1f3a5f}
+.p79-signature span{display:block;font:italic 15px "IM Fell English",serif;color:#5c4a33;margin-top:2px}
 .p79-indice{font-style:italic;font-size:14px;color:#5c4a33}
 .p79-cachet{position:absolute;right:36px;bottom:-34px;width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 35% 30%,#c0392b,#7a1d14 60%,#4a0f0a);box-shadow:0 6px 14px #0009,inset 0 0 0 6px #0002}
