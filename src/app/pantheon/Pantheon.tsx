@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/icons";
-import { NOIR, RECIT, ecriture } from "@/components/enc/envolPantheon";
+import { NOIR, RECIT, ecriture, redescendre } from "@/components/enc/envolPantheon";
 
 export type Rang = { nom: string; puissance: string };
 
@@ -195,8 +195,7 @@ export function Pantheon({ titre, rangs }: { titre: string; rangs: Rang[] }) {
         className="pt-retour"
         onClick={(e) => {
           e.stopPropagation();
-          if (history.length > 1) router.back();
-          else router.push("/encyclopedie");
+          redescendre(() => (history.length > 1 ? router.back() : router.push("/encyclopedie")));
         }}
       >
         Redescendre vers le livre

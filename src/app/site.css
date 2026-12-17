@@ -774,6 +774,10 @@ html.envol-en-cours{overflow:hidden}
 /* Fondus au noir du récit (le premier avant l'envol, le second pendant la traversée des nuages) */
 .envol-noir{position:fixed;inset:0;z-index:10001;cursor:default}
 .envol-noir,.envol-voile{display:flex;align-items:center;justify-content:center;padding:0 8vw;background:#000;text-align:center}
+/* Retour du Panthéon vers le livre */
+.descente{position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:auto;cursor:default}
+.descente-nuage{position:absolute;top:0;height:auto;pointer-events:none;opacity:0;will-change:transform}
+.descente-voile{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 45%,#fffaf0,#f6e7c4 60%,#e9d3a0)}
 /* Le récit : chaque lettre surgit de la lumière, floue et grande, puis se pose et se dore ; la phrase grandit lentement */
 .recit{margin:0;max-width:30em;font:600 clamp(19px,2.3vw,38px)/1.5 Cinzel,serif;letter-spacing:.14em;color:#e2c27a;
   animation:recit-souffle 5s cubic-bezier(.2,.6,.3,1) both}
