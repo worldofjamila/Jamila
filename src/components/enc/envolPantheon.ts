@@ -97,18 +97,15 @@ function envoler(router: Nav) {
   cam.className = "envol-cam";
   scene.appendChild(cam);
 
-  // Le bureau, prolongé bien au-delà de l'écran, avec le même bois au même endroit que sur la page.
-  const X = vw * 5,
-    Y = vh * 5,
-    tile = Math.max(1400, sr.width);
+  // Le bureau : un fond à la taille de l'écran (et non une immense plaque déplacée avec la caméra, trop lourde
+  // pour la carte graphique), dont le bois répété suit le recul de la caméra. Même bois au même endroit que sur la page.
+  const tile = Math.max(1400, sr.width),
+    bx = sr.left + (sr.width - tile) / 2,
+    by = sr.top;
   const bois = document.createElement("div");
   bois.className = "envol-bois";
-  bois.style.cssText = `left:${-X}px;top:${-Y}px;width:${vw + 2 * X}px;height:${vh + 2 * Y}px;background:
-    radial-gradient(ellipse 900px 520px at ${X + sr.left + 0.18 * sr.width}px ${Y + sr.top}px,#ffb86a24,#0000 70%),
-    radial-gradient(ellipse ${vw * 1.1}px ${vh * 1.1}px at ${X + vw / 2}px ${Y + vh / 2}px,#ffb86a1a,#0000 70%),
-    linear-gradient(#000a,#000a),
-    url(/tex/wood.jpg) ${X + sr.left + (sr.width - tile) / 2}px ${Y + sr.top}px/${tile}px auto repeat,#1a0f07`;
-  cam.appendChild(bois);
+  bois.style.cssText = `inset:0;background:linear-gradient(#000a,#000a),url(/tex/wood.jpg) ${bx}px ${by}px/${tile}px auto repeat,#1a0f07`;
+  scene.insertBefore(bois, cam);
 
   // Un livre a des pages plus hautes que larges : la page de droite (la vraie) est prolongée ou coupée en conséquence.
   const pw = lr.right - (lr.left + 46),
@@ -148,7 +145,7 @@ function envoler(router: Nav) {
     n.src = src;
     n.alt = "";
     n.className = "envol-nuage";
-    n.style.cssText = `left:${[-30, 35, 0, 50, -20, 25][i]}vw;width:${[110, 95, 130, 100, 140, 120][i]}vw`;
+    n.style.cssText = `left:${[-25, 40, 5, 50, -15, 25][i]}vw;width:${[85, 75, 95, 80, 100, 90][i]}vw`;
     scene.appendChild(n);
     return n;
   });
@@ -172,14 +169,28 @@ function envoler(router: Nav) {
   const ease = "cubic-bezier(.55,0,.3,1)",
     loin = Math.min(0.78 * vh / H, 0.72 * vw / (2 * pw), 0.35);
   // 1. On s'éloigne du livre, puis 2. on s'envole : le bureau tombe sous nos pieds et se perd dans la brume.
+  const etapes: [number, number, number, number, number | undefined][] = [
+    [1, 0, 0, 0, undefined],
+    [Math.sqrt(loin), 0.45, 0, -0.5, 0.28],
+    [loin, 1, 0, -1.4, 0.5],
+    [loin * 0.93, 1, 0, -1.8, 0.68],
+    [loin / 3, 1, vh * 0.75, -3, undefined],
+  ];
   cam.animate(
-    [
-      { transform: vue(1, 0), filter: "blur(0px) brightness(1)" },
-      { transform: vue(Math.sqrt(loin), 0.45, 0, -0.5), filter: "blur(0px) brightness(1)", offset: 0.28 },
-      { transform: vue(loin, 1, 0, -1.4), filter: "blur(0px) brightness(.95)", offset: 0.5 },
-      { transform: vue(loin * 0.93, 1, 0, -1.8), filter: "blur(0px) brightness(.95)", offset: 0.68 },
-      { transform: vue(loin / 3, 1, vh * 0.75, -3), filter: "blur(3px) brightness(1.2)" },
-    ],
+    etapes.map(([sc, f, y, r, offset]) => ({ transform: vue(sc, f, y, r), offset })),
+    { duration: 4800, easing: ease, fill: "forwards" },
+  );
+  // Le bois du bureau recule avec la caméra (même point de fuite, même échelle).
+  bois.animate(
+    etapes.map(([sc, f, y, , offset]) => {
+      const tx = -f * sc * (cx - ox),
+        ty = -f * sc * (cy - oy) + y;
+      return {
+        backgroundPosition: `0 0,${ox + tx + sc * (bx - ox)}px ${oy + ty + sc * (by - oy)}px`,
+        backgroundSize: `auto,${tile * sc}px auto`,
+        offset,
+      };
+    }),
     { duration: 4800, easing: ease, fill: "forwards" },
   );
   lampe.animate([{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 4600, fill: "forwards" });
@@ -189,12 +200,20 @@ function envoler(router: Nav) {
       [
         { transform: "translateY(-120vh) scale(.7)", opacity: 0 },
         { transform: "translateY(-80vh) scale(.8)", opacity: 1, offset: 0.2 },
-        { transform: "translateY(130vh) scale(1.6)", opacity: 1 },
+        { transform: "translateY(130vh) scale(1.3)", opacity: 1 },
       ],
       { duration: 1700, delay: 3200 + i * 220, easing: "cubic-bezier(.4,0,.8,.6)", fill: "both" },
     ),
   );
-  voile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: NOIR.entree, delay: 3800, easing: "ease-in", fill: "forwards" });
+  // Une fois le noir complet, tout ce qu'il cache est retiré : la carte graphique n'a plus à le peindre.
+  voile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: NOIR.entree, delay: 3800, easing: "ease-in", fill: "forwards" }).onfinish = () => {
+    scene.style.background = "#000";
+    for (const el of Array.from(scene.children))
+      if (el !== voile) {
+        el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+        el.remove();
+      }
+  };
 
   // 3. Derrière le voile, le Panthéon se charge ; le voile ne se lève qu'une fois la page prête.
   const t0 = performance.now();
@@ -206,12 +225,12 @@ function envoler(router: Nav) {
   const guetter = () => {
     const pret = document.querySelector(".pt");
     if (pret && performance.now() - t0 > 3800 + NOIR.entree + NOIR.texte) {
-      for (const el of Array.from(scene.children)) if (el !== voile) el.getAnimations({ subtree: true }).forEach((a) => a.pause());
+      for (const el of Array.from(scene.children)) if (el !== voile) el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
       voile.style.opacity = "1";
       // Le Panthéon reprend son cours au moment où le noir se lève.
       document.documentElement.classList.remove("pt-attente");
       scene.style.background = "transparent";
-      for (const el of Array.from(scene.children)) if (el !== voile) (el as HTMLElement).style.display = "none";
+      for (const el of Array.from(scene.children)) if (el !== voile) el.remove();
       voile.animate([{ opacity: 1 }, { opacity: 0 }], { duration: NOIR.sortie, easing: "ease-out", fill: "forwards" }).onfinish = fin;
     } else if (performance.now() - t0 > 15000) fin();
     else requestAnimationFrame(guetter);
@@ -334,7 +353,7 @@ export function redescendre(retour: () => void) {
     n.alt = "";
     n.className = "descente-nuage";
     n.style.left = `${[-20, 35, -5, 45, 10][i]}vw`;
-    n.style.width = `${[110, 95, 130, 100, 120][i]}vw`;
+    n.style.width = `${[85, 75, 95, 80, 90][i]}vw`;
     scene.appendChild(n);
     return n;
   });
@@ -349,15 +368,15 @@ export function redescendre(retour: () => void) {
   // 1. Le temple s'éloigne vers le haut pendant que l'on tombe ; les nuages filent de bas en haut.
   pt.animate(
     [
-      { transform: "none", filter: "blur(0px)" },
-      { transform: "translateY(-45vh) scale(.82)", filter: "blur(4px)" },
+      { transform: "none" },
+      { transform: "translateY(-45vh) scale(.82)" },
     ],
     { duration: 1500, easing: "cubic-bezier(.5,0,.75,.4)", fill: "forwards" },
   );
   nuages.forEach((n, i) =>
     n.animate(
       [
-        { transform: "translateY(110vh) scale(1.6)", opacity: 1 },
+        { transform: "translateY(110vh) scale(1.3)", opacity: 1 },
         { transform: "translateY(-140vh) scale(.9)", opacity: 1 },
       ],
       { duration: 1300, delay: 150 + i * 160, easing: "cubic-bezier(.3,.3,.7,.9)", fill: "both" },
