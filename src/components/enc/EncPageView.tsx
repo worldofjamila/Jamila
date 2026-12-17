@@ -1,13 +1,19 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Art } from "@/components/Art";
 import { Icon } from "@/components/icons";
 import { RichText } from "@/components/RichText";
+import { envolVersPantheon, prechargerEnvol } from "@/components/enc/envolPantheon";
 import { createClient } from "@/lib/supabase/client";
 import { mediaUrl } from "@/lib/media";
 import { pickFile, uploadImage } from "@/lib/upload";
 import type { EncPage, InfoItem } from "@/lib/types";
+
+// Jeu de piste : sur la page « La Magie » seulement, le losange bleu sous le titre mène au Panthéon.
+const sansAccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+const estMagie = (p: EncPage) => ["la magie", "magie"].includes(sansAccent(p.title));
 
 export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; canEdit: boolean; startEditing?: boolean }) {
   const router = useRouter();
@@ -15,6 +21,10 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
   const [edit, setEdit] = useState(!!startEditing && canEdit);
   const [msg, setMsg] = useState("");
   const supabase = createClient();
+  const magie = estMagie(p) && !edit;
+  useEffect(() => {
+    if (magie) prechargerEnvol();
+  }, [magie]);
   const headings = Array.from(p.content.matchAll(/<h[34][^>]*>(.*?)<\/h[34]>/g)).map((m) => m[1].replace(/<[^>]+>/g, ""));
 
   async function patch(v: Partial<EncPage>) {
@@ -40,7 +50,22 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
           {edit ? (
             <input className="title-in" defaultValue={p.title} aria-label="Titre" onBlur={(e) => e.target.value.trim() && e.target.value !== p.title && patch({ title: e.target.value.trim() }).then(() => router.refresh())} />
           ) : (
-            <h2>{p.title}</h2>
+            <h2 className={magie ? "orn-h" : undefined}>
+              {p.title}
+              {magie && (
+                <Link
+                  href="/pantheon"
+                  className="orn-lien"
+                  aria-label="Losange"
+                  prefetch={false}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                    e.preventDefault();
+                    envolVersPantheon(router);
+                  }}
+                />
+              )}
+            </h2>
           )}
           {edit ? (
             <input className="sub-in" defaultValue={p.summary} placeholder="Sous-titre (facultatif)" aria-label="Sous-titre" onBlur={(e) => e.target.value !== p.summary && patch({ summary: e.target.value })} />

@@ -748,3 +748,42 @@ li:hover>.scp-pen,.scp-pen:focus-visible{opacity:1;background:#fffdf6;border-col
 /* Tablette : pas de rebond ni de « tirer pour rafraîchir » dans les modes jeu */
 html.fxp-lock,html.fxp-lock body{overscroll-behavior:none}
 .scp,.fxp.fs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Jeu de piste : le losange sous le titre de « La Magie » est une porte vers le Panthéon */
+.ph h2.orn-h{position:relative}
+.ph h2.orn-h::after{transition:filter .4s}
+.ph h2.orn-h:has(.orn-lien:hover,.orn-lien:focus-visible)::after{filter:drop-shadow(0 0 3px #bfe0ff) drop-shadow(0 0 6px #95B1C6)}
+.orn-lien{position:absolute;z-index:1;left:76px;bottom:-3px;width:18px;height:18px;border-radius:50%}
+.orn-lien:focus-visible{outline:1px dotted #95B1C6;outline-offset:1px}
+/* Envol vers le Panthéon (scène posée au-dessus du site pendant la transition) */
+html.envol-en-cours{overflow:hidden}
+.envol{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#0b0704;cursor:default}
+.envol-cam{position:absolute;inset:0;will-change:transform}
+.envol-bois{position:absolute}
+.envol-copie{pointer-events:none}
+.envol-copie .scr::after{display:none}
+.envol-gauche{position:absolute;box-sizing:border-box;padding:11px 0 11px 11px;border-radius:10px 0 0 10px;
+  background:url(/tex/leather2.jpg) center/400px,#141210;
+  box-shadow:-4px 5px 0 -1px #e8d9b2,-5px 6px 0 -1px #a58d5e,-8px 9px 0 -2px #e2d1a6,-9px 10px 0 -2px #9b8457,-12px 13px 0 -3px #ddca9c,-13px 14px 0 -3px #8f7a50,0 26px 40px #000c}
+.envol-papier{height:100%;border-radius:3px 0 0 3px;
+  background:linear-gradient(270deg,#1e120688 0,#2a1a0a44 12px,#2a1a0a14 40px,#0000 80px),url(/tex/paper.jpg) 0 0/384px,#F1E3BE}
+.envol-lampe{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 60% 55% at 50% 52%,#ffcf8a14,#0000 60%),radial-gradient(ellipse 75% 70% at 50% 50%,#0000 50%,#000c 100%)}
+.envol-ciel{position:absolute;inset:0;opacity:0;background:linear-gradient(#7fa6d6,#b9cde6 45%,#efe4d4 85%,#fff4e0)}
+.envol-nuage{position:absolute;top:0;height:auto;pointer-events:none;opacity:0;will-change:transform}
+.envol-voile{position:absolute;inset:0;opacity:0}
+/* Fondus au noir du récit (le premier avant l'envol, le second pendant la traversée des nuages) */
+.envol-noir{position:fixed;inset:0;z-index:10001;cursor:default}
+.envol-noir,.envol-voile{display:flex;align-items:center;justify-content:center;padding:0 8vw;background:#000;text-align:center}
+/* Le récit : chaque lettre surgit de la lumière, floue et grande, puis se pose et se dore ; la phrase grandit lentement */
+.recit{margin:0;max-width:30em;font:600 clamp(19px,2.3vw,38px)/1.5 Cinzel,serif;letter-spacing:.14em;color:#e2c27a;
+  animation:recit-souffle 5s cubic-bezier(.2,.6,.3,1) both}
+@keyframes recit-souffle{from{transform:scale(.96)}to{transform:scale(1.04)}}
+.recit-mot{display:inline-block;white-space:nowrap}
+.recit-lettre{display:inline-block;opacity:0;animation:recit-lettre 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes recit-lettre{
+  0%{opacity:0;transform:translateY(-.25em) scale(1.8);filter:blur(12px);color:#fff;text-shadow:0 0 30px #fff1c4}
+  45%{opacity:1;filter:blur(0);color:#fff8e2;text-shadow:0 0 22px #ffd98a,0 0 4px #fff}
+  100%{opacity:1;transform:none;filter:none;color:#e2c27a;text-shadow:0 0 16px #c8943a55,0 1px 0 #00000080}}
+.envol-papier{position:relative}
+.envol-papier svg{position:absolute;inset:0;width:100%;height:100%;opacity:.88;mix-blend-mode:multiply}
+.envol-bas{position:absolute;left:0;right:0;bottom:0;height:11px;z-index:9;background:url(/tex/leather2.jpg) center/400px,#141210;border-radius:0 0 10px 0}
