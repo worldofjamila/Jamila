@@ -109,6 +109,7 @@ Le site n'envoie pas d'e-mails de connexion, donc ce réglage est surtout une pr
 | Notes et galerie d'un personnage | non | les siennes (écriture) | lecture |
 | Inventaire et bourse | non | les siens | tout |
 | Comptes | son mot de passe | son mot de passe | création et gestion |
+| Journal des modifications des joueurs | non | non | lecture |
 
 Ces règles sont appliquées par la base de données elle-même (Row Level Security), pas seulement par l'affichage.
 

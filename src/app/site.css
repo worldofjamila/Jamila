@@ -806,3 +806,24 @@ html.envol-en-cours{overflow:hidden}
 .pc-wrap{position:relative;isolation:isolate}
 .pc-plume{all:unset;position:absolute;left:-9px;top:52px;z-index:-1;color:#2b2418;opacity:.8;cursor:inherit;transform:rotate(-24deg);transition:transform .25s;line-height:0}
 .pc-plume:focus-visible{outline:2px dashed #6b5332;outline-offset:2px}
+
+/* Journal des joueurs (Compte > Journal des joueurs) */
+.jr-filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.jr-filters select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.jr-empty{padding:24px;text-align:center;color:var(--mut)}
+.jr-day h3{margin:22px 0 8px;font-size:16px;text-transform:capitalize;color:var(--mut);font-weight:600}
+.jr-row{padding:12px 16px;border-top:1px solid var(--line)}
+.jr-row:first-child{border-top:0}
+.jr-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.jr-head time{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px;min-width:92px}
+.jr-row ul{margin:6px 0 0 98px;padding:0;list-style:none;display:grid;gap:3px;font-size:14px}
+.jr-l{font-weight:600}
+.jr-l::after{content:" :"}
+.jr-row details{margin:4px 0 2px}
+.jr-row summary{cursor:pointer;color:var(--mut);font-size:13px}
+.jr-row dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.jr-row dt{font-size:12px;color:var(--mut);padding-top:3px}
+.jr-row dd{margin:0;padding:6px 9px;border-radius:6px;white-space:pre-wrap;font-size:13.5px}
+.jr-old{background:#f3dcd6;text-decoration:line-through;text-decoration-color:#8a1f1f66}
+.jr-new{background:#dcebd7}
+@media (max-width:640px){.jr-row ul{margin-left:0}}
