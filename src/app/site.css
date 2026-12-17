@@ -791,3 +791,20 @@ html.envol-en-cours{overflow:hidden}
 .envol-papier{position:relative}
 .envol-papier svg{position:absolute;inset:0;width:100%;height:100%;opacity:.88;mix-blend-mode:multiply}
 .envol-bas{position:absolute;left:0;right:0;bottom:0;height:11px;z-index:9;background:url(/tex/leather2.jpg) center/400px,#141210;border-radius:0 0 10px 0}
+
+/* ===== Jeu de piste des Sceaux Jumeaux : cartes cachées ===== */
+.ph p.devise .dsig-btn{all:unset;display:block;font-family:Cinzel,serif;font-size:12px;letter-spacing:.06em;color:#6b5332;margin-top:4px;cursor:pointer}
+.ph p.devise .dsig-btn:hover{color:#8a1f1a}
+.ph p.devise .dsig-btn:focus-visible{outline:2px dashed #6b5332;outline-offset:3px}
+.tl-fantome span{background:#efe6cf;border-style:dashed;color:#5b4a33}
+.tl-couronne{display:inline-block;vertical-align:-1px;margin-left:5px}
+.tl-racine{all:unset;position:absolute;left:14px;margin-top:-1px;color:var(--ink);cursor:pointer;opacity:.75;line-height:0}
+.tl-racine:hover{opacity:1}
+.tl-racine:focus-visible{outline:2px dashed #6b5332;outline-offset:2px}
+.map-plume{cursor:pointer;stroke:#9b2a24;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.map-plume:hover{stroke:#c8443a}
+.map-plume:focus-visible{outline:none;stroke:#c8443a;stroke-width:3.4}
+.pc-wrap{position:relative;isolation:isolate}
+.pc-plume{all:unset;position:absolute;left:-15px;top:46px;z-index:-1;color:#9b2a24;cursor:pointer;transform:rotate(-24deg);transition:transform .25s;line-height:0}
+.pc-plume:hover,.pc-plume:focus-visible{transform:translateX(-4px) rotate(-30deg)}
+.pc-plume:focus-visible{outline:2px dashed #6b5332;outline-offset:2px}

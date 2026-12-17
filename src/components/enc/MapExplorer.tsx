@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { mediaUrl } from "@/lib/media";
 import { pickFile, uploadImage } from "@/lib/upload";
 import type { MapRow, Zone } from "@/lib/types";
+import { CarteCachee } from "@/components/CarteCachee";
 
 const VW = 1600;
 // Jeu de piste : une image subliminale apparaît une fraction de seconde à l'arrivée sur la carte de Kidda.
@@ -36,6 +37,7 @@ export function MapExplorer({ initial, pages, canEdit }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const brumeRef = useRef<SVGImageElement>(null);
+  const [plume, setPlume] = useState(false);
   const drag = useRef<null | { x: number; y: number; vx: number; vy: number; moved: boolean }>(null);
   const supabase = createClient();
 
@@ -374,10 +376,26 @@ export function MapExplorer({ initial, pages, canEdit }: Props) {
                   />
                 );
               })}
+            {/* Jeu de piste : une plume rouge sur la côte est du monde (sa « main droite ») ouvre une carte cachée. */}
+            {cur.id === root?.id && !edit && (
+              <g
+                className="map-plume"
+                transform={`translate(${VW * 0.962} ${VH * 0.56}) rotate(28)`}
+                role="button"
+                tabIndex={0}
+                aria-label="Une plume rouge"
+                onClick={() => !drag.current?.moved && setPlume(true)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setPlume(true))}
+              >
+                <rect x="-14" y="-26" width="28" height="56" fill="transparent" stroke="none" />
+                <path d="M0 26 L0 -22 M0 -22 C9 -14 10 2 0 14 C-9 2 -8 -14 0 -22 M0 -10 L6 -15 M0 -3 L7 -8 M0 4 L6 0 M0 -10 L-6 -15 M0 -3 L-7 -8 M0 4 L-6 0" />
+              </g>
+            )}
             {dz && <rect className="nat on drawrect" x={dz.x1 * VW} y={dz.y1 * VH} width={(dz.x2 - dz.x1) * VW} height={(dz.y2 - dz.y1) * VH} rx="22" />}
           </svg>
         </div>
 
+        {plume && <CarteCachee n={4} onClose={() => setPlume(false)} />}
         <div className="zoom">
           <button className="btn" id="mapfs" type="button" aria-label={fs ? "Quitter le plein écran" : "Plein écran"} title={fs ? "Quitter le plein écran" : "Plein écran"} onClick={() => setFs(!fs)}>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

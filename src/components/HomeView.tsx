@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { PARTS } from "@/lib/parts";
+import { CarteCachee } from "@/components/CarteCachee";
+import { PARTS, type DeviseKind } from "@/lib/parts";
 import type { Profile } from "@/lib/types";
 
 export type HomeData = {
@@ -11,7 +12,7 @@ export type HomeData = {
   postits: Record<string, string>;
   mjName: string;
   devise: [string, string];
-  deviseKind: "" | "rare" | "secret";
+  deviseKind: DeviseKind;
 };
 
 export function HomeView({ me, players, postits, mjName, devise, deviseKind, mini = false }: HomeData & { mini?: boolean }) {
@@ -19,6 +20,7 @@ export function HomeView({ me, players, postits, mjName, devise, deviseKind, min
   const [texts, setTexts] = useState<Record<string, string>>(postits);
   const [hint, setHint] = useState("Clique sur le texte pour l'écrire. Seul ce joueur le verra.");
   const txtRef = useRef<HTMLDivElement>(null);
+  const [carte, setCarte] = useState(false);
   const isMj = me.role === "mj";
 
   const shownText = isMj ? texts[target] ?? "" : (texts[me.id] || texts["tous"] || "");
@@ -43,8 +45,17 @@ export function HomeView({ me, players, postits, mjName, devise, deviseKind, min
         <div>
           <h2 id={mini ? undefined : "hello"}>Bonjour, {me.display_name}</h2>
           <p className={"devise" + (deviseKind ? " " + deviseKind : "")}>
-            « {devise[0]} »{devise[1] && <span className="dsig">— {devise[1]}</span>}
+            « {devise[0]} »
+            {devise[1] &&
+              (deviseKind === "jumeaux" && !mini ? (
+                <button type="button" className="dsig dsig-btn" onClick={() => setCarte(true)}>
+                  — {devise[1]}
+                </button>
+              ) : (
+                <span className="dsig">— {devise[1]}</span>
+              ))}
           </p>
+          {carte && <CarteCachee n={1} onClose={() => setCarte(false)} />}
         </div>
         {me.role !== "invite" && (isMj || shownText) && (
           <div className="postit pi">

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Art } from "@/components/Art";
+import { CarteCachee } from "@/components/CarteCachee";
 import { Icon } from "@/components/icons";
 import { Modal } from "@/components/Modal";
 import { createClient } from "@/lib/supabase/client";
@@ -13,11 +14,15 @@ import type { Era, EraKind, EventRow } from "@/lib/types";
 
 type Props = { eras: Era[]; events: EventRow[]; pages: { slug: string; title: string }[]; canEdit: boolean };
 
+// Jeu de piste des Sceaux Jumeaux : un événement fantôme (hors base) dont la couronne ouvre une carte cachée.
+const COURONNEMENT: EventRow = { id: "couronnement-oublie", year: 233, year_label: "", month: null, day: null, title: "Le couronnement oublié", category: "", description: "", image: "", page_slug: null, highlight: false };
+
 const blankEvent = (): Omit<EventRow, "id"> => ({ year: 0, year_label: "", month: null, day: null, title: "", category: "Politique", description: "", image: "", page_slug: null, highlight: false });
 
 export function Timeline({ eras, events, pages, canEdit }: Props) {
   const router = useRouter();
   const sorted = useMemo(() => [...events].sort(compareDates), [events]);
+  const [carte, setCarte] = useState<null | 3 | 6>(null);
   const [sel, setSel] = useState<string | null>(sorted[sorted.length - 1]?.id ?? null);
   const [flt, setFlt] = useState("all");
   const [form, setForm] = useState<null | (Omit<EventRow, "id"> & { id?: string })>(null);
@@ -27,7 +32,7 @@ export function Timeline({ eras, events, pages, canEdit }: Props) {
 
   const cats = Array.from(new Set(sorted.map((e) => e.category))).filter(Boolean);
   const [zoom, setZoom] = useState(1);
-  const lay = useMemo(() => layout(eras, sorted, ZOOMS[zoom]), [eras, sorted, zoom]);
+  const lay = useMemo(() => layout(eras, [...sorted, COURONNEMENT].sort(compareDates), ZOOMS[zoom]), [eras, sorted, zoom]);
   const ev = sorted.find((e) => e.id === sel);
   const scroller = useRef<HTMLDivElement>(null);
   // Au chargement et au changement de zoom, on montre l'événement sélectionné.
@@ -120,7 +125,33 @@ export function Timeline({ eras, events, pages, canEdit }: Props) {
             </div>
           ))}
           <div className="tl-axis" style={{ top: lay.axisY }} />
-          {lay.events.map(({ e, row, top }) => (
+          {/* Les racines de l'histoire, avant le premier événement : ouvre une carte cachée. */}
+          <button type="button" className="tl-racine" style={{ top: lay.axisY }} aria-label="Les racines de l'histoire" title="Les racines de l'histoire" onClick={() => setCarte(6)}>
+            <svg viewBox="0 0 40 46" width="34" height="40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 0 V14 C20 22 12 24 8 32 C6 36 7 40 4 44 M20 14 C21 24 28 26 30 34 C31 38 34 40 36 44 M20 10 C20 26 19 34 21 45 M8 32 C4 31 2 33 1 35 M30 34 C34 33 37 34 39 36" />
+            </svg>
+          </button>
+          {lay.events.map(({ e, row, top }) =>
+            e.id === COURONNEMENT.id ? (
+              <div
+                key={e.id}
+                className="tl-ev tl-fantome"
+                style={{ left: lay.x(e.year), top, height: lay.axisY - top, opacity: flt !== "all" ? 0.25 : undefined, zIndex: 100 - row }}
+                tabIndex={0}
+                role="button"
+                aria-label={e.title}
+                onClick={() => setCarte(3)}
+                onKeyDown={(k) => k.key === "Enter" && setCarte(3)}
+              >
+                <span>
+                  <b>???</b> {e.title}
+                  <svg className="tl-couronne" viewBox="0 0 24 18" width="15" height="11" aria-hidden="true">
+                    <path d="M2 16 L1 4 L7 9 L12 1 L17 9 L23 4 L22 16 Z" fill="#c9a227" stroke="#6b5332" strokeWidth="1.3" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <i />
+              </div>
+            ) : (
             <div
               key={e.id}
               className={"tl-ev" + (e.highlight ? " hi" : "") + (e.id === sel ? " sel" : "") + (/^naissance/i.test(e.category) ? " nai" : "")}
@@ -134,9 +165,11 @@ export function Timeline({ eras, events, pages, canEdit }: Props) {
               </span>
               <i />
             </div>
-          ))}
+            ),
+          )}
         </div>
       </div>
+      {carte && <CarteCachee n={carte} onClose={() => setCarte(null)} />}
       {ev && (
         <div className="card evd">
           {ev.image ? (
@@ -394,5 +427,5 @@ function layout(eras: Era[], events: EventRow[], px: number) {
 }
 
 function labelWidth(e: EventRow) {
-  return (dateJamilienne(e).length + e.title.length + 1) * 6.6 + 22;
+  return (dateJamilienne(e).length + e.title.length + 1) * 6.6 + 22 + (e.id === COURONNEMENT.id ? 18 : 0);
 }
