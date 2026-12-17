@@ -33,6 +33,10 @@ export type EventRow = {
   id: string;
   year: number;
   year_label: string;
+  /** Mois jamilien : 1 à 12, 0 = jour du renouveau, null = inconnu. */
+  month: number | null;
+  /** Jour du mois : 1 à 30, null = inconnu. */
+  day: number | null;
   title: string;
   category: string;
   description: string;
