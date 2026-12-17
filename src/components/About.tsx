@@ -76,7 +76,7 @@ export function About({ body: b0, isMj }: { body: AboutBody; isMj: boolean }) {
       {zoom && (
         <div className="fragm-lb" role="dialog" aria-modal="true" aria-label="Vieux papier" onClick={() => setZoom(false)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/tex/fragment.png" alt="Grille de lettres en cinq lignes et six colonnes" />
+          <img src="/tex/fragment.png" alt="La tour des âmes : cinq étages de six chambres" />
         </div>
       )}
       {ed && <p className="small muted">{saved ? "Les modifications sont enregistrées automatiquement." : "Enregistrement…"}</p>}
