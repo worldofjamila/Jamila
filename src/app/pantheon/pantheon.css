@@ -52,12 +52,12 @@
   background:linear-gradient(#f6f1e8 0 30%,#b9ae9e 30% 33%,#ece6db 33% 63%,#b1a594 63% 66%,#e2dbcf 66% 97%,#a89c8a 97%)}
 
 /* L'intérieur du temple : on y entre, puis on s'approche de la stèle */
-.pt-cella{position:absolute;inset:0;transform-origin:50% 56%;opacity:0;will-change:transform,opacity;animation:pt-cella 4.4s 4.7s both}
+.pt-cella{position:absolute;inset:0;transform-origin:50% 56%;transform:scale(1.22);opacity:0;will-change:transform,opacity;animation:pt-cella 4.4s 4.7s both}
 @keyframes pt-cella{
   0%{opacity:0;transform:scale(.24)}
   14%{opacity:1;transform:scale(.3);animation-timing-function:linear}
   38%{transform:scale(.4);animation-timing-function:cubic-bezier(.45,0,.2,1)}
-  100%{opacity:1;transform:none}
+  100%{opacity:1;transform:scale(1.22)}
 }
 .pt-cella>*{position:absolute}
 .pt-plafond{left:-260vw;right:-260vw;top:-210vh;height:226vh;
