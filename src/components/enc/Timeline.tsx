@@ -6,17 +6,18 @@ import { Art } from "@/components/Art";
 import { Icon } from "@/components/icons";
 import { Modal } from "@/components/Modal";
 import { createClient } from "@/lib/supabase/client";
+import { compareDates, dateJamilienne, MOIS, NOMS_MOIS } from "@/lib/jamilien";
 import { mediaUrl } from "@/lib/media";
 import { pickFile, uploadImage } from "@/lib/upload";
 import type { Era, EraKind, EventRow } from "@/lib/types";
 
 type Props = { eras: Era[]; events: EventRow[]; pages: { slug: string; title: string }[]; canEdit: boolean };
 
-const blankEvent = (): Omit<EventRow, "id"> => ({ year: 0, year_label: "", title: "", category: "Politique", description: "", image: "", page_slug: null, highlight: false });
+const blankEvent = (): Omit<EventRow, "id"> => ({ year: 0, year_label: "", month: null, day: null, title: "", category: "Politique", description: "", image: "", page_slug: null, highlight: false });
 
 export function Timeline({ eras, events, pages, canEdit }: Props) {
   const router = useRouter();
-  const sorted = useMemo(() => [...events].sort((a, b) => a.year - b.year), [events]);
+  const sorted = useMemo(() => [...events].sort(compareDates), [events]);
   const [sel, setSel] = useState<string | null>(sorted[sorted.length - 1]?.id ?? null);
   const [flt, setFlt] = useState("all");
   const [form, setForm] = useState<null | (Omit<EventRow, "id"> & { id?: string })>(null);
@@ -58,7 +59,7 @@ export function Timeline({ eras, events, pages, canEdit }: Props) {
       <div className="ph">
         <div>
           <h2>Frise chronologique</h2>
-          <p>{sorted.length ? `De ${sorted[0].year_label || sorted[0].year} à ${sorted[sorted.length - 1].year_label || sorted[sorted.length - 1].year}.` : "Aucun événement pour l'instant."}</p>
+          <p>{sorted.length ? `De ${dateJamilienne(sorted[0])} à ${dateJamilienne(sorted[sorted.length - 1])}.` : "Aucun événement pour l'instant."}</p>
         </div>
         {canEdit && (
           <div className="acts">
@@ -129,7 +130,7 @@ export function Timeline({ eras, events, pages, canEdit }: Props) {
               onKeyDown={(k) => k.key === "Enter" && setSel(e.id)}
             >
               <span>
-                <b>{e.year_label || e.year}</b> {e.title}
+                <b>{dateJamilienne(e)}</b> {e.title}
               </span>
               <i />
             </div>
@@ -148,7 +149,7 @@ export function Timeline({ eras, events, pages, canEdit }: Props) {
           )}
           <div style={{ display: "grid", gap: 8 }}>
             <div className="meta">
-              <span className="badge">{ev.year_label || ev.year}</span>
+              <span className="badge">{dateJamilienne(ev)}</span>
               <span className="badge b">{ev.category}</span>
             </div>
             <h3 style={{ fontSize: 22 }}>{ev.title}</h3>
@@ -178,16 +179,31 @@ export function Timeline({ eras, events, pages, canEdit }: Props) {
       {form && (
         <Modal title={form.id ? "Modifier l'événement" : "Nouvel événement"} onClose={() => setForm(null)}>
           <form onSubmit={saveEvent} style={{ display: "grid", gap: 12 }}>
-            <div className="g2">
+            <div className="g3">
               <label className="field">
-                Année (nombre, pour le classement)
+                Jour
+                <input type="number" min={1} max={30} placeholder="?" disabled={form.month === 0} value={form.day ?? ""} onChange={(e) => setForm({ ...form, day: e.target.value ? +e.target.value : null })} />
+              </label>
+              <label className="field">
+                Mois
+                <select className="in" value={form.month ?? ""} onChange={(e) => { const month = e.target.value === "" ? null : +e.target.value; setForm({ ...form, month, day: month === 0 ? null : form.day }); }}>
+                  <option value="">?</option>
+                  <option value="0">Jour du renouveau</option>
+                  {MOIS.map((m, i) => (
+                    <option key={m} value={i + 1}>
+                      {m} - {NOMS_MOIS[i]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                Année
                 <input type="number" required value={form.year} onChange={(e) => setForm({ ...form, year: +e.target.value })} />
               </label>
-              <label className="field">
-                Date affichée
-                <input placeholder="ex. An 612" value={form.year_label} onChange={(e) => setForm({ ...form, year_label: e.target.value })} />
-              </label>
             </div>
+            <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+              Date affichée : <b>{dateJamilienne(form)}</b>
+            </p>
             <label className="field">
               Titre
               <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
@@ -378,5 +394,5 @@ function layout(eras: Era[], events: EventRow[], px: number) {
 }
 
 function labelWidth(e: EventRow) {
-  return (String(e.year_label || e.year).length + e.title.length + 1) * 6.6 + 22;
+  return (dateJamilienne(e).length + e.title.length + 1) * 6.6 + 22;
 }
