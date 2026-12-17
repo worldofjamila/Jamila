@@ -14,7 +14,7 @@ import type { EncPage, InfoItem } from "@/lib/types";
 // Jeu de piste : sur la page « La Magie » seulement, le losange bleu sous le titre mène au Panthéon.
 const sansAccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 const estMagie = (p: EncPage) => ["la magie", "magie"].includes(sansAccent(p.title));
-// Jeu de piste : sur la page « Jamila » seulement, un signet en tissu rouge dépasse tout en bas, marqué « /79 ».
+// Jeu de piste : sur la page « Jamila » seulement, « /79 » est écrit à l'encre dorée tout en bas.
 const estJamila = (p: EncPage) => ["jamila", "le monde de jamila"].includes(sansAccent(p.title));
 
 export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; canEdit: boolean; startEditing?: boolean }) {
@@ -152,9 +152,9 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
         </aside>
       </div>
       {estJamila(p) && !edit && (
-        <div className="signet-79" aria-hidden="true">
-          <span>/79</span>
-        </div>
+        <p className="signet-79" aria-hidden="true">
+          /79
+        </p>
       )}
     </>
   );
