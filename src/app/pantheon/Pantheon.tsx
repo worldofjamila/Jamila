@@ -10,13 +10,31 @@ const NUAGES = [
   { src: "/tex/pantheon/nuage-1.webp", l: 40, t: 75, w: 120, d: 0.38 },
 ];
 
+// Nuages flottant dans le ciel, autour du temple (loin : derrière lui ; sinon devant).
+const NUEES = [
+  { src: "/tex/pantheon/nuage-2.webp", l: -70, t: 6, w: 80, d: 70, loin: true },
+  { src: "/tex/pantheon/nuage-3.webp", l: 75, t: 2, w: 90, d: 90, loin: true },
+  { src: "/tex/pantheon/nuage-1.webp", l: 8, t: 30, w: 32, d: 60, loin: true },
+  { src: "/tex/pantheon/nuage-2.webp", l: 62, t: 36, w: 30, d: 75, loin: true },
+  { src: "/tex/pantheon/nuage-1.webp", l: -40, t: 30, w: 50, d: 80, loin: true },
+  { src: "/tex/pantheon/nuage-3.webp", l: 110, t: 28, w: 55, d: 65, loin: true },
+  { src: "/tex/pantheon/nuage-1.webp", l: -55, t: 62, w: 75, d: 55, loin: false },
+  { src: "/tex/pantheon/nuage-3.webp", l: 78, t: 60, w: 80, d: 60, loin: false },
+];
+
+// Colonnades intérieures, de part et d'autre de la stèle : plus elles sont proches, plus elles sont grandes et sombres.
+// Perspective simple : horizon à 45 vh, mur du fond entre 15 vh (plafond) et 80 vh (sol).
+const COLONNES = [1, 1.7, 2.8].flatMap((f, i) =>
+  [-1, 1].map((cote) => ({ x: cote * 60 * f - (cote < 0 ? 9 * f : 0), w: 9 * f, h: 65 * f, b: 20 - 35 * (f - 1), l: 1 - i * 0.14 })),
+);
+
 export function Pantheon({ titre, lignes }: { titre: string; lignes: string[] }) {
   const router = useRouter();
   const [vite, setVite] = useState(false);
   const [fini, setFini] = useState(false);
   useEffect(() => {
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const t = setTimeout(() => setFini(true), calme ? 800 : 6600);
+    const t = setTimeout(() => setFini(true), calme ? 800 : 9000);
     return () => clearTimeout(t);
   }, []);
   const passer = () => !fini && (setVite(true), setFini(true));
@@ -27,9 +45,48 @@ export function Pantheon({ titre, lignes }: { titre: string; lignes: string[] })
       <div className="pt-ciel" aria-hidden="true">
         <div className="pt-rayons" />
       </div>
-      <div className="pt-monde">
-        <div className="pt-halo" aria-hidden="true" />
-        <div className="pt-mer pt-mer-loin" aria-hidden="true" />
+      <div className="pt-monde" aria-hidden="true">
+        <div className="pt-halo" />
+        {NUEES.filter((n) => n.loin).map((n, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={i} className="pt-nuee" src={n.src} alt="" style={{ left: `${n.l}vw`, top: `${n.t}vh`, width: `${n.w}vw`, animationDuration: `${n.d}s` }} />
+        ))}
+        <div className="pt-mer pt-mer-loin" />
+        {/* Le temple posé sur les nuages */}
+        <div className="pt-temple">
+          <div className="pt-fronton">
+            <Logo style={{ width: "4.5%", height: "70%", color: "#b08a3c" }} />
+          </div>
+          <div className="pt-entab" />
+          <div className="pt-portique">
+            <div className="pt-cella-mur">
+              <div className="pt-porte" />
+            </div>
+            {Array.from({ length: 6 }, (_, i) => (
+              <i key={i} className="pt-col" />
+            ))}
+          </div>
+          <div className="pt-marches" />
+        </div>
+        {NUEES.filter((n) => !n.loin).map((n, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={i} className="pt-nuee pt-nuee-pres" src={n.src} alt="" style={{ left: `${n.l}vw`, top: `${n.t}vh`, width: `${n.w}vw`, animationDuration: `${n.d}s` }} />
+        ))}
+        <div className="pt-mer pt-mer-pres" />
+      </div>
+
+      {/* L'intérieur du temple : la stèle, sous la lumière de l'oculus */}
+      <div className="pt-cella">
+        <div className="pt-plafond" aria-hidden="true" />
+        <div className="pt-mur" aria-hidden="true">
+          <div className="pt-niche" />
+        </div>
+        <div className="pt-sol" aria-hidden="true" />
+        {COLONNES.map((c, i) => (
+          <i key={i} className="pt-col pt-col-in" aria-hidden="true" style={{ left: `calc(50% + ${c.x}vh)`, width: `${c.w}vh`, height: `${c.h}vh`, bottom: `${c.b}vh`, filter: `brightness(${c.l})` }} />
+        ))}
+        <div className="pt-faisceau" aria-hidden="true" />
+        <div className="pt-brume" aria-hidden="true" />
         <section className="pt-stele" aria-label="La stèle">
           <div className="pt-gravure">
             <Logo style={{ width: 26, height: 62, color: "#9a7634" }} />
@@ -42,7 +99,7 @@ export function Pantheon({ titre, lignes }: { titre: string; lignes: string[] })
             ))}
           </div>
         </section>
-        <div className="pt-mer pt-mer-pres" aria-hidden="true" />
+        <div className="pt-brume pt-brume-pres" aria-hidden="true" />
       </div>
 
       {/* Les derniers nuages que l'on traverse en s'élevant */}

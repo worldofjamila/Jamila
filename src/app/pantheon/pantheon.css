@@ -11,25 +11,77 @@
   filter:blur(2px);animation:pt-tourne 160s linear infinite}
 @keyframes pt-tourne{to{transform:rotate(360deg)}}
 
-/* Le monde au-dessus des nuages : on s'y élève, puis la vue s'approche de la stèle */
-.pt-monde{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;animation:pt-monde 5.2s both}
+/* Le monde au-dessus des nuages : on s'y élève, on voit le temple, puis on avance jusqu'à sa porte */
+.pt-monde{position:absolute;inset:0;transform-origin:50% 65%;will-change:transform,opacity;animation:pt-monde 5.4s both,pt-sortie .6s 4.9s both}
 @keyframes pt-monde{
-  0%{transform:translateY(-70vh) scale(.55);animation-timing-function:cubic-bezier(.2,.6,.3,1)}
-  34%{transform:translateY(0) scale(.55)}
-  46%{transform:translateY(0) scale(.55);animation-timing-function:cubic-bezier(.55,0,.2,1)}
-  100%{transform:none}
+  0%{transform:translateY(-70vh) scale(.5);animation-timing-function:cubic-bezier(.2,.6,.3,1)}
+  28%{transform:translateY(0) scale(.5)}
+  42%{transform:translateY(0) scale(.5);animation-timing-function:cubic-bezier(.6,0,.85,.4)}
+  100%{transform:translateY(0) scale(7)}
 }
-.pt-halo{position:absolute;left:50%;top:44%;width:140vmin;height:120vmin;transform:translate(-50%,-50%);
+@keyframes pt-sortie{to{opacity:0;visibility:hidden}}
+.pt-halo{position:absolute;left:50%;top:44%;width:160vmin;height:120vmin;transform:translate(-50%,-50%);
   background:radial-gradient(closest-side,#fffaf0,#fff1d0cc 30%,#ffe2a855 60%,#ffd9a000 100%)}
+.pt-nuee{position:absolute;height:auto;pointer-events:none;opacity:.95;animation:pt-derive ease-in-out infinite alternate}
+.pt-nuee-pres{z-index:2;filter:drop-shadow(0 20px 30px #8a80a033)}
+@keyframes pt-derive{to{transform:translateX(6vw)}}
 .pt-mer{position:absolute;left:-90vw;width:280vw;background-repeat:no-repeat;background-position:50% 0;background-size:cover}
 .pt-mer-loin{top:56vh;height:90vh;background-image:url(/tex/pantheon/mer-loin.webp)}
 .pt-mer-loin::after{content:"";position:absolute;left:0;right:0;top:99%;height:400vh;background:#dbd7e0}
-.pt-mer-pres{z-index:2;top:72vh;height:95vh;background-image:url(/tex/pantheon/mer-pres.webp);
-  filter:drop-shadow(0 -8px 20px #fff8)}
+.pt-mer-pres{z-index:3;top:72vh;height:95vh;background-image:url(/tex/pantheon/mer-pres.webp);filter:drop-shadow(0 -8px 20px #fff8)}
 .pt-mer-pres::after{content:"";position:absolute;left:0;right:0;top:99%;height:400vh;background:#e1dde3}
 
+/* Le temple : fronton, entablement, six colonnes, porte lumineuse, trois marches */
+.pt-temple{position:absolute;z-index:1;left:50%;top:22vh;width:min(100vh,150vw);height:66vh;transform:translateX(-50%);filter:drop-shadow(0 0 40px #fff3d0aa)}
+.pt-temple>div{position:absolute;left:0;right:0}
+.pt-fronton{top:0;height:12vh;left:-3%!important;right:-3%!important;clip-path:polygon(50% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:1.2vh;box-sizing:border-box;
+  background:linear-gradient(#0000 0,#0000 86%,#00000026 86%,#0000 100%),radial-gradient(ellipse 60% 80% at 50% 90%,#c8b99a66,#0000),url(/tex/pantheon/marbre.webp) center/cover,#efe9dd}
+.pt-entab{top:12vh;height:6vh;left:-2%!important;right:-2%!important;
+  background:linear-gradient(#0000 0 30%,#0000002a 30% 34%,#0000 34%),repeating-linear-gradient(90deg,#0000 0 3.5%,#6b5a4626 3.5% 4.2%,#0000 4.2% 4.9%,#6b5a4626 4.9% 5.6%,#0000 5.6% 8%),url(/tex/pantheon/marbre.webp) center/cover,#ece6da;
+  box-shadow:0 .6vh .8vh #3a2a1a40}
+.pt-portique{top:18vh;height:40vh;display:flex;justify-content:space-between;padding:0 3%;box-sizing:border-box}
+.pt-cella-mur{position:absolute;inset:0 9% 0;background:linear-gradient(#3a2a1a80,#3a2a1a40 30%,#3a2a1a66),url(/tex/pantheon/marbre.webp) center/cover}
+.pt-porte{position:absolute;left:50%;bottom:0;width:20%;height:78%;transform:translateX(-50%);border-radius:.6vh .6vh 0 0;
+  background:radial-gradient(ellipse 70% 60% at 50% 70%,#fffdf6,#fff0c8 35%,#f0c878 70%,#b07a36);box-shadow:0 0 4vh 1vh #ffe6a8aa,inset 0 0 2vh #8a5a2088}
+.pt-col{position:relative;width:7.5%;height:100%;
+  background:linear-gradient(90deg,#3a2a1a40,#fff0 18%,#ffffff55 36%,#fff0 55%,#3a2a1a50),repeating-linear-gradient(90deg,#0000 0 8%,#5a4a3a2e 10%,#0000 12.5%),url(/tex/pantheon/marbre.webp) center/cover,#f1ece2}
+.pt-col::before,.pt-col::after{content:"";position:absolute;left:-14%;right:-14%;background:linear-gradient(#0000 60%,#0000002a),url(/tex/pantheon/marbre.webp) center/cover,#eee8dc;box-shadow:0 .3vh .5vh #3a2a1a40}
+.pt-col::before{top:-3%;height:3.5%;border-radius:20%/50%}
+.pt-col::after{bottom:-1%;height:3%}
+.pt-marches{top:58vh;height:8vh;left:-6%!important;right:-6%!important;
+  background:linear-gradient(#f6f1e8 0 30%,#b9ae9e 30% 33%,#ece6db 33% 63%,#b1a594 63% 66%,#e2dbcf 66% 97%,#a89c8a 97%)}
+
+/* L'intérieur du temple : on y entre, puis on s'approche de la stèle */
+.pt-cella{position:absolute;inset:0;transform-origin:50% 56%;opacity:0;will-change:transform,opacity;animation:pt-cella 4.4s 4.7s both}
+@keyframes pt-cella{
+  0%{opacity:0;transform:scale(.24)}
+  14%{opacity:1;transform:scale(.3);animation-timing-function:linear}
+  38%{transform:scale(.4);animation-timing-function:cubic-bezier(.45,0,.2,1)}
+  100%{opacity:1;transform:none}
+}
+.pt-cella>*{position:absolute}
+.pt-plafond{left:-260vw;right:-260vw;top:-210vh;height:226vh;
+  background:linear-gradient(#0000 calc(100% - 5vh),#8a7a62 calc(100% - 5vh),#d9cfbe calc(100% - 4.2vh),#b9ad98 calc(100% - 1vh),#6d604c),
+    radial-gradient(ellipse 40vh 60vh at 50% 100%,#fff3d0cc,#ffe8b044 50%,#0000 75%),
+    repeating-linear-gradient(90deg,#0000 0 14vh,#0000001c 14vh 15vh),linear-gradient(#120d08,#2a2016 60%,#4a3c2c)}
+.pt-mur{left:-260vw;right:-260vw;top:15vh;height:66vh;
+  background:linear-gradient(#2a1f1466,#0000 25%,#0000 75%,#2a1f1455),repeating-linear-gradient(90deg,#0000 0 30vh,#5a4a3a33 30vh 32vh,#0000 32vh 34vh),url(/tex/pantheon/marbre.webp) center/120vh auto,#d9cfbf;filter:brightness(.86) sepia(.15)}
+.pt-niche{position:absolute;left:50%;bottom:0;width:78vh;height:64vh;transform:translateX(-50%);border-radius:39vh 39vh 0 0;
+  background:radial-gradient(ellipse 60% 55% at 50% 35%,#fff6dc,#f2dca8 45%,#b8925a 85%,#7a5a32);box-shadow:inset 0 0 6vh #3a2a1a99,0 0 0 1.2vh #c9b08066}
+.pt-sol{left:-260vw;right:-260vw;top:80vh;height:320vh;
+  background:linear-gradient(#a89a82,#d8ccb6 4%,#e9dfcc 18%,#c8bba4 60%),url(/tex/pantheon/marbre.webp) center/90vh auto;background-blend-mode:multiply}
+.pt-col-in{z-index:2;box-shadow:0 0 6vh #0005}
+.pt-col-in~.pt-col-in{z-index:2}
+.pt-faisceau{z-index:3;left:50%;top:-210vh;width:70vh;height:290vh;transform:translateX(-50%);pointer-events:none;mix-blend-mode:screen;opacity:.55;
+  clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);background:linear-gradient(#fff8e6,#fff2d0aa 60%,#fff2d000);animation:pt-lueur 6s ease-in-out infinite alternate}
+@keyframes pt-lueur{to{opacity:.38}}
+.pt-brume{z-index:3;left:-260vw;right:-260vw;bottom:-150vh;height:180vh;opacity:.85;pointer-events:none;
+  background:url(/tex/pantheon/mer-pres.webp) 50% 0/auto 30vh repeat-x,linear-gradient(#0000 14vh,#e9e4ea 24vh);
+  -webkit-mask:linear-gradient(#0000,#000 12vh);mask:linear-gradient(#0000,#000 12vh)}
+.pt-brume-pres{z-index:5;bottom:-10vh;height:24vh;opacity:.95;background-position:20% 0}
+
 /* La stèle de marbre */
-.pt-stele{position:absolute;z-index:1;left:50%;bottom:2vh;width:min(480px,84vw);height:min(84vh,820px);transform:translateX(-50%);box-sizing:border-box;
+.pt-stele{position:absolute;z-index:4;left:50%;bottom:4vh;width:min(440px,80vw);height:min(78vh,760px);transform:translateX(-50%);box-sizing:border-box;
   border-radius:50% 50% 3px 3px/19% 19% 3px 3px;padding:min(13vh,120px) clamp(22px,7%,44px) 16vh;display:flex;
   background:
     linear-gradient(90deg,#5a4a3a30,#0000 9%,#fff3 28%,#fff0 50%,#0000 78%,#3a2a1a38),
@@ -41,7 +93,7 @@
 .pt-stele::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(115deg,#fff0 30%,#ffffff30 45%,#fff0 60%)}
 .pt-gravure{position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;
-  animation:pt-apparait 1.4s 4.6s ease-out both}
+  animation:pt-apparait 1.4s 8s ease-out both}
 @keyframes pt-apparait{from{opacity:0;filter:blur(3px)}}
 /* Lettres gravées : creux sombre, arête éclairée dessous */
 .pt-gravure h1{margin:6px 0 0;font:600 clamp(20px,3.4vh,30px) Cinzel,serif;letter-spacing:.22em;text-transform:uppercase;color:#8a6728;
@@ -65,10 +117,12 @@
 .pt-retour:hover,.pt-retour:focus-visible{background:#fffaf0;outline:none;border-color:#b08a3c}
 
 /* Clic pendant l'arrivée, ou mouvements réduits : on arrive directement devant la stèle */
-.pt.vite .pt-monde,.pt.vite .pt-gravure{animation:none}
-.pt.vite .pt-traversee,.pt.vite .pt-blanc{display:none}
+.pt.vite .pt-gravure{animation:none}
+.pt.vite .pt-cella{animation:none;opacity:1}
+.pt.vite .pt-monde,.pt.vite .pt-traversee,.pt.vite .pt-blanc{display:none}
 @media (prefers-reduced-motion:reduce){
-  .pt-monde,.pt-rayons{animation:none}
-  .pt-gravure{animation:pt-apparait 1s ease-out both}
-  .pt-traversee{display:none}
+  .pt-rayons,.pt-faisceau,.pt-nuee{animation:none}
+  .pt-cella{animation:pt-apparait 1s ease-out both;opacity:1}
+  .pt-gravure{animation:none}
+  .pt-monde,.pt-traversee{display:none}
 }
