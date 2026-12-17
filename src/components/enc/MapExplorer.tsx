@@ -380,7 +380,7 @@ export function MapExplorer({ initial, pages, canEdit }: Props) {
             {cur.id === root?.id && !edit && (
               <g
                 className="map-plume"
-                transform={`translate(${VW * 0.962} ${VH * 0.56}) rotate(28)`}
+                transform={`translate(${VW * 0.962} ${VH * 0.56}) rotate(78) scale(0.55)`}
                 role="button"
                 tabIndex={0}
                 aria-label="Une plume rouge"
