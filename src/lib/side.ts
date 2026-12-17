@@ -78,6 +78,7 @@ export function compteSide(me: Profile): SideItem[] {
       { h: "Administration" },
       { t: "Création de compte", href: "/compte/creation", i: "i-plus" },
       { t: "Gestion des comptes", href: "/compte/gestion", i: "i-users" },
+      { t: "Journal des joueurs", href: "/compte/journal", i: "i-time" },
     );
   return items;
 }
