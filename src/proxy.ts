@@ -2,7 +2,7 @@ import { supabaseUrl } from "@/lib/supabase/url";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC = ["/", "/installation"];
+const PUBLIC = ["/", "/installation", "/79"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
