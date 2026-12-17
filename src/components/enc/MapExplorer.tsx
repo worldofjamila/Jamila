@@ -138,7 +138,7 @@ export function MapExplorer({ initial, pages, canEdit }: Props) {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const a = el.animate(
       calm
-        ? [{ opacity: 0 }, { opacity: 0.85, offset: 0.4 }, { opacity: 0.85, offset: 0.6 }, { opacity: 0 }]
+        ? [{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }]
         : [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }],
       { duration: calm ? 900 : 160, delay: 350, easing: "linear" },
     );
