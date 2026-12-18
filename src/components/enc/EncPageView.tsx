@@ -208,6 +208,14 @@ function groups(rows: InfoItem[]) {
   return out.length ? out : [{ h: "En bref", items: [] }];
 }
 
+/** Longueur du texte visible (sans les balises de mise en forme). */
+const visibleLength = (s: string) => s.replace(/<[^>]*>/g, "").trim().length;
+/**
+ * Deux colonnes côte à côte ne tiennent que pour des libellés et valeurs courts ;
+ * sinon chaque libellé passe au-dessus de sa valeur, qui garde toute la largeur de la feuille.
+ */
+const stacked = (rows: InfoItem[]) => rows.some((r) => "k" in r && (visibleLength(r.k) > 12 || visibleLength(r.v) > 28));
+
 function InfoView({ rows }: { rows: InfoItem[] }) {
   return (
     <>
@@ -230,7 +238,7 @@ function InfoView({ rows }: { rows: InfoItem[] }) {
               typeof b === "string" ? (
                 <p key={bi} className="info-t" dangerouslySetInnerHTML={{ __html: toSafeHtml(b) }} />
               ) : (
-                <dl key={bi}>
+                <dl key={bi} className={stacked(b) ? "stack" : undefined}>
                   {b.map((r, i) =>
                     "k" in r ? (
                       <div key={i} style={{ display: "contents" }}>

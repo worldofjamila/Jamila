@@ -414,6 +414,13 @@ html.navwait,html.navwait a{cursor:progress}
 .info.sheets .info-g:nth-child(3n)::before{background:radial-gradient(circle at 35% 30%,#fbe7a8,#c99a2e 45%,#7a5a14)}
 .info.sheets .info-g::after{content:"";position:absolute;left:calc(50% - 1px);top:-1px;width:3px;height:6px;background:#0002;border-radius:2px;filter:blur(1px)}
 .info.sheets .info-g h3{margin-top:0}
+/* Lisibilité des lignes libellé / valeur */
+.info.sheets dl{line-height:1.35}
+.info.sheets dt{color:#4f4838}
+.info dl.stack{display:block;margin-top:10px}
+.info dl.stack dt{font-size:13.5px;color:#4f4838;line-height:1.2}
+.info dl.stack dd{margin:2px 0 0;padding:0 0 8px;line-height:1.4;overflow-wrap:break-word}
+.info dl.stack dd:not(:last-child){border-bottom:1px dotted #6b533233;margin-bottom:8px}
 /* Hauteur choisie pour une feuille : espace laissé au-dessus (sur ordinateur seulement) */
 @media(min-width:1181px){.info.sheets .info-g{margin-top:var(--y,0px)}}
 .info :is(dt,dd,.info-t) u{text-decoration-thickness:1px;text-underline-offset:2px}
