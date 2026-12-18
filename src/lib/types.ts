@@ -46,7 +46,12 @@ export type EventRow = {
 };
 
 /** Colonne de droite : ligne libellé/valeur, titre de rubrique (h) ou texte libre (t). */
-export type InfoItem = { k: string; v: string } | { h: string } | { t: string };
+/**
+ * Colonne de droite d'une page : rubriques (h), lignes libellé/valeur (k/v) et texte libre (t).
+ * Les textes peuvent contenir <b>, <i>, <u> (voir lib/miniText). Une rubrique peut être
+ * décalée vers le bas de « y » pixels pour s'afficher plus bas que la précédente.
+ */
+export type InfoItem = { k: string; v: string } | { h: string; y?: number } | { t: string };
 
 export type EncPage = {
   id: string;

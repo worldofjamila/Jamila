@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Art } from "@/components/Art";
 import { Icon } from "@/components/icons";
 import { RichText } from "@/components/RichText";
 import { envolVersPantheon, prechargerEnvol } from "@/components/enc/envolPantheon";
 import { createClient } from "@/lib/supabase/client";
 import { mediaUrl } from "@/lib/media";
+import { fromEditable, isBlank, toSafeHtml } from "@/lib/miniText";
 import { pickFile, uploadImage } from "@/lib/upload";
 import type { EncPage, InfoItem } from "@/lib/types";
 
@@ -162,9 +163,9 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
 
 /** Découpe la colonne de droite en rubriques ; sans titre au début, la première rubrique s'appelle « En bref ». */
 function groups(rows: InfoItem[]) {
-  const out: { h: string; items: InfoItem[] }[] = [];
+  const out: { h: string; y?: number; items: InfoItem[] }[] = [];
   for (const r of rows) {
-    if ("h" in r) out.push({ h: r.h, items: [] });
+    if ("h" in r) out.push({ h: r.h, y: r.y, items: [] });
     else {
       if (!out.length) out.push({ h: "En bref", items: [] });
       out[out.length - 1].items.push(r);
@@ -188,21 +189,19 @@ function InfoView({ rows }: { rows: InfoItem[] }) {
           }
         }
         return (
-          <section key={gi} className="info-g">
+          <section key={gi} className="info-g" style={g.y ? ({ "--y": `${g.y}px` } as React.CSSProperties) : undefined}>
             <h3>{g.h}</h3>
             {blocks.length === 0 && <p className="small muted">Rien à signaler.</p>}
             {blocks.map((b, bi) =>
               typeof b === "string" ? (
-                <p key={bi} className="info-t">
-                  {b}
-                </p>
+                <p key={bi} className="info-t" dangerouslySetInnerHTML={{ __html: toSafeHtml(b) }} />
               ) : (
                 <dl key={bi}>
                   {b.map((r, i) =>
                     "k" in r ? (
                       <div key={i} style={{ display: "contents" }}>
-                        <dt>{r.k}</dt>
-                        <dd>{r.v}</dd>
+                        <dt dangerouslySetInnerHTML={{ __html: toSafeHtml(r.k) }} />
+                        <dd dangerouslySetInnerHTML={{ __html: toSafeHtml(r.v) }} />
                       </div>
                     ) : null,
                   )}
@@ -218,11 +217,27 @@ function InfoView({ rows }: { rows: InfoItem[] }) {
 
 function InfoboxEditor({ rows, onSave }: { rows: InfoItem[]; onSave: (r: InfoItem[]) => Promise<void> }) {
   const [r, setR] = useState<InfoItem[]>(() => (rows.length && "h" in rows[0] ? rows : [{ h: "En bref" }, ...rows]));
-  const save = (next: InfoItem[]) => onSave(next.filter((x) => ("h" in x ? x.h.trim() : "t" in x ? x.t.trim() : x.k || x.v)));
+  const save = (next: InfoItem[]) => onSave(next.filter((x) => ("h" in x ? x.h.trim() : "t" in x ? !isBlank(x.t) : !isBlank(x.k) || !isBlank(x.v))));
+  // Les champs mis en forme gardent leur propre contenu : on les recrée quand l'ordre des lignes change.
+  const [ver, setVer] = useState(0);
   const commit = (next: InfoItem[]) => {
     setR(next);
+    setVer((v) => v + 1);
     save(next);
   };
+  const [marks, setMarks] = useState({ bold: false, italic: false, underline: false });
+  useEffect(() => {
+    const sync = () => {
+      const inField = !!document.activeElement?.closest?.(".ie .mini");
+      setMarks({
+        bold: inField && document.queryCommandState("bold"),
+        italic: inField && document.queryCommandState("italic"),
+        underline: inField && document.queryCommandState("underline"),
+      });
+    };
+    document.addEventListener("selectionchange", sync);
+    return () => document.removeEventListener("selectionchange", sync);
+  }, []);
   const set = (i: number, v: InfoItem) => setR(r.map((y, j) => (j === i ? v : y)));
   const move = (i: number, d: number) => {
     const j = i + d;
@@ -246,21 +261,63 @@ function InfoboxEditor({ rows, onSave }: { rows: InfoItem[]; onSave: (r: InfoIte
   );
   return (
     <div className="ie">
+      <div className="ie-fmt" role="toolbar" aria-label="Mise en forme du texte">
+        {(
+          [
+            ["bold", "G", "Gras (Ctrl+B)"],
+            ["italic", "I", "Italique (Ctrl+I)"],
+            ["underline", "S", "Souligné (Ctrl+U)"],
+          ] as const
+        ).map(([cmd, label, title]) => (
+          <button
+            key={cmd}
+            type="button"
+            className={"btn g sm fmt-" + cmd + (marks[cmd] ? " on" : "")}
+            title={title}
+            aria-pressed={marks[cmd]}
+            // mousedown + preventDefault : le champ garde le curseur et la sélection.
+            onMouseDown={(e) => {
+              e.preventDefault();
+              if (document.activeElement?.closest?.(".ie .mini")) format(cmd);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+        <span className="small muted">Sélectionnez du texte puis choisissez une mise en forme.</span>
+      </div>
       {r.map((x, i) =>
         "h" in x ? (
-          <div key={i} className="ie-row ie-h">
-            <input placeholder="Titre de la rubrique" value={x.h} onChange={(e) => set(i, { h: e.target.value })} onBlur={() => save(r)} />
+          <div key={`${ver}-${i}`} className="ie-row ie-h">
+            <input placeholder="Titre de la rubrique" value={x.h} onChange={(e) => set(i, { ...x, h: e.target.value })} onBlur={() => save(r)} />
             {tools(i)}
+            <label className="ie-y" title="Laisse un espace au-dessus de cette feuille pour l'afficher plus bas dans la colonne (sur ordinateur).">
+              Hauteur : descendre de
+              <input
+                type="number"
+                min={0}
+                max={5000}
+                step={20}
+                inputMode="numeric"
+                value={x.y ?? 0}
+                onChange={(e) => {
+                  const y = Math.max(0, Math.min(5000, Math.round(Number(e.target.value) || 0)));
+                  set(i, y ? { h: x.h, y } : { h: x.h });
+                }}
+                onBlur={() => save(r)}
+              />
+              px
+            </label>
           </div>
         ) : "t" in x ? (
-          <div key={i} className="ie-row ie-t">
-            <textarea placeholder="Texte libre" rows={3} value={x.t} onChange={(e) => set(i, { t: e.target.value })} onBlur={() => save(r)} />
+          <div key={`${ver}-${i}`} className="ie-row ie-t">
+            <MiniField multiline placeholder="Texte libre" value={x.t} onChange={(t) => set(i, { t })} onBlur={() => save(r)} />
             {tools(i)}
           </div>
         ) : (
-          <div key={i} className="ie-row ie-kv">
-            <input placeholder="Libellé" value={x.k} onChange={(e) => set(i, { ...x, k: e.target.value })} onBlur={() => save(r)} />
-            <input placeholder="Valeur" value={x.v} onChange={(e) => set(i, { ...x, v: e.target.value })} onBlur={() => save(r)} />
+          <div key={`${ver}-${i}`} className="ie-row ie-kv">
+            <MiniField placeholder="Libellé" value={x.k} onChange={(k) => set(i, { ...x, k })} onBlur={() => save(r)} />
+            <MiniField placeholder="Valeur" value={x.v} onChange={(v) => set(i, { ...x, v })} onBlur={() => save(r)} />
             {tools(i)}
           </div>
         ),
@@ -280,5 +337,66 @@ function InfoboxEditor({ rows, onSave }: { rows: InfoItem[]; onSave: (r: InfoIte
         </button>
       </div>
     </div>
+  );
+}
+
+type Fmt = "bold" | "italic" | "underline";
+
+/** Applique gras / italique / souligné à la sélection du champ en cours (balises <b>, <i>, <u>). */
+function format(cmd: Fmt) {
+  document.execCommand("styleWithCSS", false, "false");
+  document.execCommand(cmd);
+}
+
+/** Champ d'une ligne (ou de plusieurs) qui accepte le gras, l'italique et le souligné. */
+function MiniField({
+  value,
+  placeholder,
+  multiline = false,
+  onChange,
+  onBlur,
+}: {
+  value: string;
+  placeholder: string;
+  multiline?: boolean;
+  onChange: (v: string) => void;
+  onBlur: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const first = useRef(value);
+  // Le contenu n'est écrit qu'à l'ouverture : ensuite, c'est le navigateur qui tient le texte (sinon le curseur saute).
+  useEffect(() => {
+    if (ref.current) ref.current.innerHTML = toSafeHtml(first.current);
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className={"mini" + (multiline ? " multi" : "")}
+      contentEditable
+      suppressContentEditableWarning
+      role="textbox"
+      aria-multiline={multiline}
+      aria-label={placeholder}
+      data-ph={placeholder}
+      onInput={() => ref.current && onChange(fromEditable(ref.current))}
+      onBlur={onBlur}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (multiline) document.execCommand("insertLineBreak");
+          return;
+        }
+        const k = e.key.toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === "b" || k === "i" || k === "u")) {
+          e.preventDefault();
+          format(k === "b" ? "bold" : k === "i" ? "italic" : "underline");
+        }
+      }}
+      onPaste={(e) => {
+        // On colle le texte seul, sans la mise en forme de la page d'origine.
+        e.preventDefault();
+        document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+      }}
+    />
   );
 }
