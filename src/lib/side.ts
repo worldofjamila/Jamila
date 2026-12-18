@@ -6,22 +6,30 @@ import type { Profile } from "@/lib/types";
 
 export async function encSide(me: Profile): Promise<SideItem[]> {
   const supabase = await createClient();
+  type P = { slug: string; title: string; section_id: string | null; published?: boolean };
   const [res, { data: sections }] = await Promise.all([
-    supabase.from("enc_pages").select("slug, title, section_id").order("sort").order("title"),
+    supabase.from("enc_pages").select("slug, title, section_id, published").order("sort").order("title"),
     supabase.from("enc_sections").select("id, title").order("sort").order("created_at"),
   ]);
-  // Tant que le script des catégories n'a pas été lancé dans Supabase, la colonne section_id n'existe pas.
-  let pages: { slug: string; title: string; section_id: string | null }[] | null = res.data;
+  // Tant que les scripts SQL n'ont pas été lancés dans Supabase, les colonnes published et section_id n'existent pas.
+  let pages: P[] | null = res.data;
   if (res.error) {
-    const { data } = await supabase.from("enc_pages").select("slug, title").order("sort").order("title");
-    pages = (data ?? []).map((p) => ({ ...p, section_id: null }));
+    const r2 = await supabase.from("enc_pages").select("slug, title, section_id").order("sort").order("title");
+    pages = r2.data;
+    if (r2.error) {
+      const { data } = await supabase.from("enc_pages").select("slug, title").order("sort").order("title");
+      pages = (data ?? []).map((p) => ({ ...p, section_id: null }));
+    }
   }
   const items: SideItem[] = [
     { h: "Encyclopédie" },
     { t: "Carte", href: "/encyclopedie/carte", i: "i-pin" },
     { t: "Frise chronologique", href: "/encyclopedie/frise", i: "i-time" },
   ];
-  const link = (p: { slug: string; title: string }): SideItem => ({ t: p.title, href: `/encyclopedie/pages/${p.slug}`, i: "i-doc" });
+  const link = (p: P): SideItem =>
+    p.published === false
+      ? { t: p.title, href: `/encyclopedie/pages/${p.slug}`, i: "i-lock", draft: true }
+      : { t: p.title, href: `/encyclopedie/pages/${p.slug}`, i: "i-doc" };
   const ids = new Set((sections ?? []).map((x) => x.id));
   for (const sec of sections ?? []) {
     const list = (pages ?? []).filter((p) => p.section_id === sec.id);

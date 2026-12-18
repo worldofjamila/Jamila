@@ -21,7 +21,12 @@ export function SideNav({ items }: { items: SideItem[] }) {
         "h" in x ? (
           <h4 key={i}>{x.h}</h4>
         ) : (
-          <Link key={i} href={x.href} className={norm(x.href) === here ? "on" : ""}>
+          <Link
+            key={i}
+            href={x.href}
+            className={(norm(x.href) === here ? "on" : "") + (x.draft ? " draft" : "")}
+            title={x.draft ? "Page non publiée : visible seulement par le maître du jeu" : undefined}
+          >
             <Icon id={x.i} />
             {x.t}
           </Link>

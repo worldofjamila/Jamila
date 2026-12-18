@@ -5,7 +5,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Section = { id: string; title: string; sort: number };
-type Page = { id: string; title: string; section_id: string | null };
+type Page = { id: string; title: string; section_id: string | null; published?: boolean };
 
 export function Categories({ sections, pages }: { sections: Section[]; pages: Page[] }) {
   const router = useRouter();
@@ -57,7 +57,7 @@ export function Categories({ sections, pages }: { sections: Section[]; pages: Pa
       <div className="ph">
         <div>
           <h2>Catégories</h2>
-          <p>Les catégories rassemblent les pages dans le sommaire de gauche.</p>
+          <p>Les catégories rassemblent les pages dans le sommaire de gauche. Vous pouvez aussi publier ou masquer chaque page.</p>
         </div>
       </div>
       {err && <p className="err">{err}</p>}
@@ -111,6 +111,15 @@ export function Categories({ sections, pages }: { sections: Section[]; pages: Pa
                   {list.map((p, i) => (
                     <li key={p.id}>
                       <span>{p.title}</span>
+                      {p.published !== undefined && (
+                        <button
+                          className={"btn g sm pub-toggle" + (p.published ? "" : " off")}
+                          title={p.published ? "Visible par les joueurs et les invités. Cliquer pour la masquer." : "Visible seulement par le maître du jeu. Cliquer pour la publier."}
+                          onClick={() => run(supabase.from("enc_pages").update({ published: !p.published }).eq("id", p.id))}
+                        >
+                          {p.published ? "Publiée" : "Non publiée"}
+                        </button>
+                      )}
                       <span className="rub-mv">
                         <button className="btn g sm" title="Monter" disabled={i === 0} onClick={() => movePage(list, i, -1)}>
                           ↑

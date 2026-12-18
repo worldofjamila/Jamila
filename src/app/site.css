@@ -851,3 +851,12 @@ html.envol-en-cours{overflow:hidden}
   background:linear-gradient(170deg,#f3dc9a 0%,#c99a2e 45%,#8a6418 75%,#d8b25a 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   opacity:.8;transform:rotate(-2deg);filter:drop-shadow(0 .5px 0 #fff6)}
+
+/* Encyclopédie : pages publiées / non publiées (MJ) */
+.btn.pub-toggle.off{color:#8a1f1f!important;border-style:dashed!important}
+.pub-note{display:flex;gap:8px;align-items:center;margin:0 0 14px;padding:8px 12px;border:1.5px dashed #8a1f1f88;border-radius:2px;background:#8a1f1f0d;color:#6b1818;font-size:14px}
+.pub-note svg{width:16px;height:16px;flex:none}
+.side a.draft{font-style:italic;opacity:.7}
+label.check{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.rub-pages li:has(.pub-toggle){grid-template-columns:1fr auto auto minmax(130px,36%)!important}
+@media(max-width:760px){html body .rub-pages li:has(.pub-toggle){grid-template-columns:1fr auto!important}}

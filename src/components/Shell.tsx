@@ -6,7 +6,7 @@ import type { Profile } from "@/lib/types";
 
 export type SideItem =
   | { h: string }
-  | { t: string; href: string; i: string; on?: boolean };
+  | { t: string; href: string; i: string; on?: boolean; draft?: boolean };
 
 type Props = {
   me: Profile;

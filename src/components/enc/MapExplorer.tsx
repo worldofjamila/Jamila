@@ -19,6 +19,8 @@ const isKidda = (m: MapRow | null) => m?.name.trim().toLowerCase() === "kidda";
 type Props = { initial: MapRow[]; pages: { slug: string; title: string }[]; canEdit: boolean };
 
 export function MapExplorer({ initial, pages, canEdit }: Props) {
+  // Les pages non publiées ne sont pas renvoyées aux joueurs : on ne montre pas de lien vers elles.
+  const lisible = (slug: string | null): slug is string => !!slug && pages.some((p) => p.slug === slug);
   const [maps, setMaps] = useState<MapRow[]>(initial);
   const root = useMemo(() => maps.find((m) => !m.parent_id) ?? null, [maps]);
   const [curId, setCurId] = useState<string | null>(root?.id ?? null);
@@ -459,7 +461,7 @@ export function MapExplorer({ initial, pages, canEdit }: Props) {
                     Voir la carte
                   </button>
                 )}
-                {hov.page_slug && (
+                {lisible(hov.page_slug) && (
                   <Link className="btn sm" href={`/encyclopedie/pages/${hov.page_slug}`}>
                     Lire la fiche
                   </Link>
@@ -545,7 +547,7 @@ export function MapExplorer({ initial, pages, canEdit }: Props) {
               className="card pad nation"
               tabIndex={0}
               style={{ ["--nc" as string]: n.color }}
-              onClick={() => (edit ? setSel(n.id) : n.image ? open(n) : n.page_slug && (location.href = `/encyclopedie/pages/${n.page_slug}`))}
+              onClick={() => (edit ? setSel(n.id) : n.image ? open(n) : lisible(n.page_slug) && (location.href = `/encyclopedie/pages/${n.page_slug}`))}
             >
               <h3>{n.name}</h3>
               {n.motto && <p style={{ fontStyle: "italic", margin: "6px 0 0" }}>« {n.motto} »</p>}

@@ -104,12 +104,15 @@ Le site n'envoie pas d'e-mails de connexion, donc ce réglage est surtout une pr
 | | Invité | Joueur | Maître du jeu |
 |---|---|---|---|
 | Encyclopédie (carte, frise, pages) | lecture | lecture | lecture et écriture |
+| Pages de l'encyclopédie non publiées | non | non | lecture et écriture |
 | Écriture (histoires, script, notes) | non | non | oui |
 | Fiches de personnages | lecture | lecture, et modification de la sienne | tout |
 | Notes et galerie d'un personnage | non | les siennes (écriture) | lecture |
 | Inventaire et bourse | non | les siens | tout |
 | Comptes | son mot de passe | son mot de passe | création et gestion |
 | Journal des modifications des joueurs | non | non | lecture |
+
+Chaque page de l'encyclopédie peut être publiée ou non (bouton « Publiée / Non publiée » en haut de la page, ou dans « Gérer les catégories »). Une nouvelle page reste non publiée tant que le maître du jeu ne la publie pas.
 
 Ces règles sont appliquées par la base de données elle-même (Row Level Security), pas seulement par l'affichage.
 
