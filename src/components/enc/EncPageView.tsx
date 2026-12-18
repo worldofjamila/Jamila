@@ -38,6 +38,21 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
     const { error } = await supabase.from("enc_pages").update({ ...v, updated_at: next.updated_at }).eq("id", p.id);
     if (error) throw new Error(error.message);
   }
+  const published = p.published !== false;
+  async function togglePublished() {
+    setMsg("");
+    try {
+      await patch({ published: !published });
+      router.refresh();
+    } catch (e) {
+      setP(p);
+      setMsg(
+        /published/.test((e as Error).message)
+          ? "Le choix « publiée / non publiée » demande d'abord de lancer le script SQL pages-publiees.sql dans Supabase."
+          : (e as Error).message,
+      );
+    }
+  }
   async function remove() {
     if (!confirm(`Supprimer la page « ${p.title} » ?`)) return;
     await supabase.from("enc_pages").delete().eq("id", p.id);
@@ -80,6 +95,14 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
         </div>
         {canEdit && (
           <div className="acts">
+            <button
+              className={"btn pub-toggle" + (published ? "" : " off")}
+              onClick={togglePublished}
+              title={published ? "Visible par les joueurs et les invités. Cliquer pour la masquer." : "Visible seulement par vous. Cliquer pour la montrer aux joueurs et aux invités."}
+            >
+              <Icon id={published ? "i-check" : "i-lock"} />
+              {published ? "Publiée" : "Non publiée"}
+            </button>
             {edit && (
               <button className="btn g" style={{ color: "#8a1f1f" }} onClick={remove}>
                 Supprimer
@@ -126,6 +149,12 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
             </div>
           )}
         </div>
+      )}
+      {canEdit && !published && (
+        <p className="pub-note">
+          <Icon id="i-lock" />
+          Page non publiée : seuls les maîtres du jeu la voient. Les joueurs et les invités ne la trouvent ni dans le sommaire, ni sur la carte, ni sur la frise.
+        </p>
       )}
       {msg && <p className="err">{msg}</p>}
       <div className={"arti" + (!edit && !hasSheets && !(showToc && headings.length) ? " solo" : "")}>

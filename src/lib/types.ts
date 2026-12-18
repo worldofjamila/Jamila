@@ -64,6 +64,8 @@ export type EncPage = {
   infobox: InfoItem[];
   sort: number;
   updated_at: string;
+  /** false : page non publiée (brouillon), visible seulement par le MJ. Absent tant que le script SQL n'a pas été lancé. */
+  published?: boolean;
 };
 
 export type Story = {

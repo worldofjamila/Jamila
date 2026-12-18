@@ -188,7 +188,7 @@ export function Timeline({ eras, events, pages, canEdit }: Props) {
             <h3 style={{ fontSize: 22 }}>{ev.title}</h3>
             <p style={{ margin: 0, maxWidth: "62ch", whiteSpace: "pre-line" }}>{ev.description}</p>
             <div className="acts">
-              {ev.page_slug && (
+              {ev.page_slug && pages.some((p) => p.slug === ev.page_slug) && (
                 <Link className="btn sm" href={`/encyclopedie/pages/${ev.page_slug}`}>
                   Page liée
                 </Link>
