@@ -50,8 +50,9 @@ export type EventRow = {
  * Colonne de droite d'une page : rubriques (h), lignes libellé/valeur (k/v) et texte libre (t).
  * Les textes peuvent contenir <b>, <i>, <u> (voir lib/miniText). Une rubrique peut être
  * décalée vers le bas de « y » pixels pour s'afficher plus bas que la précédente.
+ * L'élément { toc: false } masque la feuille automatique « Sur cette page ».
  */
-export type InfoItem = { k: string; v: string } | { h: string; y?: number } | { t: string };
+export type InfoItem = { k: string; v: string } | { h: string; y?: number } | { t: string } | { toc: false };
 
 export type EncPage = {
   id: string;

@@ -28,6 +28,8 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
   useEffect(() => {
     if (magie) prechargerEnvol();
   }, [magie]);
+  const showToc = !p.infobox.some((x) => "toc" in x);
+  const hasSheets = p.infobox.some((x) => !("toc" in x));
   const headings = Array.from(p.content.matchAll(/<h[34][^>]*>(.*?)<\/h[34]>/g)).map((m) => m[1].replace(/<[^>]+>/g, ""));
 
   async function patch(v: Partial<EncPage>) {
@@ -126,7 +128,7 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
         </div>
       )}
       {msg && <p className="err">{msg}</p>}
-      <div className="arti">
+      <div className={"arti" + (!edit && !hasSheets && !(showToc && headings.length) ? " solo" : "")}>
         <article className={edit ? "card prose-edit" : "prose-wrap"}>
           <RichText
             key={edit ? "e" : "v"}
@@ -138,9 +140,10 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
             onSave={edit ? (html) => patch({ content: html }) : undefined}
           />
         </article>
+        {(edit || hasSheets || (showToc && headings.length > 0)) && (
         <aside className={edit ? "card pad info" : "info sheets"}>
-          {edit ? <InfoboxEditor rows={p.infobox} onSave={(infobox) => patch({ infobox })} /> : <InfoView rows={p.infobox} />}
-          {headings.length > 0 && (
+          {edit ? <InfoboxEditor rows={p.infobox} onSave={(infobox) => patch({ infobox })} /> : hasSheets && <InfoView rows={p.infobox} />}
+          {showToc && headings.length > 0 && (
             <section className="info-g">
               <h3>Sur cette page</h3>
               <ul className="small muted" style={{ paddingLeft: 18, margin: "8px 0 0" }}>
@@ -151,6 +154,7 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
             </section>
           )}
         </aside>
+        )}
       </div>
       {estJamila(p) && !edit && (
         <p className="signet-79" aria-hidden="true">
@@ -165,6 +169,7 @@ export function EncPageView({ page, canEdit, startEditing }: { page: EncPage; ca
 function groups(rows: InfoItem[]) {
   const out: { h: string; y?: number; items: InfoItem[] }[] = [];
   for (const r of rows) {
+    if ("toc" in r) continue;
     if ("h" in r) out.push({ h: r.h, y: r.y, items: [] });
     else {
       if (!out.length) out.push({ h: "En bref", items: [] });
@@ -216,8 +221,17 @@ function InfoView({ rows }: { rows: InfoItem[] }) {
 }
 
 function InfoboxEditor({ rows, onSave }: { rows: InfoItem[]; onSave: (r: InfoItem[]) => Promise<void> }) {
-  const [r, setR] = useState<InfoItem[]>(() => (rows.length && "h" in rows[0] ? rows : [{ h: "En bref" }, ...rows]));
-  const save = (next: InfoItem[]) => onSave(next.filter((x) => ("h" in x ? x.h.trim() : "t" in x ? !isBlank(x.t) : !isBlank(x.k) || !isBlank(x.v))));
+  // Le réglage « Sur cette page » est gardé à part ; une page peut n'avoir aucune feuille.
+  const [toc, setToc] = useState(() => !rows.some((x) => "toc" in x));
+  const [r, setR] = useState<InfoItem[]>(() => {
+    const list = rows.filter((x) => !("toc" in x));
+    return !list.length || "h" in list[0] ? list : [{ h: "En bref" }, ...list];
+  });
+  const save = (next: InfoItem[], withToc = toc) =>
+    onSave([
+      ...next.filter((x) => ("toc" in x ? false : "h" in x ? x.h.trim() : "t" in x ? !isBlank(x.t) : !isBlank(x.k) || !isBlank(x.v))),
+      ...(withToc ? [] : [{ toc: false } as const]),
+    ]);
   // Les champs mis en forme gardent leur propre contenu : on les recrée quand l'ordre des lignes change.
   const [ver, setVer] = useState(0);
   const commit = (next: InfoItem[]) => {
@@ -314,7 +328,7 @@ function InfoboxEditor({ rows, onSave }: { rows: InfoItem[]; onSave: (r: InfoIte
             <MiniField multiline placeholder="Texte libre" value={x.t} onChange={(t) => set(i, { t })} onBlur={() => save(r)} />
             {tools(i)}
           </div>
-        ) : (
+        ) : "toc" in x ? null : (
           <div key={`${ver}-${i}`} className="ie-row ie-kv">
             <MiniField placeholder="Libellé" value={x.k} onChange={(k) => set(i, { ...x, k })} onBlur={() => save(r)} />
             <MiniField placeholder="Valeur" value={x.v} onChange={(v) => set(i, { ...x, v })} onBlur={() => save(r)} />
@@ -323,11 +337,11 @@ function InfoboxEditor({ rows, onSave }: { rows: InfoItem[]; onSave: (r: InfoIte
         ),
       )}
       <div className="ie-add">
-        <button className="btn sm" onClick={() => setR([...r, { k: "", v: "" }])}>
+        <button className="btn sm" onClick={() => setR([...(r.length ? r : [{ h: "En bref" }]), { k: "", v: "" }])}>
           <Icon id="i-plus" />
           Ligne
         </button>
-        <button className="btn sm" onClick={() => setR([...r, { t: "" }])}>
+        <button className="btn sm" onClick={() => setR([...(r.length ? r : [{ h: "En bref" }]), { t: "" }])}>
           <Icon id="i-plus" />
           Texte
         </button>
@@ -336,6 +350,18 @@ function InfoboxEditor({ rows, onSave }: { rows: InfoItem[]; onSave: (r: InfoIte
           Rubrique
         </button>
       </div>
+      {r.length === 0 && <p className="small muted ie-empty">Aucune feuille sur cette page. Ajoutez une rubrique pour en épingler une.</p>}
+      <label className="ie-toc">
+        <input
+          type="checkbox"
+          checked={toc}
+          onChange={(e) => {
+            setToc(e.target.checked);
+            save(r, e.target.checked);
+          }}
+        />
+        Afficher la feuille « Sur cette page » (liste des titres du texte)
+      </label>
     </div>
   );
 }
