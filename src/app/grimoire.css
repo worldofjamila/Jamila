@@ -1078,3 +1078,7 @@ table.inv tr.dragging td{opacity:.45}
 .dragging-on{user-select:none}
 .invadd.has-pockets{grid-template-columns:minmax(0,1fr) 70px minmax(0,170px) auto!important}
 @media(max-width:760px){.invadd.has-pockets{grid-template-columns:minmax(0,1fr) 60px!important}.invadd.has-pockets select{grid-column:1/-1}}
+
+/* Fiche : nom d'une aptitude modifiable en mode édition */
+.fx-apt-name{width:100%;resize:none;border:0;border-bottom:1.5px dashed #14141466;background:#fff3;font:600 22px/1.1 Caveat,cursive;color:#1d2a44;padding:0 18px 2px 0;field-sizing:content;min-height:1.3em;overflow:hidden}
+.fx-apt-name:focus{outline:2px solid #95B1C6;outline-offset:2px;background:#fff6}
