@@ -4,6 +4,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { PageImage, IMG_SIDES, IMG_SIDE_LABELS, IMG_SIZES } from "@/components/editor/PageImage";
 import { TableKit } from "@tiptap/extension-table";
 import { Postit } from "@/components/editor/Postit";
+import { MoveBlock } from "@/components/editor/MoveBlock";
 import { Encadre, ENCADRE_LABELS, ENCADRE_SIDES, ENCADRE_STYLES, SIDE_LABELS } from "@/components/editor/Encadre";
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyle, FontSize } from "@tiptap/extension-text-style";
@@ -22,11 +23,15 @@ type Props = {
   className?: string;
   placeholder?: string;
   toolbarExtra?: React.ReactNode;
+  /** Permet de réorganiser le texte : poignée ⠿ pour glisser un bloc, boutons ↑ ↓ (et Alt + flèches). */
+  movable?: boolean;
 };
 
-export function RichText({ value, editable = false, folder, onSave, className = "edit", placeholder, toolbarExtra }: Props) {
+export function RichText({ value, editable = false, folder, onSave, className = "edit", placeholder, toolbarExtra, movable = false }: Props) {
   const [status, setStatus] = useState<string>(editable ? "Enregistré automatiquement" : "");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Texte en attente d'enregistrement : envoyé quand même si l'éditeur disparaît avant le délai (changement de page du carnet…).
+  const pending = useRef<string | null>(null);
   const saveRef = useRef(onSave);
   useLayoutEffect(() => {
     saveRef.current = onSave;
@@ -42,6 +47,7 @@ export function RichText({ value, editable = false, folder, onSave, className = 
       TextStyle,
       FontSize,
       TextAlign.configure({ types: ["heading", "paragraph"], alignments: ["left", "center", "right", "justify"] }),
+      ...(movable ? [MoveBlock] : []),
     ],
     content: value || (editable && placeholder ? `<p></p>` : value),
     editable,
@@ -51,8 +57,10 @@ export function RichText({ value, editable = false, folder, onSave, className = 
       if (!saveRef.current) return;
       setStatus("Modifications en cours…");
       if (timer.current) clearTimeout(timer.current);
+      pending.current = editor.getHTML();
       timer.current = setTimeout(async () => {
         setStatus("Enregistrement…");
+        pending.current = null;
         try {
           await saveRef.current!(editor.getHTML());
           setStatus("Enregistré");
@@ -70,6 +78,7 @@ export function RichText({ value, editable = false, folder, onSave, className = 
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
+      if (pending.current !== null) saveRef.current?.(pending.current).catch(() => {});
     },
     [],
   );
@@ -179,6 +188,17 @@ export function RichText({ value, editable = false, folder, onSave, className = 
             <span className="tb-box" />
           </button>
           {toolbarExtra}
+          {movable && (
+            <>
+              <span className="sep" />
+              <button type="button" title="Monter ce paragraphe (sur un titre : toute sa partie) · Alt + ↑" aria-label="Monter le bloc" onClick={() => editor.chain().focus().moveBlock(-1).run()}>
+                ↑
+              </button>
+              <button type="button" title="Descendre ce paragraphe (sur un titre : toute sa partie) · Alt + ↓" aria-label="Descendre le bloc" onClick={() => editor.chain().focus().moveBlock(1).run()}>
+                ↓
+              </button>
+            </>
+          )}
           {ctx.inTable && (
             <span className="tb-ctx">
               <span className="tb-lbl">Tableau :</span>

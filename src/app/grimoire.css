@@ -1033,3 +1033,52 @@ html.fxp-lock,html.fxp-lock body{overflow:hidden}
 .fxp.fs .fxp-row.sm b{font-size:44px;min-width:64px}
 @media(max-width:760px){.fxp.fs{grid-template-columns:1fr;grid-template-rows:auto}.fxp-top{align-items:flex-start;flex-direction:column}.fxp-top{position:relative}.fxp-top .btn{position:absolute;top:0;right:0;padding:0 12px}}
 @media(max-width:760px){.fxp-top .btn span{display:none}.fxp-top .btn{width:42px;padding:0!important;justify-content:center}.fxp-top h2{padding-right:52px}.fxp.fs .fxp-coin i{width:30px;height:30px}.fxp.fs .fxp-row.sm .fxp-b{width:46px;height:46px}.fxp.fs .fxp-row.sm b{font-size:36px;min-width:52px}}
+
+/* Inventaire : poignée pour réorganiser les objets */
+.invname{display:flex;align-items:center;gap:4px}
+.invname .in{flex:1;min-width:0}
+.grip{flex:none;width:22px;height:28px;border:0;background:none;padding:0;cursor:grab;touch-action:none;color:#6b5332;opacity:.45;font-size:18px;line-height:1;border-radius:4px}
+.grip:hover,.grip:focus-visible{opacity:1;background:#95B1C633}
+.grip:active{cursor:grabbing}
+table.inv tr.dragging td{background:#95B1C633}
+table.inv tr.dragging .grip{opacity:1;cursor:grabbing}
+.invcount{display:inline-flex;align-items:center;gap:10px}
+
+/* Notes : poignée ⠿ pour glisser un bloc du texte */
+.mb-wrap{position:relative}
+.mb-grip{position:absolute;left:0;top:0;width:18px;height:22px;padding:0;border:0;background:none;color:#6b5332;font-size:16px;line-height:22px;cursor:grab;opacity:0;pointer-events:none;transition:opacity .12s;border-radius:4px}
+.mb-grip.on{opacity:.5;pointer-events:auto}
+.mb-grip.on:hover{opacity:1;background:#95B1C633}
+.mb-line{position:absolute;left:14px;right:14px;height:3px;border-radius:2px;background:#b8902f;display:none;pointer-events:none}
+.mb-line.on{display:block}
+.mb-dragging .mb-src{opacity:.35}
+.mb-wrap .prosemirror-dropcursor-block,.mb-wrap .prosemirror-dropcursor-inline{display:none}
+@media(hover:none){.mb-grip{display:none}}
+
+/* Notes : carnet en plusieurs pages (onglets) */
+.carnet .ctabs{display:flex;flex-wrap:wrap;gap:4px;padding:10px 12px 0;border-bottom:1.5px solid #3a2e1f55}
+.carnet .ctabs button{border:1.5px solid #3a2e1f33;border-bottom:0;background:#14141410;border-radius:6px 6px 0 0;padding:6px 14px;font:600 13px Cinzel,serif;color:#6b5332;cursor:pointer;margin-bottom:-1.5px}
+.carnet .ctabs button:hover{background:#95B1C633}
+.carnet .ctabs button.on{background:#fbf6e9;color:#3a2e1f;border-color:#3a2e1f55;border-bottom:1.5px solid #fbf6e9}
+.carnet .ctabs .ctab-add{min-width:34px;padding:6px 10px}
+.cpage-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px 0}
+.cpage-bar .in{max-width:240px}
+.cpage-bar .btn[disabled]{opacity:.35;cursor:default}
+
+/* Inventaire : poches */
+table.inv tr.poche td{padding:12px 6px 4px;border-bottom:1.5px solid #3a2e1f66}
+table.inv tr.poche .in{font:600 15px Cinzel,serif!important;letter-spacing:.03em;color:#3a2e1f}
+table.inv tr.poche.sursoi td{font:600 13px Cinzel,serif;color:#6b5332;letter-spacing:.03em;padding-left:34px}
+table.inv tr.inpoche td:first-child{padding-left:22px}
+.ptoggle{flex:none;width:22px;height:26px;border:0;background:none;cursor:pointer;color:#6b5332;font-size:14px;padding:0}
+.pcount{flex:none;font-size:12px;color:#6b5332;font-style:italic;white-space:nowrap}
+table.inv tr.drop-above td{box-shadow:inset 0 3px 0 #b8902f}
+table.inv tr.drop-below td{box-shadow:inset 0 -3px 0 #b8902f}
+table.inv tr.dragging td{opacity:.45}
+.dragging-on{user-select:none}
+.invadd.has-pockets{grid-template-columns:minmax(0,1fr) 70px minmax(0,170px) auto!important}
+@media(max-width:760px){.invadd.has-pockets{grid-template-columns:minmax(0,1fr) 60px!important}.invadd.has-pockets select{grid-column:1/-1}}
+
+/* Fiche : nom d'une aptitude modifiable en mode édition */
+.fx-apt-name{width:100%;resize:none;border:0;border-bottom:1.5px dashed #14141466;background:#fff3;font:600 22px/1.1 Caveat,cursive;color:#1d2a44;padding:0 18px 2px 0;field-sizing:content;min-height:1.3em;overflow:hidden}
+.fx-apt-name:focus{outline:2px solid #95B1C6;outline-offset:2px;background:#fff6}

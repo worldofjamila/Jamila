@@ -406,7 +406,19 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
             {c.aptitudes.length ? (
               c.aptitudes.map((a, i) => (
                 <li key={i} className={`fx-note-pi ${a.k}`} style={{ ["--r" as string]: `${ROT[i % 5]}deg` }}>
-                  <span>{a.n}</span>
+                  {ed ? (
+                    <textarea
+                      className="fx-apt-name"
+                      value={a.n}
+                      rows={2}
+                      maxLength={120}
+                      aria-label="Nom de l'aptitude"
+                      onChange={(e) => save({ aptitudes: c.aptitudes.map((x, j) => (j === i ? { ...x, n: e.target.value.replace(/\n/g, " ") } : x)) }, 800)}
+                      onBlur={(e) => !e.target.value.trim() && save({ aptitudes: c.aptitudes.filter((_, j) => j !== i) }, 0)}
+                    />
+                  ) : (
+                    <span>{a.n}</span>
+                  )}
                   <button
                     type="button"
                     className={`fx-k ${a.k}`}

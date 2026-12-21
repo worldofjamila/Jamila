@@ -54,6 +54,7 @@ const LABELS: Record<string, string> = {
   bronze: "Pièces de bronze",
   inventory: "Inventaire",
   content: "Notes",
+  pages: "Notes",
   caption: "Légende",
   path: "Image",
 };
@@ -146,10 +147,28 @@ function describeField(key: string, c: Change, action: JournalAction): JournalLi
     ];
   }
   if (key === "inventory") {
-    type It = { n: string; q: number; d: string };
-    const a = arr<It>(o),
-      b = arr<It>(n);
+    type It = { n: string; q: number; d: string; k?: string };
+    const all = { a: arr<It>(o), b: arr<It>(n) };
+    // Poches : lignes { k: "poche" } ; chaque objet est dans la dernière poche qui le précède.
+    const pocketsOf = (l: It[]) => {
+      let cur = "";
+      return l.map((x) => (x.k === "poche" ? ((cur = x.n), null) : cur));
+    };
+    const pa = pocketsOf(all.a),
+      pb = pocketsOf(all.b);
+    const a = all.a.filter((x) => x.k !== "poche"),
+      b = all.b.filter((x) => x.k !== "poche");
+    const wa = pa.filter((x): x is string => x !== null),
+      wb = pb.filter((x): x is string => x !== null);
     const out: JournalLine[] = [];
+    const na = all.a.filter((x) => x.k === "poche").map((x) => x.n),
+      nb = all.b.filter((x) => x.k === "poche").map((x) => x.n);
+    const pd = listDiff(na, nb);
+    if (pd.added.length === 1 && pd.removed.length === 1) out.push({ label: "Inventaire", text: `poche ${q(pd.removed[0])} renommée ${q(pd.added[0])}` });
+    else {
+      pd.added.forEach((x) => out.push({ label: "Inventaire", text: `nouvelle poche ${q(x)}` }));
+      pd.removed.forEach((x) => out.push({ label: "Inventaire", text: `poche ${q(x)} supprimée` }));
+    }
     const used = new Set<number>();
     for (const it of b) {
       const k = a.findIndex((x, i) => !used.has(i) && x.n === it.n);
@@ -159,10 +178,39 @@ function describeField(key: string, c: Change, action: JournalAction): JournalLi
       }
       used.add(k);
       const was = a[k];
+      const from = wa[k],
+        to = wb[b.indexOf(it)];
+      if (from !== to && !(pd.added.length === 1 && pd.removed.length === 1 && from === pd.removed[0] && to === pd.added[0]))
+        out.push({ label: "Inventaire", text: `${q(it.n)} rangé ${to ? `dans ${q(to)}` : "sur soi"}` });
       if (was.q !== it.q) out.push({ label: "Inventaire", text: `${q(it.n)} : ${was.q} → ${it.q} (${signed(it.q - was.q)})` });
       if ((was.d ?? "") !== (it.d ?? "")) out.push({ label: "Inventaire", text: `description de ${q(it.n)}`, before: was.d, after: it.d });
     }
     a.forEach((x, i) => !used.has(i) && out.push({ label: "Inventaire", text: `retrait de ${q(x.n || "objet sans nom")} (×${x.q})` }));
+    return out;
+  }
+  if (key === "pages") {
+    // Carnet en plusieurs pages : une ligne par page ajoutée, renommée, modifiée ou supprimée.
+    type P = { id: string; t: string; c: string };
+    const a = arr<P>(o),
+      b = arr<P>(n);
+    const out: JournalLine[] = [];
+    for (const p of b) {
+      const was = a.find((x) => x.id === p.id);
+      const lbl = `Notes · ${p.t}`;
+      if (!was) {
+        if (a.length) out.push({ label: "Notes", text: `nouvelle page ${q(p.t)}` });
+        if (plain(p.c)) out.push({ label: lbl, text: "texte écrit", after: excerpt("", plain(p.c)).after });
+        continue;
+      }
+      if (was.t !== p.t) out.push({ label: "Notes", text: `page ${q(was.t)} renommée ${q(p.t)}` });
+      const x = plain(was.c ?? ""),
+        y = plain(p.c ?? "");
+      if (x !== y) {
+        const ex = excerpt(x, y);
+        out.push({ label: lbl, text: `texte modifié (${signed(y.length - x.length)} caractères)`, before: ex.before, after: ex.after });
+      }
+    }
+    a.forEach((p) => !b.some((x) => x.id === p.id) && out.push({ label: "Notes", text: `page ${q(p.t)} supprimée` }));
     return out;
   }
   if (key === "portrait") return [{ label, text: n ? "nouveau portrait" : "portrait retiré" }];

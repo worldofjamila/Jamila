@@ -151,7 +151,8 @@ export type Character = {
   dead?: boolean;
 };
 
-export type InventoryItem = { n: string; q: number; d: string };
+/** Objet de l'inventaire. Avec k = "poche", c'est une poche : les objets qui la suivent sont rangés dedans. */
+export type InventoryItem = { n: string; q: number; d: string; k?: "poche" };
 
 export type CharacterPrivate = {
   character_id: string;
@@ -161,5 +162,8 @@ export type CharacterPrivate = {
   bronze: number;
   inventory: InventoryItem[];
 };
+
+/** Une page du carnet de notes d'un joueur (onglet). */
+export type NotePage = { id: string; t: string; c: string };
 
 export type GalleryItem = { id: string; character_id: string | null; player_id: string | null; path: string; caption: string; created_at: string };
