@@ -738,7 +738,7 @@ function CoinInput({ value, label, onChange }: { value: number; label: string; o
 }
 
 /** Vue « Compétences et aptitudes » du mode jeu : lecture seule, grands chiffres. */
-function PlaySheet({ c }: { c: Character }) {
+export function PlaySheet({ c }: { c: Character }) {
   return (
     <div className="fxp-alt">
       <div className="fxp-stats">

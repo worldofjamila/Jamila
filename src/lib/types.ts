@@ -119,6 +119,12 @@ export type ScenarioCharacter = {
   attitude: Attitude;
   dead: boolean;
   sort: number;
+  /** Colonnes du tableau des PNJ (absentes tant que le script SQL « PNJ tableau » n'a pas été lancé). */
+  firstname?: string;
+  domain?: string;
+  country?: string;
+  grp?: string;
+  state?: string;
 };
 
 export type Aptitude = { n: string; k: "p" | "n" | "c" };

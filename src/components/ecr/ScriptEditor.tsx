@@ -14,7 +14,7 @@ type Props = {
   story: Story;
   nodes: ScriptNode[];
   pages: StoryPage[];
-  scenario: { current: string | null; events: ScenarioEvent[]; characters: ScenarioCharacter[]; players: PlayerChar[]; missing: boolean };
+  scenario: { current: string | null; events: ScenarioEvent[]; characters: ScenarioCharacter[]; players: PlayerChar[]; missing: boolean; missingCols: boolean };
 };
 
 export function ScriptEditor({ story, nodes: initial, pages, scenario: scInit }: Props) {
@@ -213,6 +213,7 @@ export function ScriptEditor({ story, nodes: initial, pages, scenario: scInit }:
           characters={sc.characters}
           players={sc.players}
           missing={sc.missing}
+          missingCols={sc.missingCols}
           onClose={(v) => {
             setSc((x) => ({ ...x, ...v }));
             setPlay(false);
