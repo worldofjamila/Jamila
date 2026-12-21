@@ -1033,3 +1033,24 @@ html.fxp-lock,html.fxp-lock body{overflow:hidden}
 .fxp.fs .fxp-row.sm b{font-size:44px;min-width:64px}
 @media(max-width:760px){.fxp.fs{grid-template-columns:1fr;grid-template-rows:auto}.fxp-top{align-items:flex-start;flex-direction:column}.fxp-top{position:relative}.fxp-top .btn{position:absolute;top:0;right:0;padding:0 12px}}
 @media(max-width:760px){.fxp-top .btn span{display:none}.fxp-top .btn{width:42px;padding:0!important;justify-content:center}.fxp-top h2{padding-right:52px}.fxp.fs .fxp-coin i{width:30px;height:30px}.fxp.fs .fxp-row.sm .fxp-b{width:46px;height:46px}.fxp.fs .fxp-row.sm b{font-size:36px;min-width:52px}}
+
+/* Inventaire : poignée pour réorganiser les objets */
+.invname{display:flex;align-items:center;gap:4px}
+.invname .in{flex:1;min-width:0}
+.grip{flex:none;width:22px;height:28px;border:0;background:none;padding:0;cursor:grab;touch-action:none;color:#6b5332;opacity:.45;font-size:18px;line-height:1;border-radius:4px}
+.grip:hover,.grip:focus-visible{opacity:1;background:#95B1C633}
+.grip:active{cursor:grabbing}
+table.inv tr.dragging td{background:#95B1C633}
+table.inv tr.dragging .grip{opacity:1;cursor:grabbing}
+.invcount{display:inline-flex;align-items:center;gap:10px}
+
+/* Notes : poignée ⠿ pour glisser un bloc du texte */
+.mb-wrap{position:relative}
+.mb-grip{position:absolute;left:0;top:0;width:18px;height:22px;padding:0;border:0;background:none;color:#6b5332;font-size:16px;line-height:22px;cursor:grab;opacity:0;pointer-events:none;transition:opacity .12s;border-radius:4px}
+.mb-grip.on{opacity:.5;pointer-events:auto}
+.mb-grip.on:hover{opacity:1;background:#95B1C633}
+.mb-line{position:absolute;left:14px;right:14px;height:3px;border-radius:2px;background:#b8902f;display:none;pointer-events:none}
+.mb-line.on{display:block}
+.mb-dragging .mb-src{opacity:.35}
+.mb-wrap .prosemirror-dropcursor-block,.mb-wrap .prosemirror-dropcursor-inline{display:none}
+@media(hover:none){.mb-grip{display:none}}

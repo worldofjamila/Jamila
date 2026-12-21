@@ -28,6 +28,43 @@ export function Inventory({ c, priv: p0, isMj, playerName, readOnly = false }: P
   }
   const setInv = (inventory: InventoryItem[], delay = 400) => save({ inventory }, delay);
 
+  // Réorganisation : on attrape la poignée ⠿ d'une ligne et on la glisse (souris ou doigt), ou flèches ↑ ↓ au clavier.
+  const body = useRef<HTMLTableSectionElement>(null);
+  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+  const shown = drag ? moveItem(p.inventory, drag.from, drag.to) : p.inventory;
+  const ids = p.inventory.map((_, i) => i);
+  const order = drag ? moveItem(ids, drag.from, drag.to) : ids;
+
+  function moveTo(from: number, to: number) {
+    if (to < 0 || to >= p.inventory.length) return;
+    setInv(moveItem(p.inventory, from, to), 0);
+    requestAnimationFrame(() => body.current?.querySelectorAll<HTMLButtonElement>(".grip")[to]?.focus());
+  }
+  function gripDown(e: React.PointerEvent<HTMLButtonElement>, i: number) {
+    if (readOnly || e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag({ from: i, to: i });
+  }
+  function gripMove(e: React.PointerEvent) {
+    if (!drag || !body.current) return;
+    const rows = [...body.current.rows];
+    if (!rows.length) return;
+    let to = drag.to;
+    rows.forEach((r, k) => {
+      const b = r.getBoundingClientRect();
+      if (e.clientY >= b.top && e.clientY <= b.bottom) to = k;
+    });
+    if (e.clientY < rows[0].getBoundingClientRect().top) to = 0;
+    if (e.clientY > rows[rows.length - 1].getBoundingClientRect().bottom) to = rows.length - 1;
+    if (to !== drag.to) setDrag({ ...drag, to });
+  }
+  function gripUp() {
+    if (!drag) return;
+    setDrag(null);
+    if (drag.from !== drag.to) setInv(moveItem(p.inventory, drag.from, drag.to), 0);
+  }
+
   return (
     <>
       <div className="crumb">
@@ -76,8 +113,13 @@ export function Inventory({ c, priv: p0, isMj, playerName, readOnly = false }: P
       <div className={"card pad invlist" + (readOnly ? " inv-ro" : "")}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <h3>Inventaire</h3>
-          <span className="small muted">
+          <span className="small muted invcount">
             {p.inventory.length} objet{p.inventory.length > 1 ? "s" : ""}
+            {!readOnly && p.inventory.length > 1 && (
+              <button type="button" className="btn g sm" title="Ranger les objets par ordre alphabétique" onClick={() => setInv([...p.inventory].sort((a, b) => a.n.localeCompare(b.n, "fr", { sensitivity: "base" })), 0)}>
+                Trier A → Z
+              </button>
+            )}
           </span>
         </div>
         <table className="inv">
@@ -89,17 +131,38 @@ export function Inventory({ c, priv: p0, isMj, playerName, readOnly = false }: P
               <th />
             </tr>
           </thead>
-          <tbody>
-            {p.inventory.map((it, i) => (
-              <tr key={i}>
+          <tbody ref={body}>
+            {shown.map((it, i) => (
+              <tr key={order[i]} className={drag?.to === i ? "dragging" : undefined}>
                 <td>
-                  <input
-                    className="in"
-                    value={it.n}
-                    aria-label="Nom"
-                    readOnly={readOnly}
-                    onChange={(e) => setInv(p.inventory.map((x, j) => (j === i ? { ...x, n: e.target.value } : x)), 800)}
-                  />
+                  <div className="invname">
+                    {!readOnly && (
+                      <button
+                        type="button"
+                        className="grip"
+                        title="Glisser pour déplacer (ou flèches ↑ ↓)"
+                        aria-label={`Déplacer ${it.n || "l'objet"} (flèches haut et bas)`}
+                        onPointerDown={(e) => gripDown(e, i)}
+                        onPointerMove={gripMove}
+                        onPointerUp={gripUp}
+                        onPointerCancel={() => setDrag(null)}
+                        onKeyDown={(e) => {
+                          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+                          e.preventDefault();
+                          moveTo(i, i + (e.key === "ArrowUp" ? -1 : 1));
+                        }}
+                      >
+                        ⠿
+                      </button>
+                    )}
+                    <input
+                      className="in"
+                      value={it.n}
+                      aria-label="Nom"
+                      readOnly={readOnly}
+                      onChange={(e) => setInv(p.inventory.map((x, j) => (j === i ? { ...x, n: e.target.value } : x)), 800)}
+                    />
+                  </div>
                 </td>
                 <td>
                   <div className="qty">
@@ -166,4 +229,12 @@ export function Inventory({ c, priv: p0, isMj, playerName, readOnly = false }: P
       )}
     </>
   );
+}
+
+/** Déplace l'élément d'index « from » à l'index « to ». */
+function moveItem<T>(list: T[], from: number, to: number): T[] {
+  const out = [...list];
+  const [x] = out.splice(from, 1);
+  out.splice(to, 0, x);
+  return out;
 }

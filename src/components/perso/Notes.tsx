@@ -105,6 +105,7 @@ export function Notes({ c, playerId, content, gallery: g0, canEdit, playerName, 
         <RichText
           value={content}
           editable={canEdit}
+          movable
           folder={`notes/${playerId}`}
           placeholder="Écrivez vos notes de séance ici…"
           onSave={async (html) => {
