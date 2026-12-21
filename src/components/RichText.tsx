@@ -30,6 +30,8 @@ type Props = {
 export function RichText({ value, editable = false, folder, onSave, className = "edit", placeholder, toolbarExtra, movable = false }: Props) {
   const [status, setStatus] = useState<string>(editable ? "Enregistré automatiquement" : "");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Texte en attente d'enregistrement : envoyé quand même si l'éditeur disparaît avant le délai (changement de page du carnet…).
+  const pending = useRef<string | null>(null);
   const saveRef = useRef(onSave);
   useLayoutEffect(() => {
     saveRef.current = onSave;
@@ -55,8 +57,10 @@ export function RichText({ value, editable = false, folder, onSave, className = 
       if (!saveRef.current) return;
       setStatus("Modifications en cours…");
       if (timer.current) clearTimeout(timer.current);
+      pending.current = editor.getHTML();
       timer.current = setTimeout(async () => {
         setStatus("Enregistrement…");
+        pending.current = null;
         try {
           await saveRef.current!(editor.getHTML());
           setStatus("Enregistré");
@@ -74,6 +78,7 @@ export function RichText({ value, editable = false, folder, onSave, className = 
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
+      if (pending.current !== null) saveRef.current?.(pending.current).catch(() => {});
     },
     [],
   );

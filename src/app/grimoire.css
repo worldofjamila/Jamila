@@ -1054,3 +1054,13 @@ table.inv tr.dragging .grip{opacity:1;cursor:grabbing}
 .mb-dragging .mb-src{opacity:.35}
 .mb-wrap .prosemirror-dropcursor-block,.mb-wrap .prosemirror-dropcursor-inline{display:none}
 @media(hover:none){.mb-grip{display:none}}
+
+/* Notes : carnet en plusieurs pages (onglets) */
+.carnet .ctabs{display:flex;flex-wrap:wrap;gap:4px;padding:10px 12px 0;border-bottom:1.5px solid #3a2e1f55}
+.carnet .ctabs button{border:1.5px solid #3a2e1f33;border-bottom:0;background:#14141410;border-radius:6px 6px 0 0;padding:6px 14px;font:600 13px Cinzel,serif;color:#6b5332;cursor:pointer;margin-bottom:-1.5px}
+.carnet .ctabs button:hover{background:#95B1C633}
+.carnet .ctabs button.on{background:#fbf6e9;color:#3a2e1f;border-color:#3a2e1f55;border-bottom:1.5px solid #fbf6e9}
+.carnet .ctabs .ctab-add{min-width:34px;padding:6px 10px}
+.cpage-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px 0}
+.cpage-bar .in{max-width:240px}
+.cpage-bar .btn[disabled]{opacity:.35;cursor:default}

@@ -162,4 +162,7 @@ export type CharacterPrivate = {
   inventory: InventoryItem[];
 };
 
+/** Une page du carnet de notes d'un joueur (onglet). */
+export type NotePage = { id: string; t: string; c: string };
+
 export type GalleryItem = { id: string; character_id: string | null; player_id: string | null; path: string; caption: string; created_at: string };

@@ -54,6 +54,7 @@ const LABELS: Record<string, string> = {
   bronze: "Pièces de bronze",
   inventory: "Inventaire",
   content: "Notes",
+  pages: "Notes",
   caption: "Légende",
   path: "Image",
 };
@@ -163,6 +164,31 @@ function describeField(key: string, c: Change, action: JournalAction): JournalLi
       if ((was.d ?? "") !== (it.d ?? "")) out.push({ label: "Inventaire", text: `description de ${q(it.n)}`, before: was.d, after: it.d });
     }
     a.forEach((x, i) => !used.has(i) && out.push({ label: "Inventaire", text: `retrait de ${q(x.n || "objet sans nom")} (×${x.q})` }));
+    return out;
+  }
+  if (key === "pages") {
+    // Carnet en plusieurs pages : une ligne par page ajoutée, renommée, modifiée ou supprimée.
+    type P = { id: string; t: string; c: string };
+    const a = arr<P>(o),
+      b = arr<P>(n);
+    const out: JournalLine[] = [];
+    for (const p of b) {
+      const was = a.find((x) => x.id === p.id);
+      const lbl = `Notes · ${p.t}`;
+      if (!was) {
+        if (a.length) out.push({ label: "Notes", text: `nouvelle page ${q(p.t)}` });
+        if (plain(p.c)) out.push({ label: lbl, text: "texte écrit", after: excerpt("", plain(p.c)).after });
+        continue;
+      }
+      if (was.t !== p.t) out.push({ label: "Notes", text: `page ${q(was.t)} renommée ${q(p.t)}` });
+      const x = plain(was.c ?? ""),
+        y = plain(p.c ?? "");
+      if (x !== y) {
+        const ex = excerpt(x, y);
+        out.push({ label: lbl, text: `texte modifié (${signed(y.length - x.length)} caractères)`, before: ex.before, after: ex.after });
+      }
+    }
+    a.forEach((p) => !b.some((x) => x.id === p.id) && out.push({ label: "Notes", text: `page ${q(p.t)} supprimée` }));
     return out;
   }
   if (key === "portrait") return [{ label, text: n ? "nouveau portrait" : "portrait retiré" }];
