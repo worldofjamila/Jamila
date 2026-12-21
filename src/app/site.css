@@ -705,12 +705,12 @@ html.navwait,html.navwait a{cursor:progress}
 .scp-col h3{margin:0;font:600 clamp(14px,1.4vw,18px) Cinzel,serif;letter-spacing:.14em;text-transform:uppercase;color:#3a2e1f}
 .scp-col>header span{font:600 12px Cinzel,serif;letter-spacing:.08em;color:#6b5332}
 .scp-scroll{min-height:0;overflow:auto;display:grid;align-content:start;gap:12px;padding-right:4px}
-.scp-evs,.scp-chars,.scp-pjs{list-style:none;margin:0;padding:0;overflow:auto;min-height:0}
+.scp-evs{list-style:none;margin:0;padding:0;overflow:auto;min-height:0}
 .scp-evs{display:grid;align-content:start;gap:8px;padding-right:4px}
 .scp-ev{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 6px 10px 12px;border-radius:10px;background:#fffdf6;border:1px solid #3a2e1f22}
 .scp-dot{width:36px;height:36px;margin-top:2px;border-radius:8px;border:2px solid #3a2e1f88;background:#fffdf6;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,border-color .15s,transform .08s}
 .scp-dot:active{transform:scale(.94)}
-.scp-dot:focus-visible,.scp-pen:focus-visible,.scp-chbody:focus-visible{outline:3px solid #95B1C6;outline-offset:2px}
+.scp-dot:focus-visible,.scp-pen:focus-visible,.scp-pj:focus-visible{outline:3px solid #95B1C6;outline-offset:2px}
 .scp-dot .ic{width:22px;height:22px;stroke:#fbf6e9}
 .scp-ev.done{background:#fffdf680}
 .scp-ev.done .scp-dot{background:#5d7f99;border-color:#5d7f99}
@@ -736,29 +736,10 @@ li:hover>.scp-pen,.scp-pen:focus-visible{opacity:1;background:#fffdf6;border-col
 .scp-add>.scp-in:not(.big),.scp-add>.scp-row{grid-column:1;grid-row:2}
 .scp-add>.btn{grid-column:2;grid-row:1/3;align-self:stretch;min-height:42px}
 .scp-del{color:#8a1f1f!important;margin-left:auto}
-.scp-ask{display:inline-flex;align-items:center;gap:6px;font:600 15px "EB Garamond",serif}
-.scp .scp-yes{background:#8a1f1f!important;color:#fff!important;border-color:#8a1f1f!important}
 .scp-chk{display:flex;gap:6px;align-items:center;font:16px "EB Garamond",serif}
 .scp-chk input{width:18px;height:18px}
-.scp-pjs{display:grid;gap:6px;overflow:visible}
-.scp-pjs li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;align-items:baseline;padding:6px 10px;border-radius:8px;background:#fffdf6aa;border:1px solid #3a2e1f22}
-.scp-pjs b{font:600 18px "EB Garamond",serif}
-.scp-pjs small{grid-row:2;font:13px "EB Garamond",serif;color:#6b5332}
-.scp-pjs span{grid-row:1/3;align-self:center;font:700 22px Caveat,cursive}
-.scp-pjs .pv{color:#8a2b22}.scp-pjs .mana{color:#5d7f99}
-.scp-pjs li.dead{opacity:.55}
-.scp-chars{display:grid;align-content:start;gap:8px;overflow:visible}
-.scp-ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start;padding:8px 6px 8px 12px;border-radius:10px;background:#fffdf6;border:1px solid #3a2e1f22;border-left:5px solid #b9a77f}
-.scp-ch.allie{border-left-color:#3d6b3a}.scp-ch.neutre{border-left-color:#8a6a1c}.scp-ch.hostile{border-left-color:#8a2b22}
-.scp-ch.dead{opacity:.6}
-.scp-ch.dead .scp-chname b{text-decoration:line-through;text-decoration-color:#3a2e1f88}
-.scp-chbody{all:unset;cursor:pointer;display:grid;gap:2px;padding:2px 0;border-radius:6px}
-.scp-chname{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.scp-chname b{font:600 clamp(19px,1.8vw,23px)/1.2 "EB Garamond",serif;color:#141414}
-.scp-chbody small{font:italic clamp(15px,1.3vw,17px) "EB Garamond",serif;color:#6b5332}
-.scp-chbody p{margin:6px 0 2px;font:clamp(16px,1.4vw,18px)/1.4 "EB Garamond",serif;color:#2a1d10;white-space:pre-wrap}
-.scp-att{font:600 10px Cinzel,serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:99px;border:1px solid}
-.scp-att.allie{color:#3d6b3a;background:#3d6b3a14}.scp-att.neutre{color:#8a6a1c;background:#8a6a1c14}.scp-att.hostile{color:#8a2b22;background:#8a2b2214}
+.scp-ask{display:inline-flex;align-items:center;gap:6px;font:600 15px "EB Garamond",serif}
+.scp .scp-yes{background:#8a1f1f!important;color:#fff!important;border-color:#8a1f1f!important}
 .scp-tip{grid-column:1/-1;grid-row:5}
 @media (max-width:860px){
  .scp{display:block;overflow:auto}
@@ -871,3 +852,148 @@ html.envol-en-cours{overflow:hidden}
 label.check{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
 .rub-pages li:has(.pub-toggle){grid-template-columns:1fr auto auto minmax(130px,36%)!important}
 @media(max-width:760px){html body .rub-pages li:has(.pub-toggle){grid-template-columns:1fr auto!important}}
+
+/* ---------- Mode « En jeu » : deux pages (table de jeu, personnages du MJ) ---------- */
+.scp.jeu{grid-template-columns:minmax(260px,1fr) minmax(0,2.3fr)}
+.scp.pnj{grid-template-columns:minmax(0,1fr)}
+.scp.jeu .scp-evcol{grid-column:1}
+.scp.jeu .scp-pjcol{grid-column:2;grid-row:4;grid-template-rows:auto minmax(0,1fr)}
+.scp.pnj .scp-npccol{grid-column:1/-1;grid-row:3/5;grid-template-rows:auto auto minmax(0,1fr)}
+.scp-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:#3a2e1f14;border:1px solid #3a2e1f22;align-self:center}
+.scp-tabs button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:9px;font:600 13px Cinzel,serif;letter-spacing:.06em;color:#3a2e1f;transition:background .15s}
+.scp-tabs button:hover{background:#fffdf680}
+.scp-tabs button.on{background:#141414;color:#f1e3be}
+.scp-tabs button.on .ic{stroke:#f1e3be}
+.scp-tabs button:focus-visible{outline:3px solid #95B1C6;outline-offset:2px}
+.scp-tabs em{font:600 11px Geist,system-ui,sans-serif;font-style:normal;padding:1px 7px;border-radius:99px;background:#3a2e1f22}
+.scp-tabs button.on em{background:#f1e3be33}
+/* Piste des événements plus compacte */
+.scp.jeu .scp-ev{grid-template-columns:30px minmax(0,1fr) auto;gap:8px;padding:7px 4px 7px 8px}
+.scp.jeu .scp-dot{width:28px;height:28px}
+.scp.jeu .scp-dot .ic{width:17px;height:17px}
+.scp.jeu .scp-body{padding-top:2px;gap:2px}
+.scp.jeu .scp-body b{font-size:clamp(16px,1.4vw,19px)}
+.scp.jeu .scp-body p{font-size:clamp(14px,1.2vw,16px)}
+.scp.jeu .scp-pen{width:32px;height:32px}
+.scp.jeu .scp-evcol .scp-add{grid-template-columns:minmax(0,1fr)}
+.scp.jeu .scp-evcol .scp-add>*{grid-column:1!important;grid-row:auto!important}
+.scp.jeu .scp-evcol .scp-in{min-height:36px;font-size:16px!important}
+/* Piste des personnages joueurs */
+.scp-board{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:clamp(10px,1.4vw,18px);align-content:start}
+.scp-pj{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"port name" "bars bars" "purse purse";gap:12px 14px;padding:14px 16px;border-radius:12px;background:#fffdf6;border:1px solid #3a2e1f2e;box-shadow:0 10px 16px -14px #0008;transition:transform .12s,box-shadow .12s,border-color .12s}
+.scp-pj:hover{transform:translateY(-2px);border-color:#3a2e1f66;box-shadow:0 14px 20px -14px #0009}
+.scp-pj.dead{opacity:.55;filter:grayscale(.6)}
+.scp-pj-port{grid-area:port;width:62px;height:62px;border-radius:50%;overflow:hidden;border:2px solid #3a2e1f;background:#efe3c4;display:block}
+.scp-pj-port img,.scp-pj-port>span,.scp-pj-port svg{width:100%;height:100%;object-fit:cover;display:block}
+.scp-pj-port.big{grid-area:auto;width:96px;height:96px}
+.scp-pj-name{grid-area:name;display:grid;align-content:center;gap:2px;min-width:0}
+.scp-pj-name b{font:600 clamp(21px,1.9vw,26px)/1.15 "EB Garamond",serif;color:#141414;overflow-wrap:anywhere}
+.scp-pj-name small{font:italic 15px "EB Garamond",serif;color:#6b5332}
+.scp-pj-bars{grid-area:bars;display:grid;gap:8px}
+.scp-bar{--c:#8a2b22;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center}
+.scp-bar.mana,.scp-pop-g.mana{--c:#3f6585}
+.scp-pop-g{--c:#8a2b22}
+.scp-bar-l{font:600 12px Cinzel,serif;letter-spacing:.06em;color:var(--c)}
+.scp-bar-t{display:block;height:12px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,#fffdf6);overflow:hidden;box-shadow:inset 0 1px 2px #0002}
+.scp-bar-t em{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .3s}
+.scp-bar b{font:700 26px/1 Caveat,cursive;color:var(--c);min-width:3.2em;text-align:right}
+.scp-bar b small{font-size:18px;opacity:.7}
+.scp-bar.low .scp-bar-t em,.scp-pop-g.low .scp-bar-t em{animation:scplow 1.2s ease-in-out infinite alternate}
+@keyframes scplow{to{opacity:.45}}
+.scp-pj-purse{grid-area:purse;display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:10px;border-top:1px dashed #3a2e1f33}
+.scp-pj-purse small{font:italic 14px "EB Garamond",serif;color:#8a7350}
+.scp-coin{display:inline-flex;align-items:center;gap:5px}
+.scp-coin i,.scp-pop-coin i{display:block;width:22px;height:22px}
+.scp-coin i svg,.scp-pop-coin i svg{width:100%;height:100%;display:block}
+.scp-coin b{font:700 24px/1 Caveat,cursive;color:#2a1d10}
+/* Fiche d'un joueur en fenêtre */
+.scp-pop{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:clamp(10px,3vw,40px);background:#141414a6;backdrop-filter:blur(2px);animation:fxin .2s ease-out}
+.scp-pop-card{width:min(1100px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;display:grid;gap:clamp(14px,2vw,22px);padding:clamp(16px,2.4vw,30px);border-radius:14px;background:radial-gradient(ellipse at 50% 0,#fbf3dc,#efe0b8);box-shadow:0 30px 60px -20px #000c}
+.scp-pop-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px 20px;align-items:start}
+.scp-pop-h small{font:600 11px Cinzel,serif;letter-spacing:.14em;text-transform:uppercase;color:#6b5332}
+.scp-pop-h h3{margin:2px 0 0;font:600 clamp(26px,3vw,38px)/1.1 "EB Garamond",serif;color:#141414}
+.scp-pop-h p{margin:2px 0 0;font:italic 18px "EB Garamond",serif;color:#3a2e1f}
+.scp-pop-h dl{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0}
+.scp-pop-h dl div{display:flex;gap:6px;align-items:baseline}
+.scp-pop-h dt{font:600 10px Cinzel,serif;letter-spacing:.1em;text-transform:uppercase;color:#8a7350}
+.scp-pop-h dd{margin:0;font:17px "EB Garamond",serif;color:#141414}
+.scp-pop-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.scp-pop-dead{margin:0;padding:8px 14px;border-radius:8px;background:#3a2e1f14;font:italic 17px "EB Garamond",serif}
+.scp-pop-gs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
+.scp-pop-g{display:grid;gap:10px;padding:14px 18px;border-radius:12px;background:#fffdf6;border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.scp-pop-g h4,.scp-pop-purse h4,.scp-pop-list h4{margin:0;font:600 13px Cinzel,serif;letter-spacing:.12em;text-transform:uppercase;color:var(--c,#3a2e1f)}
+.scp-pop-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scp-pop-row>b{font:700 clamp(44px,5vw,60px)/1 Caveat,cursive;color:var(--c,#2a1d10);text-align:center}
+.scp-pop-row>b small{font-size:.5em;opacity:.7}
+.scp-pm{width:50px;height:50px;flex:none;border-radius:50%;border:2px solid #3a2e1f66;background:#fffdf6;font:600 28px/1 Geist,system-ui,sans-serif;color:#3a2e1f;cursor:pointer;display:grid;place-items:center;padding:0}
+.scp-pm:hover:not(:disabled){background:#141414;color:#f1e3be;border-color:#141414}
+.scp-pm:disabled{opacity:.3;cursor:not-allowed}
+.scp-pop-row.sm{justify-content:center}
+.scp-pop-row.sm .scp-pm{width:36px;height:36px;font-size:20px}
+.scp-pop-row.sm>b{font-size:32px;min-width:2.2em}
+.scp-pop-purse{padding:14px 18px;border-radius:6px;background:linear-gradient(180deg,#fbf0c4,#f3e19e);box-shadow:0 10px 14px -12px #0007}
+.scp-pop-purse>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.scp-pop-coin{display:grid;justify-items:center;gap:4px}
+.scp-pop-coin i{width:30px;height:30px}
+.scp-pop-coin span{font:600 11px Cinzel,serif;letter-spacing:.08em;text-transform:uppercase;color:#5a4100}
+.scp-pop-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
+.scp-pop-list{padding:14px 18px;border-radius:4px;box-shadow:0 8px 14px -10px #0006}
+.scp-pop-list.y{background:#f7ecb5;--c:#7a5a10}.scp-pop-list.b{background:#d7e3ee;--c:#2d4f6c}
+.scp-pop-list ul{margin:6px 0 0;padding:0;list-style:none}
+.scp-pop-list li{font:600 20px/1.25 Caveat,cursive;color:#2a1d10}
+.scp-pop-list p{margin:6px 0 0;font:italic 15px "EB Garamond",serif;color:#8a7350}
+.scp-pop .fxp-alt{gap:clamp(12px,1.6vw,18px)}
+/* Tableau des personnages du MJ */
+.scp-npc-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scp-npc-q{flex:1 1 260px;position:relative;display:flex;align-items:center}
+.scp-npc-q .ic{position:absolute;left:12px;width:16px;height:16px;opacity:.55}
+.scp .scp-npc-q .scp-in{padding-left:36px}
+.scp .scp-npc-tools select.scp-in{font-size:15px!important;max-width:220px}
+.scp .scp-npc-tools select.scp-in.on{background:#141414!important;color:#f1e3be;border-color:#141414!important}
+.scp-npc-wrap{min-height:0;overflow:auto;border-radius:10px;border:1px solid #3a2e1f2e;background:#fffdf6}
+.scp-npc{width:100%;min-width:960px;border-collapse:separate;border-spacing:0;font:16px/1.3 "EB Garamond",serif}
+.scp-npc thead th{position:sticky;top:0;z-index:2;background:#141414;color:#f1e3be;padding:0;text-align:left}
+.scp-npc thead th button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 10px;font:600 12px Cinzel,serif;letter-spacing:.12em;text-transform:uppercase}
+.scp .scp-npc thead th button{color:#f1e3be;opacity:1}
+.scp-npc thead th button:hover{background:#ffffff14}
+.scp-npc thead th button:focus-visible{outline:2px solid #95B1C6;outline-offset:-2px}
+.scp-npc thead th i{font-style:normal;font-size:10px;opacity:.55}
+.scp-npc thead th[aria-sort] i{opacity:1;color:#fbe3a1}
+.scp-npc td{padding:5px 8px;border-bottom:1px solid #3a2e1f1c;vertical-align:middle}
+.scp-npc tbody tr:nth-child(even of :not(.scp-npc-more)) td{background:#f6eedb66}
+.scp-npc tbody tr:hover td{background:#f1e3be66}
+.scp-npc tr.dead td{opacity:.55}
+.scp-npc tr.dead .scp-npc-name{text-decoration:line-through}
+.scp-npc tr.editing td{background:#fff6dc!important;vertical-align:top}
+.scp-npc .c-domain,.scp-npc .c-country{width:120px}
+.scp-npc .c-name,.scp-npc .c-firstname{width:125px}
+.scp-npc .c-grp{width:200px}.scp-npc .c-state{width:170px}
+.scp-npc .c-act{width:48px;text-align:center}
+.scp-npc td.c-name,.scp-npc td.c-firstname{text-align:center}
+.scp-npc-name{font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.scp-tag{display:inline-block;max-width:100%;padding:2px 10px;border-radius:99px;font:600 14px/1.35 "EB Garamond",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 1px #0000001a}
+.scp-tag.none{background:none;box-shadow:none;color:#b9a77f}
+.scp-npc-desc{all:unset;display:block;cursor:default}
+.scp-npc-desc:not(:disabled){cursor:pointer}
+.scp-npc-desc em{font-style:normal;color:#8a6a1c}
+.scp-npc-desc:focus-visible{outline:2px solid #95B1C6}
+.scp-npc-more td{background:#fff6dc;padding:8px 12px 12px}
+.scp-npc-more p{margin:0;white-space:pre-wrap;font:17px/1.4 "EB Garamond",serif;color:#2a1d10}
+.scp-npc-more .scp-row{margin-top:8px}
+.scp .scp-npc .scp-in{min-height:34px;padding:4px 8px;font-size:15px!important}
+.scp-npc tfoot td{position:sticky;bottom:0;background:#efe3c4;border-top:2px solid #3a2e1f44;border-bottom:0}
+.scp-npc tfoot .btn{min-height:34px;padding:0 10px}
+.scp-npc td.scp-empty{text-align:center}
+.scp-npc .muted{color:#b9a77f}
+@media (max-width:860px){
+ .scp.jeu{display:flex;flex-direction:column}
+ .scp.jeu .scp-pjcol{order:1}.scp.jeu .scp-evcol{order:2}.scp.jeu .scp-tip{order:3}
+ .scp-tabs{order:3;width:100%}
+ .scp-tabs button{flex:1;justify-content:center}
+ .scp-npc-wrap{max-height:70vh}
+ .scp-pop-h{grid-template-columns:auto minmax(0,1fr)}
+ .scp-pop-acts{grid-column:1/-1;justify-content:flex-start}
+ .scp-pop-gs,.scp-pop-lists{grid-template-columns:1fr}
+ .scp-pop-purse>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+

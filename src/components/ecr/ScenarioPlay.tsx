@@ -1,14 +1,16 @@
 "use client";
 /* Mode « En jeu » d'un scénario : plein écran, piste des événements et liste des personnages. */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/icons";
 import { RichText } from "@/components/RichText";
 import { closeOnFsExit, enterFs, exitFs, fsElement, fsSupported, onFsChange } from "@/lib/fullscreen";
 import { createClient } from "@/lib/supabase/client";
-import type { Attitude, ScenarioCharacter, ScenarioEvent, ScriptNode, Story } from "@/lib/types";
+import { NpcTable } from "@/components/ecr/NpcTable";
+import { PlayersBoard, PlayerSheet, type PlayerChar } from "@/components/ecr/PlayersBoard";
+import type { Character, CharacterPrivate, ScenarioCharacter, ScenarioEvent, ScriptNode, Story } from "@/lib/types";
 
-export type PlayerChar = { id: string; name: string; player: string; hp_cur: number; hp_max: number; mana_cur: number; mana_max: number; dead: boolean };
+export type { PlayerChar };
 
 type Props = {
   story: Story;
@@ -17,29 +19,27 @@ type Props = {
   characters: ScenarioCharacter[];
   players: PlayerChar[];
   missing: boolean; // le script SQL n'a pas encore été lancé
-  onClose: (changed: { events: ScenarioEvent[]; characters: ScenarioCharacter[]; current: string | null }) => void;
+  missingCols: boolean; // le script SQL « PNJ tableau » n'a pas encore été lancé
+  onClose: (changed: { events: ScenarioEvent[]; characters: ScenarioCharacter[]; players: PlayerChar[]; current: string | null }) => void;
 };
-
-const ATT: { k: Attitude; n: string }[] = [
-  { k: "", n: "Sans avis" },
-  { k: "allie", n: "Allié" },
-  { k: "neutre", n: "Neutre" },
-  { k: "hostile", n: "Hostile" },
-];
-const attLabel = (a: Attitude) => ATT.find((x) => x.k === a)?.n ?? "";
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT");
 
-export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit, players, missing, onClose }: Props) {
+export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit, players, missing, missingCols, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [events, setEvents] = useState(() => [...evInit].sort((a, b) => a.sort - b.sort));
   const [chars, setChars] = useState(() => [...chInit].sort((a, b) => a.sort - b.sort));
   const [editEv, setEditEv] = useState<string | null>(null);
-  const [editCh, setEditCh] = useState<string | null>(null);
-  const [open, setOpen] = useState<Set<string>>(new Set());
-  const [filter, setFilter] = useState("");
-  const [err, setErr] = useState(missing ? "Le script SQL « scénario en jeu » n'a pas encore été lancé dans Supabase : rien ne peut être enregistré." : "");
+  const [pjs, setPjs] = useState(players);
+  const [sheet, setSheet] = useState<string | null>(null);
+  const [tab, setTab] = useState<"jeu" | "pnj">("jeu");
+  const [err, setErr] = useState(
+    missing
+      ? "Le script SQL « scénario en jeu » n'a pas encore été lancé dans Supabase : rien ne peut être enregistré."
+      : missingCols
+        ? "Le script SQL « PNJ tableau » n'a pas encore été lancé dans Supabase : les colonnes Domaine, Pays, Prénom, Groupe et État ne seront pas enregistrées."
+        : "",
+  );
   const [nev, setNev] = useState({ title: "", detail: "" });
-  const [nch, setNch] = useState<{ name: string; role: string; attitude: Attitude }>({ name: "", role: "", attitude: "" });
   const [current, setCurrent] = useState<string | null>(story.current_node_id ?? null);
   const [read, setRead] = useState(false);
   const [fs, setFs] = useState(true);
@@ -75,11 +75,11 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
     if (m.has(key)) clearTimeout(m.get(key)!.t);
     m.set(key, { t: setTimeout(() => (m.delete(key), run()), delay), run });
   };
-  const latest = useRef({ events, chars, current, onClose });
+  const latest = useRef({ events, chars, pjs, current, onClose });
   useLayoutEffect(() => {
-    latest.current = { events, chars, current, onClose };
+    latest.current = { events, chars, pjs, current, onClose };
   });
-  const done = () => latest.current.onClose({ events: latest.current.events, characters: latest.current.chars, current: latest.current.current });
+  const done = () => latest.current.onClose({ events: latest.current.events, characters: latest.current.chars, players: latest.current.pjs, current: latest.current.current });
 
   useEffect(() => {
     const m = timers.current;
@@ -144,22 +144,60 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
   }
   const doneCount = events.filter((x) => x.done).length;
 
-  /* ---------- Personnages ---------- */
-  async function addChar(e: React.FormEvent) {
-    e.preventDefault();
-    const name = nch.name.trim();
-    if (!name) return;
+  /* ---------- Personnages des joueurs ---------- */
+  // Les joueurs modifient leur fiche pendant la partie : relecture régulière, sauf pour une fiche en cours d'enregistrement ici.
+  const pending = (id: string) => [...timers.current.keys()].some((k) => k.startsWith(`pj:${id}:`) || k.startsWith(`pp:${id}:`));
+  async function refreshPlayers() {
+    const ids = latest.current.pjs.map((p) => p.c.id);
+    if (!ids.length) return;
+    const [{ data: cs }, { data: ps }] = await Promise.all([
+      supabase.from("characters").select("*").in("id", ids),
+      supabase.from("character_private").select("*").in("character_id", ids),
+    ]);
+    if (!cs) return;
+    setPjs((xs) =>
+      xs.map((p) => {
+        if (pending(p.c.id)) return p;
+        const c = (cs as Character[]).find((x) => x.id === p.c.id);
+        const priv = ((ps ?? []) as CharacterPrivate[]).find((x) => x.character_id === p.c.id);
+        return { ...p, c: c ?? p.c, priv: priv ?? p.priv };
+      }),
+    );
+  }
+  useEffect(() => {
+    const t = setInterval(refreshPlayers, 20000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const openSheet = sheet ? pjs.find((p) => p.c.id === sheet) : undefined;
+  const closeSheet = useCallback(() => setSheet(null), []);
+  useEffect(() => {
+    if (sheet) refreshPlayers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheet]);
+  function patchPj(id: string, v: Partial<Character>) {
+    setPjs((xs) => xs.map((p) => (p.c.id === id ? { ...p, c: { ...p.c, ...v } } : p)));
+    later(`pj:${id}:${Object.keys(v).join()}`, async () => report((await supabase.from("characters").update(v).eq("id", id)).error), 500);
+  }
+  function patchPriv(id: string, v: Partial<CharacterPrivate>) {
+    setPjs((xs) => xs.map((p) => (p.c.id === id && p.priv ? { ...p, priv: { ...p.priv, ...v } } : p)));
+    later(`pp:${id}:${Object.keys(v).join()}`, async () => report((await supabase.from("character_private").update(v).eq("character_id", id)).error), 500);
+  }
+
+  /* ---------- Personnages du MJ ---------- */
+  async function addChar(v: Record<"domain" | "country" | "name" | "firstname" | "role" | "grp" | "state", string>) {
+    const t = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x.trim()])) as typeof v;
     const sort = chars.length ? Math.max(...chars.map((x) => x.sort)) + 1 : 0;
+    const row = missingCols ? { name: [t.firstname, t.name].filter(Boolean).join(" "), role: t.role } : t;
     const { data, error } = await supabase
       .from("scenario_characters")
-      .insert({ story_id: story.id, name, role: nch.role.trim(), attitude: nch.attitude, sort })
+      .insert({ story_id: story.id, ...row, name: row.name || "Sans nom", sort })
       .select()
       .single();
     report(error);
-    if (error) return;
-    setChars((v) => [...v, data as ScenarioCharacter]);
-    setNch({ name: "", role: "", attitude: nch.attitude });
-    setTimeout(() => ref.current?.querySelector(".scp-chars li:last-child")?.scrollIntoView({ block: "nearest" }), 30);
+    if (error) return false;
+    setChars((xs) => [...xs, data as ScenarioCharacter]);
+    return true;
   }
   function patchChar(id: string, v: Partial<ScenarioCharacter>, delay = 0) {
     setChars((xs) => xs.map((x) => (x.id === id ? { ...x, ...v } : x)));
@@ -171,17 +209,25 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
     const { error } = await supabase.from("scenario_characters").delete().eq("id", c.id);
     report(error);
     if (!error) setChars((xs) => xs.filter((x) => x.id !== c.id));
-    setEditCh(null);
   }
-  const q = filter.trim().toLowerCase();
-  const shown = q ? chars.filter((c) => `${c.name} ${c.role} ${c.notes}`.toLowerCase().includes(q)) : chars;
 
   return createPortal(
-    <div className="scp" ref={ref} role="dialog" aria-modal="true" aria-label={`En jeu : ${story.title}`}>
+    <div className={"scp " + tab} ref={ref} role="dialog" aria-modal="true" aria-label={`En jeu : ${story.title}`}>
       <div className="fxp-top scp-top">
         <div>
           <small>En jeu · Scénario</small>
           <h2>{story.title}</h2>
+        </div>
+        <div className="scp-tabs" role="tablist" aria-label="Pages du mode jeu">
+          <button type="button" role="tab" aria-selected={tab === "jeu"} className={tab === "jeu" ? "on" : ""} onClick={() => setTab("jeu")}>
+            <Icon id="i-dice" />
+            <span>Table de jeu</span>
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "pnj"} className={tab === "pnj" ? "on" : ""} onClick={() => setTab("pnj")}>
+            <Icon id="i-users" />
+            <span>Personnages</span>
+            <em>{chars.length}</em>
+          </button>
         </div>
         <div className="fxp-acts">
           {!fs && canFs && (
@@ -199,7 +245,7 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
       {err && <p className="scp-err">{err}</p>}
 
       {/* Suivi du scénario : acte et scène en cours */}
-      <section className="scp-story" aria-label="Où en est le scénario">
+      {tab === "jeu" && (<section className="scp-story" aria-label="Où en est le scénario">
         <div className="scp-where">
           {path.length ? (
             path.map((n, i) => (
@@ -241,10 +287,10 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
             {order[curIdx].n.content ? <RichText key={order[curIdx].n.id} value={order[curIdx].n.content} /> : <p className="scp-none">Cette scène n&apos;a pas encore de texte.</p>}
           </div>
         )}
-      </section>
+      </section>)}
 
       {/* Piste des événements */}
-      <section className="scp-col scp-evcol" aria-label="Événements">
+      {tab === "jeu" && (<section className="scp-col scp-evcol" aria-label="Événements">
         <header>
           <h3>Événements</h3>
           <span>
@@ -304,104 +350,28 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
             Ajouter
           </button>
         </form>
-      </section>
+      </section>)}
 
-      {/* Personnages */}
-      <section className="scp-col scp-chcol" aria-label="Personnages">
-        <header>
-          <h3>Personnages</h3>
-          <span>{chars.length}</span>
-        </header>
-        <div className="scp-scroll">
-        {players.length > 0 && (
-          <ul className="scp-pjs" aria-label="Personnages des joueurs">
-            {players.map((p) => (
-              <li key={p.id} className={p.dead ? "dead" : ""}>
-                <b>{p.dead ? "✝ " : ""}{p.name}</b>
-                <small>{p.player}</small>
-                <span className="pv" title="Points de vie">
-                  ♥ {p.hp_cur}/{p.hp_max}
-                </span>
-                <span className="mana" title="Mana">
-                  ✦ {p.mana_cur}/{p.mana_max}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {chars.length > 6 && <input className="scp-in scp-filter" type="search" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Chercher un personnage…" aria-label="Chercher un personnage" />}
-        <ul className="scp-chars">
-          {shown.map((c) => {
-            const isOpen = open.has(c.id);
-            return (
-              <li key={c.id} className={`scp-ch ${c.attitude || "none"}` + (c.dead ? " dead" : "")}>
-                {editCh === c.id ? (
-                  <div className="scp-edit">
-                    <input className="scp-in big" value={c.name} autoFocus aria-label="Nom" onChange={(e) => patchChar(c.id, { name: e.target.value }, 600)} onBlur={(e) => !e.target.value.trim() && patchChar(c.id, { name: "Sans nom" })} />
-                    <input className="scp-in" value={c.role} placeholder="Rôle (aubergiste, chef des gardes…)" aria-label="Rôle" onChange={(e) => patchChar(c.id, { role: e.target.value }, 600)} />
-                    <textarea className="scp-in" rows={3} value={c.notes} placeholder="Notes : apparence, voix, ce qu'il sait…" aria-label="Notes" onChange={(e) => patchChar(c.id, { notes: e.target.value }, 600)} />
-                    <div className="scp-row">
-                      <select className="scp-in sm" value={c.attitude} aria-label="Attitude" onChange={(e) => patchChar(c.id, { attitude: e.target.value as Attitude })}>
-                        {ATT.map((a) => (
-                          <option key={a.k} value={a.k}>
-                            {a.n}
-                          </option>
-                        ))}
-                      </select>
-                      <label className="scp-chk">
-                        <input type="checkbox" checked={c.dead} onChange={(e) => patchChar(c.id, { dead: e.target.checked })} />
-                        Mort
-                      </label>
-                      <DeleteButton onConfirm={() => removeChar(c)} />
-                      <button type="button" className="btn p sm" onClick={() => setEditCh(null)}>
-                        Terminé
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <button type="button" className="scp-chbody" aria-expanded={isOpen} onClick={() => setOpen((s) => (s.has(c.id) ? s.delete(c.id) : s.add(c.id), new Set(s)))}>
-                    <span className="scp-chname">
-                      <b>
-                        {c.dead ? "✝ " : ""}
-                        {c.name}
-                      </b>
-                      {c.attitude && <em className={`scp-att ${c.attitude}`}>{attLabel(c.attitude)}</em>}
-                    </span>
-                    {c.role && <small>{c.role}</small>}
-                    {isOpen && <p>{c.notes || "Pas de notes."}</p>}
-                  </button>
-                )}
-                {editCh !== c.id && (
-                  <button type="button" className="scp-pen" aria-label={`Modifier ${c.name}`} onClick={() => setEditCh(c.id)}>
-                    <Icon id="i-edit" />
-                  </button>
-                )}
-              </li>
-            );
-          })}
-          {!chars.length && <li className="scp-empty">Aucun personnage. Ajoutez-en un ci-dessous.</li>}
-          {chars.length > 0 && !shown.length && <li className="scp-empty">Aucun personnage ne correspond.</li>}
-        </ul>
-        </div>
-        <form className="scp-add" onSubmit={addChar}>
-          <input className="scp-in big" value={nch.name} onChange={(e) => setNch({ ...nch, name: e.target.value })} placeholder="Nouveau personnage…" aria-label="Nom du nouveau personnage" />
-          <div className="scp-row">
-            <input className="scp-in" value={nch.role} onChange={(e) => setNch({ ...nch, role: e.target.value })} placeholder="Rôle (facultatif)" aria-label="Rôle" />
-            <select className="scp-in sm" value={nch.attitude} onChange={(e) => setNch({ ...nch, attitude: e.target.value as Attitude })} aria-label="Attitude">
-              {ATT.map((a) => (
-                <option key={a.k} value={a.k}>
-                  {a.n}
-                </option>
-              ))}
-            </select>
+      {tab === "jeu" && (
+        <section className="scp-col scp-pjcol" aria-label="Personnages des joueurs">
+          <header>
+            <h3>Joueurs</h3>
+            <span>
+              {pjs.length} personnage{pjs.length > 1 ? "s" : ""}
+            </span>
+          </header>
+          <div className="scp-scroll">
+            <PlayersBoard players={pjs} onOpen={setSheet} />
           </div>
-          <button className="btn p" type="submit" disabled={!nch.name.trim()}>
-            <Icon id="i-plus" />
-            Ajouter
-          </button>
-        </form>
-      </section>
-      <p className="fxp-tip scp-tip">Cliquez sur la case d&apos;un événement quand il survient. Cliquez sur un personnage pour lire ses notes, sur le crayon pour le modifier. Tout est enregistré au fil de l&apos;eau.</p>
+        </section>
+      )}
+      {tab === "pnj" && <NpcTable chars={chars} disabled={missing} onPatch={patchChar} onAdd={addChar} onRemove={removeChar} DeleteButton={DeleteButton} />}
+      {openSheet && <PlayerSheet p={openSheet} onClose={closeSheet} onChar={(v) => patchPj(openSheet.c.id, v)} onPriv={(v) => patchPriv(openSheet.c.id, v)} />}
+      <p className="fxp-tip scp-tip">
+        {tab === "jeu"
+          ? "Cliquez sur la case d'un événement quand il survient, et sur un joueur pour ouvrir sa fiche. Tout est enregistré au fil de l'eau."
+          : "Cliquez sur un titre de colonne pour trier, sur le crayon pour modifier une ligne. Tout est enregistré au fil de l'eau."}
+      </p>
     </div>,
     document.body,
   );
