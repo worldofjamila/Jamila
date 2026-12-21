@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { portraitSvg } from "@/components/Art";
 import { Icon } from "@/components/icons";
 import { COINS, CoinIcon, type CoinKey } from "@/components/perso/coins";
+import { MapGallery } from "@/components/enc/MapGallery";
 import { closeOnFsExit, enterFs, exitFs, fsElement, fsSupported, onFsChange } from "@/lib/fullscreen";
 import { createClient } from "@/lib/supabase/client";
 import { fullName, mediaUrl } from "@/lib/media";
@@ -567,7 +568,7 @@ type PlayProps = {
 
 function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<"jauges" | "fiche">("jauges");
+  const [view, setView] = useState<"jauges" | "fiche" | "cartes">("jauges");
   const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef({ c, priv });
   const close = useRef(onClose);
@@ -657,17 +658,31 @@ function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
   const gPv = gauge("pv");
   const gMana = gauge("mana");
   return createPortal(
-    <div className={"fxp fs" + (view === "fiche" ? " fxp-sheet" : "")} ref={ref} role="dialog" aria-modal="true" aria-label={`En jeu : ${fullName(c)}`}>
+    <div className={"fxp fs" + (view !== "jauges" ? " fxp-sheet" : "")} ref={ref} role="dialog" aria-modal="true" aria-label={`En jeu : ${fullName(c)}`}>
       <div className="fxp-top">
         <div>
           <small>En jeu · Jamila</small>
           <h2>{fullName(c)}</h2>
         </div>
         <div className="fxp-acts">
-          <button type="button" className="btn fxp-view" onClick={() => setView(view === "jauges" ? "fiche" : "jauges")}>
-            <Icon id={view === "jauges" ? "i-doc" : "i-dice"} />
-            <span>{view === "jauges" ? "Compétences et aptitudes" : "Vie, mana et bourse"}</span>
-          </button>
+          {view !== "jauges" && (
+            <button type="button" className="btn fxp-view" onClick={() => setView("jauges")}>
+              <Icon id="i-dice" />
+              <span>Vie, mana et bourse</span>
+            </button>
+          )}
+          {view !== "fiche" && (
+            <button type="button" className="btn fxp-view" onClick={() => setView("fiche")}>
+              <Icon id="i-doc" />
+              <span>Compétences et aptitudes</span>
+            </button>
+          )}
+          {view !== "cartes" && (
+            <button type="button" className="btn fxp-view" onClick={() => setView("cartes")}>
+              <Icon id="i-map" />
+              <span>Cartes</span>
+            </button>
+          )}
           {!fs && canFs && (
             <button type="button" className="btn fxp-fsbtn" onClick={() => enterFs(ref.current)} title="Repasser en plein écran">
               <Icon id="i-expand" />
@@ -681,6 +696,7 @@ function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
         </div>
       </div>
       {view === "fiche" && <PlaySheet c={c} />}
+      {view === "cartes" && <MapGallery />}
       {view === "jauges" && gPv}
       {view === "jauges" && gMana}
       {view === "jauges" && priv && (

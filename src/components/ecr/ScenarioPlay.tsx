@@ -7,6 +7,7 @@ import { RichText } from "@/components/RichText";
 import { closeOnFsExit, enterFs, exitFs, fsElement, fsSupported, onFsChange } from "@/lib/fullscreen";
 import { createClient } from "@/lib/supabase/client";
 import { NpcTable } from "@/components/ecr/NpcTable";
+import { MapGallery } from "@/components/enc/MapGallery";
 import { PlayersBoard, PlayerSheet, type PlayerChar } from "@/components/ecr/PlayersBoard";
 import type { Character, CharacterPrivate, ScenarioCharacter, ScenarioEvent, ScriptNode, Story } from "@/lib/types";
 
@@ -31,7 +32,7 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
   const [editEv, setEditEv] = useState<string | null>(null);
   const [pjs, setPjs] = useState(players);
   const [sheet, setSheet] = useState<string | null>(null);
-  const [tab, setTab] = useState<"jeu" | "pnj">("jeu");
+  const [tab, setTab] = useState<"jeu" | "pnj" | "cartes">("jeu");
   const [err, setErr] = useState(
     missing
       ? "Le script SQL « scénario en jeu » n'a pas encore été lancé dans Supabase : rien ne peut être enregistré."
@@ -228,6 +229,10 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
             <span>Personnages</span>
             <em>{chars.length}</em>
           </button>
+          <button type="button" role="tab" aria-selected={tab === "cartes"} className={tab === "cartes" ? "on" : ""} onClick={() => setTab("cartes")}>
+            <Icon id="i-map" />
+            <span>Cartes</span>
+          </button>
         </div>
         <div className="fxp-acts">
           {!fs && canFs && (
@@ -365,12 +370,15 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
           </div>
         </section>
       )}
+      {tab === "cartes" && <MapGallery />}
       {tab === "pnj" && <NpcTable chars={chars} disabled={missing} onPatch={patchChar} onAdd={addChar} onRemove={removeChar} DeleteButton={DeleteButton} />}
       {openSheet && <PlayerSheet p={openSheet} onClose={closeSheet} onChar={(v) => patchPj(openSheet.c.id, v)} onPriv={(v) => patchPriv(openSheet.c.id, v)} />}
       <p className="fxp-tip scp-tip">
         {tab === "jeu"
           ? "Cliquez sur la case d'un événement quand il survient, et sur un joueur pour ouvrir sa fiche. Tout est enregistré au fil de l'eau."
-          : "Cliquez sur un titre de colonne pour trier, sur le crayon pour modifier une ligne. Tout est enregistré au fil de l'eau."}
+          : tab === "pnj"
+            ? "Cliquez sur un titre de colonne pour trier, sur le crayon pour modifier une ligne. Tout est enregistré au fil de l'eau."
+            : "Cliquez sur une carte pour l'ouvrir en grand et zoomer dessus."}
       </p>
     </div>,
     document.body,
