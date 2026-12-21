@@ -28,42 +28,143 @@ export function Inventory({ c, priv: p0, isMj, playerName, readOnly = false }: P
   }
   const setInv = (inventory: InventoryItem[], delay = 400) => save({ inventory }, delay);
 
-  // Réorganisation : on attrape la poignée ⠿ d'une ligne et on la glisse (souris ou doigt), ou flèches ↑ ↓ au clavier.
-  const body = useRef<HTMLTableSectionElement>(null);
-  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
-  const shown = drag ? moveItem(p.inventory, drag.from, drag.to) : p.inventory;
-  const ids = p.inventory.map((_, i) => i);
-  const order = drag ? moveItem(ids, drag.from, drag.to) : ids;
+  // Poches : une ligne « poche » ({ k: "poche" }) dans la liste ; les objets qui la suivent sont dedans.
+  // Les objets placés avant la première poche sont « sur soi ».
+  const inv = p.inventory;
+  const items = inv.filter((x) => !isPocket(x));
+  const pockets = inv.map((x, i) => (isPocket(x) ? i : -1)).filter((i) => i >= 0);
+  const [closed, setClosed] = useState<Set<string>>(new Set());
+  const [target, setTarget] = useState(-1); // poche où ajouter les nouveaux objets (index de sa ligne, -1 : sur soi)
+  const pocketOf = (i: number) => {
+    for (let k = i - 1; k >= 0; k--) if (isPocket(inv[k])) return k;
+    return -1;
+  };
+  const hidden = (i: number) => !isPocket(inv[i]) && pocketOf(i) >= 0 && closed.has(inv[pocketOf(i)].n);
+  const pocketCount = (i: number) => {
+    let n = 0;
+    for (let k = i + 1; k < inv.length && !isPocket(inv[k]); k++) n++;
+    return n;
+  };
 
-  function moveTo(from: number, to: number) {
-    if (to < 0 || to >= p.inventory.length) return;
-    setInv(moveItem(p.inventory, from, to), 0);
-    requestAnimationFrame(() => body.current?.querySelectorAll<HTMLButtonElement>(".grip")[to]?.focus());
+  function addPocket() {
+    let n = "Nouvelle poche";
+    for (let k = 2; inv.some((x) => isPocket(x) && x.n === n); k++) n = `Nouvelle poche ${k}`;
+    setInv([...inv, { n, q: 0, d: "", k: "poche" }], 0);
+    requestAnimationFrame(() => {
+      const all = body.current?.querySelectorAll<HTMLInputElement>("tr.poche input");
+      const el = all?.[all.length - 1];
+      el?.focus();
+      el?.select();
+    });
+  }
+  function removePocket(i: number) {
+    // La poche disparaît, ses objets restent (ils rejoignent la poche du dessus, ou « sur soi »).
+    setInv(inv.filter((_, j) => j !== i), 0);
+    setTarget(-1);
+  }
+  function sortAll() {
+    // Tri alphabétique à l'intérieur de chaque poche ; l'ordre des poches ne change pas.
+    const out: InventoryItem[] = [];
+    let group: InventoryItem[] = [];
+    const flush = () => out.push(...group.sort((a, b) => a.n.localeCompare(b.n, "fr", { sensitivity: "base" })));
+    for (const x of inv) {
+      if (isPocket(x)) {
+        flush();
+        group = [];
+        out.push(x);
+      } else group.push(x);
+    }
+    flush();
+    setInv(out, 0);
+  }
+
+  // Réorganisation : on attrape la poignée ⠿ d'une ligne et on la glisse (souris ou doigt), ou flèches ↑ ↓ au clavier.
+  // Une poche se déplace avec tout son contenu ; un objet glissé sous une poche y entre.
+  const body = useRef<HTMLTableSectionElement>(null);
+  const [drag, setDrag] = useState<{ from: number; at: number } | null>(null);
+  const span = drag ? unitEnd(inv, drag.from) : 0;
+
+  function moveTo(i: number, dir: -1 | 1) {
+    const end = unitEnd(inv, i);
+    let at: number;
+    if (isPocket(inv[i])) {
+      if (dir < 0) {
+        if (i === 0) return;
+        at = pocketOf(i);
+        if (at < 0) return; // déjà la première poche : elle reste sous les objets « sur soi »
+      } else {
+        if (end >= inv.length) return;
+        at = unitEnd(inv, end);
+      }
+    } else {
+      if (dir < 0 ? i === 0 : end >= inv.length) return;
+      at = dir < 0 ? i - 1 : i + 2;
+    }
+    const next = moveRange(inv, i, end, at);
+    setInv(next, 0);
+    const ni = next.indexOf(inv[i]);
+    requestAnimationFrame(() => body.current?.querySelector<HTMLButtonElement>(`tr[data-i="${ni}"] .grip`)?.focus());
   }
   function gripDown(e: React.PointerEvent<HTMLButtonElement>, i: number) {
     if (readOnly || e.button !== 0) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    setDrag({ from: i, to: i });
+    setDrag({ from: i, at: i });
   }
   function gripMove(e: React.PointerEvent) {
     if (!drag || !body.current) return;
-    const rows = [...body.current.rows];
+    const rows = [...body.current.querySelectorAll<HTMLTableRowElement>("tr[data-i], tr[data-sursoi]")];
     if (!rows.length) return;
-    let to = drag.to;
-    rows.forEach((r, k) => {
+    let at = drag.at;
+    for (const r of rows) {
       const b = r.getBoundingClientRect();
-      if (e.clientY >= b.top && e.clientY <= b.bottom) to = k;
-    });
-    if (e.clientY < rows[0].getBoundingClientRect().top) to = 0;
-    if (e.clientY > rows[rows.length - 1].getBoundingClientRect().bottom) to = rows.length - 1;
-    if (to !== drag.to) setDrag({ ...drag, to });
+      if (e.clientY >= b.top && e.clientY <= b.bottom && r.dataset.i === undefined) at = 0;
+      else if (e.clientY >= b.top && e.clientY <= b.bottom) {
+        const k = +r.dataset.i!;
+        // Sur une poche fermée ou dans la moitié basse d'une poche : on dépose dedans (juste sous son titre).
+        at = e.clientY > b.top + b.height / 2 ? (isPocket(inv[k]) && closed.has(inv[k].n) ? unitEnd(inv, k) : k + 1) : k;
+      }
+    }
+    if (e.clientY < rows[0].getBoundingClientRect().top) at = 0;
+    if (e.clientY > rows[rows.length - 1].getBoundingClientRect().bottom) at = inv.length;
+    // Une poche ne peut se poser qu'entre deux poches (pas au milieu d'une autre).
+    if (isPocket(inv[drag.from])) while (at < inv.length && !isPocket(inv[at])) at++;
+    if (at !== drag.at) setDrag({ ...drag, at });
   }
   function gripUp() {
     if (!drag) return;
     setDrag(null);
-    if (drag.from !== drag.to) setInv(moveItem(p.inventory, drag.from, drag.to), 0);
+    const end = unitEnd(inv, drag.from);
+    if (drag.at < drag.from || drag.at > end) setInv(moveRange(inv, drag.from, end, drag.at), 0);
   }
+  const dropCls = (i: number) => {
+    if (!drag || (drag.at >= drag.from && drag.at <= drag.from + span)) return "";
+    if (drag.at === i) return i === 0 && isPocket(inv[0]) ? "" : " drop-above";
+    // Dépôt tout en bas : trait sous la dernière ligne visible.
+    if (drag.at === inv.length && i === inv.length - 1) return " drop-below";
+    return "";
+  };
+
+  const grip = (i: number, label: string) =>
+    !readOnly && (
+      <button
+        type="button"
+        className="grip"
+        title="Glisser pour déplacer (ou flèches ↑ ↓)"
+        aria-label={`Déplacer ${label} (flèches haut et bas)`}
+        onPointerDown={(e) => gripDown(e, i)}
+        onPointerMove={gripMove}
+        onPointerUp={gripUp}
+        onPointerCancel={() => setDrag(null)}
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+          e.preventDefault();
+          moveTo(i, e.key === "ArrowUp" ? -1 : 1);
+        }}
+      >
+        ⠿
+      </button>
+    );
 
   return (
     <>
@@ -114,9 +215,15 @@ export function Inventory({ c, priv: p0, isMj, playerName, readOnly = false }: P
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <h3>Inventaire</h3>
           <span className="small muted invcount">
-            {p.inventory.length} objet{p.inventory.length > 1 ? "s" : ""}
-            {!readOnly && p.inventory.length > 1 && (
-              <button type="button" className="btn g sm" title="Ranger les objets par ordre alphabétique" onClick={() => setInv([...p.inventory].sort((a, b) => a.n.localeCompare(b.n, "fr", { sensitivity: "base" })), 0)}>
+            {items.length} objet{items.length > 1 ? "s" : ""}
+            {pockets.length > 0 && ` · ${pockets.length} poche${pockets.length > 1 ? "s" : ""}`}
+            {!readOnly && (
+              <button type="button" className="btn g sm" title="Créer une poche pour ranger des objets" onClick={addPocket}>
+                + Poche
+              </button>
+            )}
+            {!readOnly && items.length > 1 && (
+              <button type="button" className="btn g sm" title="Ranger les objets par ordre alphabétique dans chaque poche" onClick={sortAll}>
                 Trier A → Z
               </button>
             )}
@@ -131,91 +238,142 @@ export function Inventory({ c, priv: p0, isMj, playerName, readOnly = false }: P
               <th />
             </tr>
           </thead>
-          <tbody ref={body}>
-            {shown.map((it, i) => (
-              <tr key={order[i]} className={drag?.to === i ? "dragging" : undefined}>
-                <td>
-                  <div className="invname">
-                    {!readOnly && (
-                      <button
-                        type="button"
-                        className="grip"
-                        title="Glisser pour déplacer (ou flèches ↑ ↓)"
-                        aria-label={`Déplacer ${it.n || "l'objet"} (flèches haut et bas)`}
-                        onPointerDown={(e) => gripDown(e, i)}
-                        onPointerMove={gripMove}
-                        onPointerUp={gripUp}
-                        onPointerCancel={() => setDrag(null)}
-                        onKeyDown={(e) => {
-                          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
-                          e.preventDefault();
-                          moveTo(i, i + (e.key === "ArrowUp" ? -1 : 1));
-                        }}
-                      >
-                        ⠿
-                      </button>
-                    )}
-                    <input
-                      className="in"
-                      value={it.n}
-                      aria-label="Nom"
-                      readOnly={readOnly}
-                      onChange={(e) => setInv(p.inventory.map((x, j) => (j === i ? { ...x, n: e.target.value } : x)), 800)}
-                    />
-                  </div>
-                </td>
-                <td>
-                  <div className="qty">
-                    <button
-                      type="button"
-                      aria-label="Retirer un"
-                      onClick={() => {
-                        const q = it.q - 1;
-                        setInv(q <= 0 ? p.inventory.filter((_, j) => j !== i) : p.inventory.map((x, j) => (j === i ? { ...x, q } : x)));
-                      }}
-                    >
-                      −
-                    </button>
-                    <b>{it.q}</b>
-                    <button type="button" aria-label="Ajouter un" onClick={() => setInv(p.inventory.map((x, j) => (j === i ? { ...x, q: x.q + 1 } : x)))}>
-                      +
-                    </button>
-                  </div>
-                </td>
-                <td>
-                  <input
-                    className="in"
-                    value={it.d}
-                    placeholder="—"
-                    aria-label="Notes"
-                    readOnly={readOnly}
-                    onChange={(e) => setInv(p.inventory.map((x, j) => (j === i ? { ...x, d: e.target.value } : x)), 800)}
-                  />
-                </td>
-                <td>
-                  <button type="button" className="btn g sm del" aria-label="Supprimer" onClick={() => setInv(p.inventory.filter((_, j) => j !== i), 0)}>
-                    ✕
-                  </button>
+          <tbody ref={body} className={drag ? "dragging-on" : undefined}>
+            {pockets.length > 0 && (
+              <tr className={"poche sursoi" + (drag && drag.at === 0 && pockets[0] === 0 ? " drop-below" : "")} data-sursoi="">
+                <td colSpan={4}>
+                  Sur soi{pockets[0] === 0 && <span className="pcount"> · rien (glissez un objet ici pour le sortir des poches)</span>}
                 </td>
               </tr>
-            ))}
+            )}
+            {inv.map((it, i) => {
+              const moving = !!drag && i >= drag.from && i < drag.from + span;
+              if (isPocket(it)) {
+                const open = !closed.has(it.n);
+                const n = pocketCount(i);
+                return (
+                  <tr key={i} data-i={i} className={"poche" + (moving ? " dragging" : "") + dropCls(i)}>
+                    <td colSpan={4}>
+                      <div className="invname">
+                        {grip(i, `la poche ${it.n}`)}
+                        <button
+                          type="button"
+                          className="ptoggle"
+                          aria-expanded={open}
+                          title={open ? "Fermer la poche" : "Ouvrir la poche"}
+                          onClick={() =>
+                            setClosed((s) => {
+                              const x = new Set(s);
+                              if (open) x.add(it.n);
+                              else x.delete(it.n);
+                              return x;
+                            })
+                          }
+                        >
+                          {open ? "▾" : "▸"}
+                        </button>
+                        <input
+                          className="in"
+                          value={it.n}
+                          aria-label="Nom de la poche"
+                          readOnly={readOnly}
+                          onChange={(e) => setInv(inv.map((x, j) => (j === i ? { ...x, n: e.target.value } : x)), 800)}
+                        />
+                        <span className="pcount">
+                          {n} objet{n > 1 ? "s" : ""}
+                        </span>
+                        {!readOnly && (
+                          <button type="button" className="btn g sm del" aria-label={`Supprimer la poche ${it.n}`} title="Supprimer la poche (les objets restent dans l'inventaire)" onClick={() => removePocket(i)}>
+                            ✕
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              }
+              if (hidden(i)) return null;
+              return (
+                <tr key={i} data-i={i} className={(pocketOf(i) >= 0 ? "inpoche" : "") + (moving ? " dragging" : "") + dropCls(i)}>
+                  <td>
+                    <div className="invname">
+                      {grip(i, it.n || "l'objet")}
+                      <input
+                        className="in"
+                        value={it.n}
+                        aria-label="Nom"
+                        readOnly={readOnly}
+                        onChange={(e) => setInv(inv.map((x, j) => (j === i ? { ...x, n: e.target.value } : x)), 800)}
+                      />
+                    </div>
+                  </td>
+                  <td>
+                    <div className="qty">
+                      <button
+                        type="button"
+                        aria-label="Retirer un"
+                        onClick={() => {
+                          const q = it.q - 1;
+                          setInv(q <= 0 ? inv.filter((_, j) => j !== i) : inv.map((x, j) => (j === i ? { ...x, q } : x)));
+                        }}
+                      >
+                        −
+                      </button>
+                      <b>{it.q}</b>
+                      <button type="button" aria-label="Ajouter un" onClick={() => setInv(inv.map((x, j) => (j === i ? { ...x, q: x.q + 1 } : x)))}>
+                        +
+                      </button>
+                    </div>
+                  </td>
+                  <td>
+                    <input
+                      className="in"
+                      value={it.d}
+                      placeholder="—"
+                      aria-label="Notes"
+                      readOnly={readOnly}
+                      onChange={(e) => setInv(inv.map((x, j) => (j === i ? { ...x, d: e.target.value } : x)), 800)}
+                    />
+                  </td>
+                  <td>
+                    <button type="button" className="btn g sm del" aria-label="Supprimer" onClick={() => setInv(inv.filter((_, j) => j !== i), 0)}>
+                      ✕
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
-        {p.inventory.length === 0 && <p className="small muted">Le sac est vide.</p>}
+        {items.length === 0 && <p className="small muted">Le sac est vide.</p>}
         <form
-          className="invadd"
+          className={"invadd" + (pockets.length ? " has-pockets" : "")}
           onSubmit={(e) => {
             e.preventDefault();
             const f = e.currentTarget;
             const n = (f.elements.namedItem("n") as HTMLInputElement).value.trim();
             const q = Math.max(1, +(f.elements.namedItem("q") as HTMLInputElement).value || 1);
             if (!n) return;
-            setInv([...p.inventory, { n, q, d: "" }], 0);
+            // Ajout à la fin de la poche choisie (ou à la fin des objets « sur soi »).
+            const t = isPocket(inv[target]) ? target : -1;
+            const at = t >= 0 ? unitEnd(inv, t) : pockets.length ? pockets[0] : inv.length;
+            setInv([...inv.slice(0, at), { n, q, d: "" }, ...inv.slice(at)], 0);
+            if (t >= 0) setClosed((s) => (s.has(inv[t].n) ? new Set([...s].filter((x) => x !== inv[t].n)) : s));
             f.reset();
           }}
         >
           <input name="n" placeholder="Nouvel objet…" aria-label="Nom de l'objet" required />
           <input name="q" type="number" min={1} defaultValue={1} aria-label="Quantité" />
+          {pockets.length > 0 && (
+            <select className="in" aria-label="Ranger dans" value={isPocket(inv[target]) ? target : -1} onChange={(e) => setTarget(+e.target.value)}>
+              <option value={-1}>Sur soi</option>
+              {pockets.map((i) => (
+                <option key={i} value={i}>
+                  {inv[i].n || "Poche sans nom"}
+                </option>
+              ))}
+            </select>
+          )}
           <button className="btn sm p" type="submit">
             <Icon id="i-plus" />
             Ajouter
@@ -231,10 +389,24 @@ export function Inventory({ c, priv: p0, isMj, playerName, readOnly = false }: P
   );
 }
 
-/** Déplace l'élément d'index « from » à l'index « to ». */
-function moveItem<T>(list: T[], from: number, to: number): T[] {
-  const out = [...list];
-  const [x] = out.splice(from, 1);
-  out.splice(to, 0, x);
-  return out;
+/** Ligne « poche » de l'inventaire (titre sous lequel on range des objets). */
+function isPocket(x: InventoryItem | undefined) {
+  return x?.k === "poche";
+}
+
+/** Fin (exclue) du bloc qui commence en i : l'objet seul, ou la poche et tout son contenu. */
+function unitEnd(list: InventoryItem[], i: number) {
+  if (!isPocket(list[i])) return i + 1;
+  let j = i + 1;
+  while (j < list.length && !isPocket(list[j])) j++;
+  return j;
+}
+
+/** Déplace les lignes [from, end) pour les insérer avant l'index « at » de la liste d'origine. */
+function moveRange<T>(list: T[], from: number, end: number, at: number): T[] {
+  if (at >= from && at <= end) return list;
+  const block = list.slice(from, end);
+  const rest = [...list.slice(0, from), ...list.slice(end)];
+  const pos = at > end ? at - (end - from) : at;
+  return [...rest.slice(0, pos), ...block, ...rest.slice(pos)];
 }

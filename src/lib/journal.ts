@@ -147,10 +147,28 @@ function describeField(key: string, c: Change, action: JournalAction): JournalLi
     ];
   }
   if (key === "inventory") {
-    type It = { n: string; q: number; d: string };
-    const a = arr<It>(o),
-      b = arr<It>(n);
+    type It = { n: string; q: number; d: string; k?: string };
+    const all = { a: arr<It>(o), b: arr<It>(n) };
+    // Poches : lignes { k: "poche" } ; chaque objet est dans la dernière poche qui le précède.
+    const pocketsOf = (l: It[]) => {
+      let cur = "";
+      return l.map((x) => (x.k === "poche" ? ((cur = x.n), null) : cur));
+    };
+    const pa = pocketsOf(all.a),
+      pb = pocketsOf(all.b);
+    const a = all.a.filter((x) => x.k !== "poche"),
+      b = all.b.filter((x) => x.k !== "poche");
+    const wa = pa.filter((x): x is string => x !== null),
+      wb = pb.filter((x): x is string => x !== null);
     const out: JournalLine[] = [];
+    const na = all.a.filter((x) => x.k === "poche").map((x) => x.n),
+      nb = all.b.filter((x) => x.k === "poche").map((x) => x.n);
+    const pd = listDiff(na, nb);
+    if (pd.added.length === 1 && pd.removed.length === 1) out.push({ label: "Inventaire", text: `poche ${q(pd.removed[0])} renommée ${q(pd.added[0])}` });
+    else {
+      pd.added.forEach((x) => out.push({ label: "Inventaire", text: `nouvelle poche ${q(x)}` }));
+      pd.removed.forEach((x) => out.push({ label: "Inventaire", text: `poche ${q(x)} supprimée` }));
+    }
     const used = new Set<number>();
     for (const it of b) {
       const k = a.findIndex((x, i) => !used.has(i) && x.n === it.n);
@@ -160,6 +178,10 @@ function describeField(key: string, c: Change, action: JournalAction): JournalLi
       }
       used.add(k);
       const was = a[k];
+      const from = wa[k],
+        to = wb[b.indexOf(it)];
+      if (from !== to && !(pd.added.length === 1 && pd.removed.length === 1 && from === pd.removed[0] && to === pd.added[0]))
+        out.push({ label: "Inventaire", text: `${q(it.n)} rangé ${to ? `dans ${q(to)}` : "sur soi"}` });
       if (was.q !== it.q) out.push({ label: "Inventaire", text: `${q(it.n)} : ${was.q} → ${it.q} (${signed(it.q - was.q)})` });
       if ((was.d ?? "") !== (it.d ?? "")) out.push({ label: "Inventaire", text: `description de ${q(it.n)}`, before: was.d, after: it.d });
     }
