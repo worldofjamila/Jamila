@@ -1137,3 +1137,27 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointe
 @media (max-width:860px){
  .mg-view.with-panel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(45vh,1fr) auto;overflow:auto}
 }
+
+/* ---------- Notes illustrées en mode « En jeu » ---------- */
+.mg.pn{grid-template-rows:auto minmax(0,1fr)}
+.pn-body{min-height:0;display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:clamp(12px,1.6vw,22px)}
+.pn-list{min-height:0;overflow:auto;display:grid;gap:6px;align-content:start;padding:3px}
+.pn-list button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:1px;width:100%;padding:10px 12px;border-radius:9px;border:1px solid #3a2e1f2e;background:#fffdf6;color:#141414}
+.pn-list button:hover{border-color:#3a2e1f77}
+.pn-list button:focus-visible{outline:3px solid #95B1C6;outline-offset:0}
+.pn-list button[aria-current]{background:#141414;color:#f1e3be;border-color:#141414}
+.pn-list b{font:600 19px/1.2 "EB Garamond",serif;overflow-wrap:anywhere}
+.pn-list small{font:italic 15px "EB Garamond",serif;color:#6b5332}
+.pn-list [aria-current] small{color:#c9b78f}
+.pn-page{min-height:0;overflow:auto;padding:clamp(14px,2vw,28px);border-radius:10px;border:1px solid #3a2e1f2e;background:#fbf6e9;color:#141414;font:19px/1.5 "EB Garamond",serif}
+.pn-page>h4{margin:0 0 8px;font:600 clamp(24px,2.4vw,32px)/1.15 "EB Garamond",serif}
+.pn-page .pn-sub{margin:-4px 0 12px;font-style:italic;color:#6b5332}
+.pn-page .edit.rt{padding:0}
+.pn-page .rt::after{content:"";display:block;clear:both}
+.pn-page .rt img{cursor:zoom-in}
+@media (max-width:860px){
+ .pn-body{grid-template-columns:minmax(0,1fr)}
+ .pn-list{display:flex;overflow-x:auto}
+ .pn-list button{flex:0 0 auto;width:auto;max-width:70vw}
+ .pn-page{overflow:visible}
+}
