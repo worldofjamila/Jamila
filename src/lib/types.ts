@@ -127,6 +127,21 @@ export type ScenarioCharacter = {
   state?: string;
 };
 
+/** Objet ou lieu du répertoire d'une histoire. */
+export type ScenarioThing = {
+  id: string;
+  story_id: string;
+  kind: "objet" | "lieu";
+  name: string;
+  category: string;
+  country: string;
+  holder: string;
+  description: string;
+  state: string;
+  notes: string;
+  sort: number;
+};
+
 export type Aptitude = { n: string; k: "p" | "n" | "c" };
 
 export type Character = {
@@ -168,6 +183,9 @@ export type CharacterPrivate = {
   bronze: number;
   inventory: InventoryItem[];
 };
+
+/** Personnage joueur d'une histoire, avec sa bourse et le nom affiché de son joueur. */
+export type PlayerChar = { c: Character; priv: CharacterPrivate | null; player: string };
 
 /** Une page du carnet de notes d'un joueur (onglet). */
 export type NotePage = { id: string; t: string; c: string };

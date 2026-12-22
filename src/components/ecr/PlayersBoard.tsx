@@ -6,11 +6,9 @@ import { Icon } from "@/components/icons";
 import { COINS, CoinIcon, type CoinKey } from "@/components/perso/coins";
 import { PlaySheet } from "@/components/perso/Fiche";
 import { fullName, mediaUrl } from "@/lib/media";
-import type { Character, CharacterPrivate } from "@/lib/types";
+import type { Character, CharacterPrivate, PlayerChar } from "@/lib/types";
 
-export type PlayerChar = { c: Character; priv: CharacterPrivate | null; player: string };
-
-function Portrait({ c, cls }: { c: Character; cls: string }) {
+export function Portrait({ c, cls }: { c: Character; cls: string }) {
   return (
     <span className={cls} aria-hidden="true">
       {c.portrait ? (

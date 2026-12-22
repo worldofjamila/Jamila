@@ -5,10 +5,12 @@ import { PageImage, IMG_SIDES, IMG_SIDE_LABELS, IMG_SIZES } from "@/components/e
 import { TableKit } from "@tiptap/extension-table";
 import { Postit } from "@/components/editor/Postit";
 import { MoveBlock } from "@/components/editor/MoveBlock";
+import { FicheLink } from "@/components/editor/FicheLink";
+import { RefContext } from "@/components/editor/refContext";
 import { Encadre, ENCADRE_LABELS, ENCADRE_SIDES, ENCADRE_STYLES, SIDE_LABELS } from "@/components/editor/Encadre";
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyle, FontSize } from "@tiptap/extension-text-style";
-import { useEffect, useRef, useState, useLayoutEffect } from "react";
+import { useContext, useEffect, useRef, useState, useLayoutEffect } from "react";
 import { Icon } from "@/components/icons";
 import { mediaUrl } from "@/lib/media";
 import { pickFile, uploadImage } from "@/lib/upload";
@@ -37,6 +39,10 @@ export function RichText({ value, editable = false, folder, onSave, className = 
     saveRef.current = onSave;
   });
 
+  // Liens vers les personnages, objets et lieux : seulement dans les textes d'une histoire.
+  const refs = useContext(RefContext);
+  const register = refs?.register;
+
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [3, 4] }, link: false }),
@@ -48,6 +54,7 @@ export function RichText({ value, editable = false, folder, onSave, className = 
       FontSize,
       TextAlign.configure({ types: ["heading", "paragraph"], alignments: ["left", "center", "right", "justify"] }),
       ...(movable ? [MoveBlock] : []),
+      ...(refs ? [FicheLink] : []),
     ],
     content: value || (editable && placeholder ? `<p></p>` : value),
     editable,
@@ -75,6 +82,8 @@ export function RichText({ value, editable = false, folder, onSave, className = 
     editor?.setEditable(editable, false);
   }, [editor, editable]);
 
+  useEffect(() => (editor && editable && register ? register(editor) : undefined), [editor, editable, register]);
+
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
@@ -94,11 +103,12 @@ export function RichText({ value, editable = false, folder, onSave, className = 
       boxSide: (e?.getAttributes("encadre").side as string) ?? "large",
       align: (["center", "right", "justify"].find((a) => e?.isActive({ textAlign: a })) ?? "left") as string,
       size: (e?.getAttributes("textStyle").fontSize as string) ?? "",
+      inRef: !!e?.isActive("fiche"),
       inImg: !!e?.isActive("image"),
       imgSize: (e?.getAttributes("image").size as string) ?? "",
       imgSide: (e?.getAttributes("image").side as string) ?? "centre",
     }),
-  }) ?? { inTable: false, inPostit: false, side: "droite", inBox: false, boxLook: "cadre", boxSide: "large", align: "left", size: "", inImg: false, imgSize: "", imgSide: "centre" };
+  }) ?? { inTable: false, inPostit: false, side: "droite", inBox: false, boxLook: "cadre", boxSide: "large", align: "left", size: "", inRef: false, inImg: false, imgSize: "", imgSide: "centre" };
 
   if (!editor) return <div className={className} dangerouslySetInnerHTML={{ __html: "" }} />;
 
@@ -263,6 +273,14 @@ export function RichText({ value, editable = false, folder, onSave, className = 
               </button>
               <button type="button" title="Supprimer l'image" onClick={() => editor.chain().focus().deleteSelection().run()}>
                 ✕
+              </button>
+            </span>
+          )}
+          {ctx.inRef && (
+            <span className="tb-ctx">
+              <span className="tb-lbl">Lien :</span>
+              <button type="button" title="Retirer le lien vers la fiche (garde le texte)" onClick={() => editor.chain().focus().unsetFiche().run()}>
+                retirer
               </button>
             </span>
           )}

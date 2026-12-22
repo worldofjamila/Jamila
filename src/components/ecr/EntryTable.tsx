@@ -1,121 +1,39 @@
 "use client";
-/* Mode « En jeu » d'un scénario : tableau des personnages créés par le MJ (PNJ). */
+/* Mode « En jeu » d'un scénario : tableau d'une liste du répertoire (personnages du MJ, objets ou lieux). */
 import { Fragment, useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
-import type { ScenarioCharacter } from "@/lib/types";
+import { Tag } from "@/components/ecr/Tag";
+import { entryName, knownValues, LISTS, matches, norm, type Col, type Entry, type EntryValues, type ListKind } from "@/lib/repertoire";
 
-type Col = "domain" | "country" | "name" | "firstname" | "role" | "grp" | "state";
-const COLS: { k: Col; n: string; tag?: boolean }[] = [
-  { k: "domain", n: "Domaine", tag: true },
-  { k: "country", n: "Pays", tag: true },
-  { k: "name", n: "Nom" },
-  { k: "firstname", n: "Prénom" },
-  { k: "role", n: "Description" },
-  { k: "grp", n: "Groupe", tag: true },
-  { k: "state", n: "État", tag: true },
-];
-const FILTERS: Col[] = ["domain", "country", "grp", "state"];
-const SUGGEST: Partial<Record<Col, string[]>> = {
-  domain: ["Commerce", "Guerre", "Guilde", "Magie", "Paysan", "Politique"],
-  country: ["Awtara", "Isod", "Jamila", "Kauh", "Kibba", "Neutre", "Ost"],
-  state: ["Connue", "Inconnue"],
-};
-
-const norm = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-const val = (c: ScenarioCharacter, k: Col) => (c[k] ?? "") as string;
-
-/* Couleurs des étiquettes : [fond, texte]. Les valeurs inconnues reçoivent une couleur stable tirée de leur nom. */
-const KNOWN: Record<string, [string, string]> = {
-  commerce: ["#fbe3a1", "#5a4100"],
-  guerre: ["#f6c3bd", "#8a1f1f"],
-  guilde: ["#c9e7b5", "#2f5a1e"],
-  magie: ["#e2d1f2", "#4d2a6e"],
-  paysan: ["#7a3e10", "#fff3e0"],
-  politique: ["#c3daf2", "#1d3d66"],
-  awtara: ["#c3daf2", "#1d3d66"],
-  jamila: ["#c9e7b5", "#2f5a1e"],
-  neutre: ["#f9cfae", "#7a3a0c"],
-  kauh: ["#f6c3bd", "#8a1f1f"],
-  ost: ["#fbe3a1", "#5a4100"],
-  kibba: ["#e2d1f2", "#4d2a6e"],
-  isod: ["#e6e2da", "#3a3328"],
-  connue: ["#cde9c2", "#2f5a1e"],
-  inconnue: ["#b3262d", "#fff"],
-  dirigeant: ["#fbe3a1", "#5a4100"],
-};
-const PALETTE: [string, string][] = [
-  ["#28566a", "#eaf6fb"],
-  ["#e2d1f2", "#4d2a6e"],
-  ["#f1e2b8", "#5a4100"],
-  ["#c3daf2", "#1d3d66"],
-  ["#d4e7d0", "#2f5a1e"],
-  ["#f2d0dc", "#7a1f45"],
-  ["#5d4a8a", "#f2edff"],
-  ["#e6e2da", "#3a3328"],
-];
-function tagColor(v: string): [string, string] {
-  const n = norm(v);
-  if (KNOWN[n]) return KNOWN[n];
-  if (n.startsWith("inconnu")) return KNOWN.inconnue;
-  if (n.startsWith("connu")) return n.includes(":") ? ["#c3daf2", "#1d3d66"] : KNOWN.connue;
-  let h = 0;
-  for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return PALETTE[h % PALETTE.length];
-}
-function Tag({ v }: { v: string }) {
-  if (!v) return <span className="scp-tag none">—</span>;
-  const [bg, fg] = tagColor(v);
-  return (
-    <span className="scp-tag" style={{ background: bg, color: fg }}>
-      {v}
-    </span>
-  );
-}
-
-type NewNpc = Record<Col, string>;
-const EMPTY: NewNpc = { domain: "", country: "", name: "", firstname: "", role: "", grp: "", state: "" };
+const val = (c: Entry, k: Col) => c[k] ?? "";
+type NewEntry = Partial<Record<Col, string>>;
 
 type Props = {
-  chars: ScenarioCharacter[];
+  kind: ListKind;
+  entries: Entry[];
   disabled: boolean;
-  onPatch: (id: string, v: Partial<ScenarioCharacter>, delay?: number) => void;
-  onAdd: (v: NewNpc) => Promise<boolean>;
-  onRemove: (c: ScenarioCharacter) => void;
+  onPatch: (id: string, v: EntryValues, delay?: number) => void;
+  onAdd: (v: NewEntry) => Promise<boolean>;
+  onRemove: (c: Entry) => void;
   DeleteButton: (p: { onConfirm: () => void }) => React.ReactNode;
 };
 
-export function NpcTable({ chars, disabled, onPatch, onAdd, onRemove, DeleteButton }: Props) {
+export function EntryTable({ kind, entries, disabled, onPatch, onAdd, onRemove, DeleteButton }: Props) {
+  const { title, one, fresh, cols: COLS, notesHint } = LISTS[kind];
+  const FILTERS = COLS.filter((c) => c.tag).map((c) => c.k);
   const [sort, setSort] = useState<{ k: Col | null; dir: 1 | -1 }>({ k: null, dir: 1 });
   const [q, setQ] = useState("");
   const [f, setF] = useState<Partial<Record<Col, string>>>({});
   const [edit, setEdit] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
-  const [nw, setNw] = useState<NewNpc>(EMPTY);
+  const [nw, setNw] = useState<NewEntry>({});
 
   // Valeurs déjà utilisées (pour les filtres et les suggestions de saisie)
-  const used = useMemo(() => {
-    const m = {} as Record<Col, string[]>;
-    COLS.forEach(({ k }) => {
-      const seen = new Map<string, string>();
-      [...(SUGGEST[k] ?? []), ...chars.map((c) => val(c, k))].forEach((v) => v.trim() && !seen.has(norm(v)) && seen.set(norm(v), v.trim()));
-      m[k] = [...seen.values()].sort((a, b) => a.localeCompare(b, "fr"));
-    });
-    return m;
-  }, [chars]);
-  const inUse = (k: Col) => used[k].filter((v) => chars.some((c) => norm(val(c, k)) === norm(v)));
+  const used = useMemo(() => Object.fromEntries(LISTS[kind].cols.map((c) => [c.k, knownValues(entries, c)])) as Record<Col, string[]>, [entries, kind]);
+  const inUse = (k: Col) => used[k].filter((v) => entries.some((c) => norm(val(c, k)) === norm(v)));
 
   const shown = useMemo(() => {
-    const words = norm(q).split(/\s+/).filter(Boolean);
-    let xs = chars.filter((c) => {
-      for (const k of FILTERS) if (f[k] && norm(val(c, k)) !== norm(f[k]!)) return false;
-      const hay = norm(COLS.map(({ k }) => val(c, k)).join(" ") + " " + c.notes);
-      return words.every((w) => hay.includes(w));
-    });
+    let xs = entries.filter((c) => (Object.keys(f) as Col[]).every((k) => !f[k] || norm(val(c, k)) === norm(f[k]!)) && matches(c, kind, q));
     if (sort.k) {
       const k = sort.k;
       xs = [...xs].sort((a, b) => {
@@ -126,16 +44,16 @@ export function NpcTable({ chars, disabled, onPatch, onAdd, onRemove, DeleteButt
       });
     }
     return xs;
-  }, [chars, q, f, sort]);
+  }, [entries, kind, q, f, sort]);
 
   const clickSort = (k: Col) => setSort((s) => (s.k !== k ? { k, dir: 1 } : s.dir === 1 ? { k, dir: -1 } : { k: null, dir: 1 }));
   const filtered = !!q.trim() || FILTERS.some((k) => f[k]);
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    if (!nw.name.trim() && !nw.firstname.trim()) return;
+    if (!nw.name?.trim() && !nw.firstname?.trim()) return;
     if (await onAdd(nw)) {
-      setNw({ ...EMPTY, domain: nw.domain, country: nw.country, grp: nw.grp, state: nw.state });
+      setNw(Object.fromEntries(FILTERS.map((k) => [k, nw[k] ?? ""]))); // les étiquettes resservent souvent pour la ligne suivante
       setTimeout(() => document.querySelector(".scp-npc tbody tr:last-child")?.scrollIntoView({ block: "nearest" }), 30);
     }
   }
@@ -149,17 +67,17 @@ export function NpcTable({ chars, disabled, onPatch, onAdd, onRemove, DeleteButt
   ));
 
   return (
-    <section className="scp-col scp-npccol" aria-label="Personnages du maître du jeu">
+    <section className="scp-col scp-npccol" aria-label={title}>
       <header>
-        <h3>Personnages</h3>
+        <h3>{title}</h3>
         <span>
-          {filtered ? `${shown.length} sur ${chars.length}` : chars.length} personnage{chars.length > 1 ? "s" : ""}
+          {filtered ? `${shown.length} sur ${entries.length}` : entries.length} {one}{entries.length > 1 ? "s" : ""}
         </span>
       </header>
       <div className="scp-npc-tools">
         <label className="scp-npc-q">
           <Icon id="i-search" />
-          <input className="scp-in" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher (nom, description, notes…)" aria-label="Chercher un personnage" />
+          <input className="scp-in" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher (nom, description, notes…)" aria-label={`Chercher un ${one}`} />
         </label>
         {FILTERS.map((k) => {
           const opts = inUse(k);
@@ -183,7 +101,7 @@ export function NpcTable({ chars, disabled, onPatch, onAdd, onRemove, DeleteButt
       </div>
       {lists}
       <div className="scp-npc-wrap">
-        <table className="scp-npc">
+        <table className={`scp-npc k-${kind}`}>
           <thead>
             <tr>
               {COLS.map(({ k, n }) => (
@@ -206,10 +124,10 @@ export function NpcTable({ chars, disabled, onPatch, onAdd, onRemove, DeleteButt
               return (
                 <Fragment key={c.id}>
                   <tr className={(c.dead ? "dead" : "") + (isEdit ? " editing" : "")}>
-                    {COLS.map(({ k, n, tag }) => (
+                    {COLS.map(({ k, n, tag, long }) => (
                       <td key={k} className={`c-${k}`}>
                         {isEdit ? (
-                          k === "role" ? (
+                          long ? (
                             <textarea className="scp-in" rows={2} value={val(c, k)} aria-label={n} onChange={(e) => onPatch(c.id, { [k]: e.target.value }, 600)} />
                           ) : (
                             <input
@@ -217,17 +135,17 @@ export function NpcTable({ chars, disabled, onPatch, onAdd, onRemove, DeleteButt
                               value={val(c, k)}
                               aria-label={n}
                               list={tag ? `scp-dl-${k}` : undefined}
-                              autoFocus={k === "domain"}
+                              autoFocus={k === COLS[0].k}
                               onChange={(e) => onPatch(c.id, { [k]: e.target.value }, 600)}
                               onBlur={(e) => k === "name" && !e.target.value.trim() && !c.firstname?.trim() && onPatch(c.id, { name: "Sans nom" })}
                             />
                           )
                         ) : tag ? (
                           <Tag v={val(c, k)} />
-                        ) : k === "role" ? (
+                        ) : long ? (
                           <button type="button" className="scp-npc-desc" aria-expanded={c.notes ? isOpen : undefined} disabled={!c.notes} onClick={() => setOpen((s) => (s.has(c.id) ? s.delete(c.id) : s.add(c.id), new Set(s)))}>
                             {val(c, k) || <span className="muted">—</span>}
-                            {c.notes && <em title="Ce personnage a des notes"> ✎</em>}
+                            {c.notes && <em title={`Ce ${one} a des notes`}> ✎</em>}
                           </button>
                         ) : (
                           <span className={k === "name" ? "scp-npc-name" : ""}>
@@ -238,7 +156,7 @@ export function NpcTable({ chars, disabled, onPatch, onAdd, onRemove, DeleteButt
                       </td>
                     ))}
                     <td className="c-act">
-                      <button type="button" className="scp-pen" aria-label={isEdit ? "Terminer" : `Modifier ${c.name}`} onClick={() => setEdit(isEdit ? null : c.id)} disabled={disabled}>
+                      <button type="button" className="scp-pen" aria-label={isEdit ? "Terminer" : `Modifier ${entryName(c)}`} onClick={() => setEdit(isEdit ? null : c.id)} disabled={disabled}>
                         <Icon id={isEdit ? "i-check" : "i-edit"} />
                       </button>
                     </td>
@@ -246,12 +164,14 @@ export function NpcTable({ chars, disabled, onPatch, onAdd, onRemove, DeleteButt
                   {isEdit && (
                     <tr className="scp-npc-more">
                       <td colSpan={COLS.length + 1}>
-                        <textarea className="scp-in" rows={2} value={c.notes} placeholder="Notes : apparence, voix, ce qu'il sait…" aria-label="Notes" onChange={(e) => onPatch(c.id, { notes: e.target.value }, 600)} />
+                        <textarea className="scp-in" rows={2} value={c.notes} placeholder={notesHint} aria-label="Notes" onChange={(e) => onPatch(c.id, { notes: e.target.value }, 600)} />
                         <div className="scp-row">
-                          <label className="scp-chk">
-                            <input type="checkbox" checked={c.dead} onChange={(e) => onPatch(c.id, { dead: e.target.checked })} />
-                            Mort
-                          </label>
+                          {kind === "perso" && (
+                            <label className="scp-chk">
+                              <input type="checkbox" checked={!!c.dead} onChange={(e) => onPatch(c.id, { dead: e.target.checked })} />
+                              Mort
+                            </label>
+                          )}
                           <DeleteButton onConfirm={() => (onRemove(c), setEdit(null))} />
                           <button type="button" className="btn p sm" onClick={() => setEdit(null)}>
                             Terminé
@@ -270,17 +190,17 @@ export function NpcTable({ chars, disabled, onPatch, onAdd, onRemove, DeleteButt
                 </Fragment>
               );
             })}
-            {!chars.length && (
+            {!entries.length && (
               <tr>
                 <td colSpan={COLS.length + 1} className="scp-empty">
-                  Aucun personnage. Ajoutez le premier ci-dessous.
+                  Aucun {one}. Ajoutez le premier ci-dessous.
                 </td>
               </tr>
             )}
-            {chars.length > 0 && !shown.length && (
+            {entries.length > 0 && !shown.length && (
               <tr>
                 <td colSpan={COLS.length + 1} className="scp-empty">
-                  Aucun personnage ne correspond.
+                  Aucun {one} ne correspond.
                 </td>
               </tr>
             )}
@@ -292,17 +212,17 @@ export function NpcTable({ chars, disabled, onPatch, onAdd, onRemove, DeleteButt
                   <input
                     form="scp-npc-add"
                     className="scp-in"
-                    value={nw[k]}
+                    value={nw[k] ?? ""}
                     list={tag ? `scp-dl-${k}` : undefined}
                     placeholder={n}
-                    aria-label={`Nouveau personnage : ${n}`}
+                    aria-label={`${fresh} ${one} : ${n}`}
                     disabled={disabled}
                     onChange={(e) => setNw({ ...nw, [k]: e.target.value })}
                   />
                 </td>
               ))}
               <td className="c-act">
-                <button form="scp-npc-add" className="btn p sm" type="submit" disabled={disabled || (!nw.name.trim() && !nw.firstname.trim())} aria-label="Ajouter le personnage">
+                <button form="scp-npc-add" className="btn p sm" type="submit" disabled={disabled || (!nw.name?.trim() && !nw.firstname?.trim())} aria-label="Ajouter la ligne">
                   <Icon id="i-plus" />
                 </button>
               </td>
