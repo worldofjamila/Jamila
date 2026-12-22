@@ -191,3 +191,9 @@ export type PlayerChar = { c: Character; priv: CharacterPrivate | null; player: 
 export type NotePage = { id: string; t: string; c: string };
 
 export type GalleryItem = { id: string; character_id: string | null; player_id: string | null; path: string; caption: string; created_at: string };
+
+/** Image de la galerie d'une histoire (maître du jeu seulement). */
+export type StoryImage = { id: string; story_id: string; path: string; caption: string; created_at: string };
+
+/** Image envoyée par le maître du jeu à un personnage ; seen_at : le joueur l'a fermée. */
+export type ImageSend = { id: string; path: string; player_id: string; character_id: string | null; comment: string; created_at: string; seen_at: string | null };

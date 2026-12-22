@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { EntryTable } from "@/components/ecr/EntryTable";
 import { RefProvider } from "@/components/ecr/Repertoire";
 import { MapGallery } from "@/components/enc/MapGallery";
+import { PlayImages } from "@/components/ecr/PlayImages";
 import { PlayersBoard, PlayerSheet } from "@/components/ecr/PlayersBoard";
 import { insertEntry, LIST_KINDS, LISTS, tableOf, type Entry, type EntryValues, type ListKind, type Lists, type Repertoire } from "@/lib/repertoire";
 import type { Character, CharacterPrivate, PlayerChar, ScenarioEvent, ScriptNode, Story } from "@/lib/types";
@@ -30,7 +31,7 @@ export function ScenarioPlay({ story, nodes, events: evInit, rep, onClose }: Pro
   const [editEv, setEditEv] = useState<string | null>(null);
   const [pjs, setPjs] = useState(rep.players);
   const [sheet, setSheet] = useState<string | null>(null);
-  const [tab, setTab] = useState<"jeu" | ListKind | "cartes">("jeu");
+  const [tab, setTab] = useState<"jeu" | ListKind | "cartes" | "images">("jeu");
   const [err, setErr] = useState(
     missing
       ? "Le script SQL « scénario en jeu » n'a pas encore été lancé dans Supabase : rien ne peut être enregistré."
@@ -206,7 +207,7 @@ export function ScenarioPlay({ story, nodes, events: evInit, rep, onClose }: Pro
   }
 
   return createPortal(
-    <div className={"scp " + (tab === "jeu" || tab === "cartes" ? tab : "pnj")} ref={ref} role="dialog" aria-modal="true" aria-label={`En jeu : ${story.title}`}>
+    <div className={"scp " + (tab === "jeu" ? "jeu" : tab === "cartes" || tab === "images" ? "cartes" : "pnj")} ref={ref} role="dialog" aria-modal="true" aria-label={`En jeu : ${story.title}`}>
       <div className="fxp-top scp-top">
         <div>
           <small>En jeu · Scénario</small>
@@ -227,6 +228,10 @@ export function ScenarioPlay({ story, nodes, events: evInit, rep, onClose }: Pro
           <button type="button" role="tab" aria-selected={tab === "cartes"} className={tab === "cartes" ? "on" : ""} onClick={() => setTab("cartes")}>
             <Icon id="i-map" />
             <span>Cartes</span>
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "images"} className={tab === "images" ? "on" : ""} onClick={() => setTab("images")}>
+            <Icon id="i-img" />
+            <span>Images</span>
           </button>
         </div>
         <div className="fxp-acts">
@@ -370,7 +375,8 @@ export function ScenarioPlay({ story, nodes, events: evInit, rep, onClose }: Pro
         </section>
       )}
       {tab === "cartes" && <MapGallery />}
-      {tab !== "jeu" && tab !== "cartes" && (
+      {tab === "images" && <PlayImages storyId={story.id} players={pjs} />}
+      {tab !== "jeu" && tab !== "cartes" && tab !== "images" && (
         <EntryTable
           key={tab}
           kind={tab}
@@ -388,7 +394,9 @@ export function ScenarioPlay({ story, nodes, events: evInit, rep, onClose }: Pro
           ? "Cliquez sur la case d'un événement quand il survient, et sur un joueur pour ouvrir sa fiche. Tout est enregistré au fil de l'eau."
           : tab === "cartes"
             ? "Cliquez sur une carte pour l'ouvrir en grand et zoomer dessus."
-            : "Cliquez sur un titre de colonne pour trier, sur le crayon pour modifier une ligne. Tout est enregistré au fil de l'eau."}
+            : tab === "images"
+              ? "Cliquez sur une image pour l'ouvrir en grand et l'envoyer aux joueurs."
+              : "Cliquez sur un titre de colonne pour trier, sur le crayon pour modifier une ligne. Tout est enregistré au fil de l'eau."}
       </p>
     </div>,
     document.body,

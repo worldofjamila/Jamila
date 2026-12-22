@@ -8,6 +8,7 @@ import { portraitSvg } from "@/components/Art";
 import { Icon } from "@/components/icons";
 import { COINS, CoinIcon, type CoinKey } from "@/components/perso/coins";
 import { MapGallery } from "@/components/enc/MapGallery";
+import { ImageInbox } from "@/components/perso/ImageInbox";
 import { closeOnFsExit, enterFs, exitFs, fsElement, fsSupported, onFsChange } from "@/lib/fullscreen";
 import { createClient } from "@/lib/supabase/client";
 import { fullName, mediaUrl } from "@/lib/media";
@@ -23,6 +24,7 @@ type Props = {
   canEdit: boolean;
   canSeePrivate: boolean;
   isMj: boolean;
+  isOwner: boolean;
   playerName: string;
   players: { id: string; display_name: string }[];
   stories: { id: string; title: string }[];
@@ -32,7 +34,7 @@ const APT_LABEL: Record<string, string> = { p: "Positive", n: "Négative", c: "C
 
 const ROT = [-2.2, 1.6, -0.8, 2.4, -1.4];
 
-export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj, playerName, players, stories }: Props) {
+export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj, isOwner, playerName, players, stories }: Props) {
   const router = useRouter();
   const [c, setC] = useState(character);
   const [priv, setPriv] = useState(privInit);
@@ -492,7 +494,7 @@ export function Fiche({ character, priv: privInit, canEdit, canSeePrivate, isMj,
         />
       )}
       <PrintSheet c={c} playerName={playerName} />
-      {play && <PlayMode c={c} priv={canSeePrivate ? priv : null} onClose={() => setPlay(false)} save={save} savePriv={savePriv} />}
+      {play && <PlayMode c={c} priv={canSeePrivate ? priv : null} inbox={isOwner} onClose={() => setPlay(false)} save={save} savePriv={savePriv} />}
     </>
   );
 }
@@ -561,12 +563,14 @@ function CharacterAdmin({ id, name, dead, onStatus, onError }: { id: string; nam
 type PlayProps = {
   c: Character;
   priv: CharacterPrivate | null;
+  /** Joueur du personnage : reçoit les images envoyées par le maître du jeu. */
+  inbox: boolean;
   onClose: () => void;
   save: (p: Partial<Character>, delay?: number) => void;
   savePriv: (p: Partial<CharacterPrivate>) => void;
 };
 
-function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
+function PlayMode({ c, priv, inbox, onClose, save, savePriv }: PlayProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<"jauges" | "fiche" | "cartes">("jauges");
   const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -722,6 +726,7 @@ function PlayMode({ c, priv, onClose, save, savePriv }: PlayProps) {
         </div>
       )}
       {view === "jauges" && <p className="fxp-tip">Maintenez un bouton appuyé pour aller plus vite. Les changements sont enregistrés dans la fiche et dans l&apos;inventaire.</p>}
+      {inbox && <ImageInbox characterId={c.id} />}
     </div>,
     document.body,
   );

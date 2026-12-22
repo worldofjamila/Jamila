@@ -1102,3 +1102,38 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointe
 /* Cinq onglets : ils passent sous le titre quand la place manque */
 @media (max-width:1700px){.scp-tabs{order:3;flex-wrap:wrap}.scp-top::after{content:"";order:2;flex-basis:100%}}
 @media (max-width:860px){.scp-top>div:first-child{flex-basis:auto}.scp-top::after{display:none}.scp-tabs button{padding:0 10px;white-space:nowrap}}
+
+
+/* ---------- Galerie d'une histoire en mode « En jeu » : envoi d'une image ---------- */
+.mg-view.with-panel{grid-template-columns:minmax(0,1fr) 320px}
+.mg-view.with-panel>.mg-vh,.mg-view.with-panel>.mg-tip{grid-column:1/-1}
+.mg-send{min-height:0;overflow:auto;display:grid;gap:12px;align-content:start;padding:16px;border-radius:10px;background:#fbf6e9;color:#141414;font:17px/1.35 "EB Garamond",serif}
+.mg-send h4{margin:0;font:600 15px Cinzel,serif;color:#3a2e1f}
+.mg-send p{margin:0}
+.mg-to{display:grid;gap:2px}
+.mg-to label{display:flex;gap:10px;align-items:center;min-height:38px;cursor:pointer;font-size:19px}
+.mg-to input{width:20px;height:20px;flex:none;accent-color:#141414}
+.mg-to small{font-size:15px;color:#6b5332}
+.mg-all{justify-self:start;background:none;border:0;padding:6px 0;cursor:pointer;font:16px "EB Garamond",serif;color:#24485f;text-decoration:underline;text-underline-offset:3px}
+.mg-send textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #3a2e1f77;border-radius:8px;background:#fffdf6;font:18px/1.35 "EB Garamond",serif;color:#141414;resize:vertical}
+.mg-send textarea:focus-visible,.mg-to input:focus-visible,.mg-all:focus-visible{outline:2px solid #5d7f99;outline-offset:1px}
+.mg-view .mg-go,.mg-view .mg-go:hover:not(:disabled){background:#141414!important;color:#f1e3be!important;justify-content:center}
+.mg-view .mg-go .ic,.mg-view .mg-go:hover:not(:disabled) .ic{stroke:#f1e3be}
+.mg-ok{color:#2f5a1e;font-weight:600}
+.mg-sent{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid #3a2e1f2e;display:grid;gap:4px}
+.mg-sent li{display:flex;justify-content:space-between;gap:10px}
+.mg-sent small{font-size:15px;color:#6b5332}
+/* Image reçue par un joueur */
+.inbox{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:clamp(10px,3vw,36px);background:#141414b3;animation:fxin .25s ease-out}
+.inbox-card{box-sizing:border-box;width:min(980px,100%);height:min(860px,100%);display:flex;flex-direction:column;gap:12px;padding:clamp(14px,2vw,24px);border-radius:12px;background:#f7edd2;color:#141414;box-shadow:0 30px 60px -20px #000;outline:0}
+.inbox-card h3{margin:0;font:600 clamp(18px,2vw,24px) Cinzel,serif}
+.inbox-card .mg-stage{flex:1;min-height:0}
+.inbox-card .mg-zoom .btn{background:transparent!important;color:#f1e3be!important;border-color:#f1e3be66!important;box-shadow:none!important}
+.inbox-card .mg-zoom .ic{stroke:#f1e3be}
+.inbox-txt{margin:0;max-height:26%;overflow:auto;white-space:pre-wrap;font:clamp(19px,2vw,23px)/1.4 "EB Garamond",serif}
+.inbox-card footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.inbox-card footer small{font:italic 16px "EB Garamond",serif;color:#5c4a30}
+.inbox-card footer .btn{min-height:44px}
+@media (max-width:860px){
+ .mg-view.with-panel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(45vh,1fr) auto;overflow:auto}
+}
