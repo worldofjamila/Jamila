@@ -1047,3 +1047,58 @@ label.check{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointe
  .mg-acts span{display:none}
  .mg-tip{display:none}
 }
+
+
+/* ---------- Répertoire d'une histoire : listes à côté du texte, liens et fiche au survol ---------- */
+.fx-ref{cursor:help;font-weight:600;border-bottom:2px dotted currentColor;color:#7a1f1f}
+.fx-ref[data-ref="objet"]{color:#7a5200}
+.fx-ref[data-ref="lieu"]{color:#24523a}
+.fx-ref[data-ref="pj"]{color:#1d4468}
+.fx-ref:hover{background:#95b1c640}
+.rep-lay{container-type:inline-size;display:flex;flex-wrap:wrap;align-items:stretch}
+.rep-text{flex:1 1 380px;min-width:0}
+.rep{flex:1 1 230px;max-width:100%;border-left:1px solid var(--line);padding:10px;display:grid;gap:8px;align-content:start;align-self:flex-start;position:sticky;top:8px}
+@container (min-width:611px){.rep{max-width:270px}}
+@container (max-width:610px){.rep{border-left:0;border-top:1px solid var(--line);position:static}}
+.rep-tabs{display:flex;border-bottom:1px solid var(--line)}
+.rep-tabs button{flex:1 1 auto;background:none;border:0;border-bottom:3px solid transparent;padding:6px 2px;cursor:pointer;font:600 12px Cinzel,serif;color:#6b5332}
+.rep-tabs button.on{color:#141414;border-bottom-color:#141414}
+.rep-tools{display:flex;gap:6px}
+.rep-tools input{flex:1;min-width:0;min-height:34px;padding:4px 8px}
+.rep-list{list-style:none;margin:0;padding:0;max-height:min(420px,55vh);overflow:auto;overscroll-behavior:contain}
+.rep-list li{display:flex;align-items:stretch}
+.rep-list .rep-h{padding:8px 6px 3px;font:600 11px Cinzel,serif;letter-spacing:.06em;color:#6b5332}
+.rep-list .rep-empty{padding:10px 6px;font-style:italic;color:#6b5332}
+.rep-item{flex:1;min-width:0;display:grid;gap:1px;text-align:left;background:none;border:0;border-radius:6px;padding:5px 6px;cursor:pointer;color:#141414;font-family:"EB Garamond",serif}
+.rep-item:hover{background:var(--b3)}
+.rep-item b{font-size:16px;font-weight:600;line-height:1.2}
+.rep-item small{font-size:14px;color:#5c4a30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rep-pen{background:none;border:0;border-radius:6px;width:32px;flex:none;cursor:pointer;opacity:.5}
+.rep-pen .ic{width:14px;height:14px}
+.rep-pen:hover,.rep-pen:focus-visible{opacity:1;background:var(--b3)}
+.rep-tabs button:focus-visible,.rep-item:focus-visible,.rep-pen:focus-visible{outline:2px solid #5d7f99;outline-offset:-2px}
+.rep-off{margin:0;color:#8a1f1f;font-size:14px}
+.rep-tip{margin:0;font-size:13px;line-height:1.35;color:#5c4a30}
+.rep-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rep-form>.wide{grid-column:1/-1}
+.rep-form textarea{min-height:64px}
+.rep-chk{display:flex;gap:8px;align-items:center}
+.ref-card{position:fixed;z-index:1200;box-sizing:border-box;width:min(360px,calc(100vw - 16px));overflow:auto;overscroll-behavior:contain;display:grid;gap:8px;align-content:start;justify-items:start;padding:14px 16px;border-radius:8px;background:#fffaf0;border:1px solid #3a2e1f55;box-shadow:0 14px 30px -10px #000a;color:#141414;font:17px/1.4 "EB Garamond",serif}
+.ref-card>small,.ref-pj small{font-size:14px;color:#6b5332}
+.ref-card>small::first-letter{text-transform:uppercase}
+.ref-card h4{margin:-6px 0 0;font:600 23px/1.15 "EB Garamond",serif}
+.ref-card p{margin:0;overflow-wrap:anywhere}
+.ref-card .ref-notes{white-space:pre-wrap;padding-top:8px;border-top:1px solid #3a2e1f2e;width:100%}
+.ref-card .ref-none{font-style:italic;color:#6b5332}
+.ref-tags{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0}
+.ref-tags dt{font-size:13px;line-height:1.2;color:#6b5332}
+.ref-tags dd{margin:0}
+.ref-pj{display:flex;gap:12px;align-items:center}
+.ref-pj h4{margin:0}
+@media (max-width:600px){.rep-form{grid-template-columns:minmax(0,1fr)}}
+/* Tableaux des objets et des lieux du mode « En jeu » */
+.scp-npc .c-category{width:140px}.scp-npc .c-holder{width:170px}
+.scp-npc:not(.k-perso) .c-name{width:210px}
+/* Cinq onglets : ils passent sous le titre quand la place manque */
+@media (max-width:1700px){.scp-tabs{order:3;flex-wrap:wrap}.scp-top::after{content:"";order:2;flex-basis:100%}}
+@media (max-width:860px){.scp-top>div:first-child{flex-basis:auto}.scp-top::after{display:none}.scp-tabs button{padding:0 10px;white-space:nowrap}}

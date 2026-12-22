@@ -5,16 +5,18 @@ import { useMemo, useState } from "react";
 import { Art } from "@/components/Art";
 import { Icon } from "@/components/icons";
 import { RichText } from "@/components/RichText";
-import { ScenarioPlay, type PlayerChar } from "@/components/ecr/ScenarioPlay";
+import { RepertoireLayout } from "@/components/ecr/Repertoire";
+import { ScenarioPlay } from "@/components/ecr/ScenarioPlay";
 import { StoryForm } from "@/components/ecr/StoryForm";
 import { createClient } from "@/lib/supabase/client";
-import type { ScenarioCharacter, ScenarioEvent, ScriptNode, Story, StoryPage } from "@/lib/types";
+import type { Repertoire } from "@/lib/repertoire";
+import type { ScenarioEvent, ScriptNode, Story, StoryPage } from "@/lib/types";
 
 type Props = {
   story: Story;
   nodes: ScriptNode[];
   pages: StoryPage[];
-  scenario: { current: string | null; events: ScenarioEvent[]; characters: ScenarioCharacter[]; players: PlayerChar[]; missing: boolean; missingCols: boolean };
+  scenario: { current: string | null; events: ScenarioEvent[]; rep: Repertoire };
 };
 
 export function ScriptEditor({ story, nodes: initial, pages, scenario: scInit }: Props) {
@@ -161,13 +163,15 @@ export function ScriptEditor({ story, nodes: initial, pages, scenario: scInit }:
         </div>
         <div style={{ display: "grid", gap: 20 }}>
           {node ? (
-            <div className="card ed" key={node.id}>
+            <div className="card ed">
               <div className="meta">
                 <span className="badge">{depth(node) === 0 ? "Acte" : depth(node) === 1 ? "Scène" : "Embranchement"}</span>
               </div>
-              <input className="title-in node-title" defaultValue={node.title} aria-label="Titre" onBlur={(e) => e.target.value.trim() && e.target.value !== node.title && patch(node.id, { title: e.target.value.trim() })} />
+              <input key={node.id} className="title-in node-title" defaultValue={node.title} aria-label="Titre" onBlur={(e) => e.target.value.trim() && e.target.value !== node.title && patch(node.id, { title: e.target.value.trim() })} />
               <div className="card" style={{ background: "#fbf6e966" }}>
-                <RichText value={node.content} editable folder={`ecriture/${story.id}`} placeholder="Décrivez la scène, les répliques, les embranchements…" onSave={(html) => patch(node.id, { content: html })} />
+                <RepertoireLayout storyId={story.id} rep={sc.rep} onLists={(f) => setSc((x) => ({ ...x, rep: { ...x.rep, lists: f(x.rep.lists) } }))}>
+                  <RichText key={node.id} value={node.content} editable folder={`ecriture/${story.id}`} placeholder="Décrivez la scène, les répliques, les embranchements…" onSave={(html) => patch(node.id, { content: html })} />
+                </RepertoireLayout>
               </div>
               <div className="acts">
                 <button className="btn" onClick={() => add(node.id)}>
@@ -210,12 +214,9 @@ export function ScriptEditor({ story, nodes: initial, pages, scenario: scInit }:
           story={{ ...story, current_node_id: sc.current }}
           nodes={nodes}
           events={sc.events}
-          characters={sc.characters}
-          players={sc.players}
-          missing={sc.missing}
-          missingCols={sc.missingCols}
-          onClose={(v) => {
-            setSc((x) => ({ ...x, ...v }));
+          rep={sc.rep}
+          onClose={({ events, current, lists, players }) => {
+            setSc((x) => ({ events, current, rep: { ...x.rep, lists, players } }));
             setPlay(false);
           }}
         />

@@ -5,14 +5,17 @@ import { useState } from "react";
 import { Art } from "@/components/Art";
 import { Icon } from "@/components/icons";
 import { RichText } from "@/components/RichText";
+import { RepertoireLayout } from "@/components/ecr/Repertoire";
 import { createClient } from "@/lib/supabase/client";
+import type { Repertoire } from "@/lib/repertoire";
 import type { ScriptNode, Story, StoryPage } from "@/lib/types";
 
-type Props = { story: Story; pages: StoryPage[]; page: StoryPage | null; nodes: ScriptNode[] };
+type Props = { story: Story; pages: StoryPage[]; page: StoryPage | null; nodes: ScriptNode[]; rep: Repertoire };
 
-export function StoryPageEditor({ story, pages, page, nodes }: Props) {
+export function StoryPageEditor({ story, pages, page, nodes, rep }: Props) {
   const router = useRouter();
   const [p, setP] = useState(page);
+  const [lists, setLists] = useState(rep.lists);
   const [err, setErr] = useState("");
   const supabase = createClient();
 
@@ -109,7 +112,9 @@ export function StoryPageEditor({ story, pages, page, nodes }: Props) {
               Supprimer
             </button>
           </div>
-          <RichText value={p.content} editable folder={`ecriture/${story.id}`} placeholder="Notes, descriptions, images de repérage…" onSave={(html) => patch({ content: html })} />
+          <RepertoireLayout storyId={story.id} rep={{ ...rep, lists }} onLists={setLists}>
+            <RichText value={p.content} editable folder={`ecriture/${story.id}`} placeholder="Notes, descriptions, images de repérage…" onSave={(html) => patch({ content: html })} />
+          </RepertoireLayout>
         </div>
       )}
       {!p && (

@@ -6,39 +6,39 @@ import { Icon } from "@/components/icons";
 import { RichText } from "@/components/RichText";
 import { closeOnFsExit, enterFs, exitFs, fsElement, fsSupported, onFsChange } from "@/lib/fullscreen";
 import { createClient } from "@/lib/supabase/client";
-import { NpcTable } from "@/components/ecr/NpcTable";
+import { EntryTable } from "@/components/ecr/EntryTable";
+import { RefProvider } from "@/components/ecr/Repertoire";
 import { MapGallery } from "@/components/enc/MapGallery";
-import { PlayersBoard, PlayerSheet, type PlayerChar } from "@/components/ecr/PlayersBoard";
-import type { Character, CharacterPrivate, ScenarioCharacter, ScenarioEvent, ScriptNode, Story } from "@/lib/types";
-
-export type { PlayerChar };
+import { PlayersBoard, PlayerSheet } from "@/components/ecr/PlayersBoard";
+import { insertEntry, LIST_KINDS, LISTS, tableOf, type Entry, type EntryValues, type ListKind, type Lists, type Repertoire } from "@/lib/repertoire";
+import type { Character, CharacterPrivate, PlayerChar, ScenarioEvent, ScriptNode, Story } from "@/lib/types";
 
 type Props = {
   story: Story;
   nodes: ScriptNode[];
   events: ScenarioEvent[];
-  characters: ScenarioCharacter[];
-  players: PlayerChar[];
-  missing: boolean; // le script SQL n'a pas encore été lancé
-  missingCols: boolean; // le script SQL « PNJ tableau » n'a pas encore été lancé
-  onClose: (changed: { events: ScenarioEvent[]; characters: ScenarioCharacter[]; players: PlayerChar[]; current: string | null }) => void;
+  rep: Repertoire;
+  onClose: (changed: { events: ScenarioEvent[]; lists: Lists; players: PlayerChar[]; current: string | null }) => void;
 };
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT");
 
-export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit, players, missing, missingCols, onClose }: Props) {
+export function ScenarioPlay({ story, nodes, events: evInit, rep, onClose }: Props) {
+  const { missing, missingCols, missingThings } = rep;
   const ref = useRef<HTMLDivElement>(null);
   const [events, setEvents] = useState(() => [...evInit].sort((a, b) => a.sort - b.sort));
-  const [chars, setChars] = useState(() => [...chInit].sort((a, b) => a.sort - b.sort));
+  const [lists, setLists] = useState(rep.lists);
   const [editEv, setEditEv] = useState<string | null>(null);
-  const [pjs, setPjs] = useState(players);
+  const [pjs, setPjs] = useState(rep.players);
   const [sheet, setSheet] = useState<string | null>(null);
-  const [tab, setTab] = useState<"jeu" | "pnj" | "cartes">("jeu");
+  const [tab, setTab] = useState<"jeu" | ListKind | "cartes">("jeu");
   const [err, setErr] = useState(
     missing
       ? "Le script SQL « scénario en jeu » n'a pas encore été lancé dans Supabase : rien ne peut être enregistré."
       : missingCols
         ? "Le script SQL « PNJ tableau » n'a pas encore été lancé dans Supabase : les colonnes Domaine, Pays, Prénom, Groupe et État ne seront pas enregistrées."
-        : "",
+        : missingThings
+          ? "Le script SQL « objets et lieux » n'a pas encore été lancé dans Supabase : les objets et les lieux ne peuvent pas être enregistrés."
+          : "",
   );
   const [nev, setNev] = useState({ title: "", detail: "" });
   const [current, setCurrent] = useState<string | null>(story.current_node_id ?? null);
@@ -76,11 +76,11 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
     if (m.has(key)) clearTimeout(m.get(key)!.t);
     m.set(key, { t: setTimeout(() => (m.delete(key), run()), delay), run });
   };
-  const latest = useRef({ events, chars, pjs, current, onClose });
+  const latest = useRef({ events, lists, pjs, current, onClose });
   useLayoutEffect(() => {
-    latest.current = { events, chars, pjs, current, onClose };
+    latest.current = { events, lists, pjs, current, onClose };
   });
-  const done = () => latest.current.onClose({ events: latest.current.events, characters: latest.current.chars, players: latest.current.pjs, current: latest.current.current });
+  const done = () => latest.current.onClose({ events: latest.current.events, lists: latest.current.lists, players: latest.current.pjs, current: latest.current.current });
 
   useEffect(() => {
     const m = timers.current;
@@ -185,35 +185,28 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
     later(`pp:${id}:${Object.keys(v).join()}`, async () => report((await supabase.from("character_private").update(v).eq("character_id", id)).error), 500);
   }
 
-  /* ---------- Personnages du MJ ---------- */
-  async function addChar(v: Record<"domain" | "country" | "name" | "firstname" | "role" | "grp" | "state", string>) {
-    const t = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x.trim()])) as typeof v;
-    const sort = chars.length ? Math.max(...chars.map((x) => x.sort)) + 1 : 0;
-    const row = missingCols ? { name: [t.firstname, t.name].filter(Boolean).join(" "), role: t.role } : t;
-    const { data, error } = await supabase
-      .from("scenario_characters")
-      .insert({ story_id: story.id, ...row, name: row.name || "Sans nom", sort })
-      .select()
-      .single();
+  /* ---------- Répertoire : personnages du MJ, objets et lieux ---------- */
+  async function addEntry(kind: ListKind, v: EntryValues) {
+    const { entry, error } = await insertEntry(supabase, story.id, kind, v, lists[kind], missingCols);
     report(error);
-    if (error) return false;
-    setChars((xs) => [...xs, data as ScenarioCharacter]);
+    if (!entry) return false;
+    setLists((ls) => ({ ...ls, [kind]: [...ls[kind], entry] }));
     return true;
   }
-  function patchChar(id: string, v: Partial<ScenarioCharacter>, delay = 0) {
-    setChars((xs) => xs.map((x) => (x.id === id ? { ...x, ...v } : x)));
-    const run = async () => report((await supabase.from("scenario_characters").update(v).eq("id", id)).error);
-    if (delay) later(`ch:${id}:${Object.keys(v).join()}`, run, delay);
+  function patchEntry(kind: ListKind, id: string, v: EntryValues, delay = 0) {
+    setLists((ls) => ({ ...ls, [kind]: ls[kind].map((x) => (x.id === id ? { ...x, ...v } : x)) }));
+    const run = async () => report((await supabase.from(tableOf(kind)).update(v).eq("id", id)).error);
+    if (delay) later(`${kind}:${id}:${Object.keys(v).join()}`, run, delay);
     else run();
   }
-  async function removeChar(c: ScenarioCharacter) {
-    const { error } = await supabase.from("scenario_characters").delete().eq("id", c.id);
+  async function removeEntry(kind: ListKind, c: Entry) {
+    const { error } = await supabase.from(tableOf(kind)).delete().eq("id", c.id);
     report(error);
-    if (!error) setChars((xs) => xs.filter((x) => x.id !== c.id));
+    if (!error) setLists((ls) => ({ ...ls, [kind]: ls[kind].filter((x) => x.id !== c.id) }));
   }
 
   return createPortal(
-    <div className={"scp " + tab} ref={ref} role="dialog" aria-modal="true" aria-label={`En jeu : ${story.title}`}>
+    <div className={"scp " + (tab === "jeu" || tab === "cartes" ? tab : "pnj")} ref={ref} role="dialog" aria-modal="true" aria-label={`En jeu : ${story.title}`}>
       <div className="fxp-top scp-top">
         <div>
           <small>En jeu · Scénario</small>
@@ -224,11 +217,13 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
             <Icon id="i-dice" />
             <span>Table de jeu</span>
           </button>
-          <button type="button" role="tab" aria-selected={tab === "pnj"} className={tab === "pnj" ? "on" : ""} onClick={() => setTab("pnj")}>
-            <Icon id="i-users" />
-            <span>Personnages</span>
-            <em>{chars.length}</em>
-          </button>
+          {LIST_KINDS.map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>
+              <Icon id={LISTS[k].icon} />
+              <span>{LISTS[k].title}</span>
+              <em>{lists[k].length}</em>
+            </button>
+          ))}
           <button type="button" role="tab" aria-selected={tab === "cartes"} className={tab === "cartes" ? "on" : ""} onClick={() => setTab("cartes")}>
             <Icon id="i-map" />
             <span>Cartes</span>
@@ -289,7 +284,11 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
         )}
         {read && curIdx >= 0 && (
           <div className="scp-text">
-            {order[curIdx].n.content ? <RichText key={order[curIdx].n.id} value={order[curIdx].n.content} /> : <p className="scp-none">Cette scène n&apos;a pas encore de texte.</p>}
+            {order[curIdx].n.content ? (
+              <RefProvider lists={lists} players={pjs}>
+                <RichText key={order[curIdx].n.id} value={order[curIdx].n.content} />
+              </RefProvider>
+            ) : <p className="scp-none">Cette scène n&apos;a pas encore de texte.</p>}
           </div>
         )}
       </section>)}
@@ -371,14 +370,25 @@ export function ScenarioPlay({ story, nodes, events: evInit, characters: chInit,
         </section>
       )}
       {tab === "cartes" && <MapGallery />}
-      {tab === "pnj" && <NpcTable chars={chars} disabled={missing} onPatch={patchChar} onAdd={addChar} onRemove={removeChar} DeleteButton={DeleteButton} />}
+      {tab !== "jeu" && tab !== "cartes" && (
+        <EntryTable
+          key={tab}
+          kind={tab}
+          entries={lists[tab]}
+          disabled={tab === "perso" ? missing : missingThings}
+          onPatch={(id, v, delay) => patchEntry(tab, id, v, delay)}
+          onAdd={(v) => addEntry(tab, v)}
+          onRemove={(c) => removeEntry(tab, c)}
+          DeleteButton={DeleteButton}
+        />
+      )}
       {openSheet && <PlayerSheet p={openSheet} onClose={closeSheet} onChar={(v) => patchPj(openSheet.c.id, v)} onPriv={(v) => patchPriv(openSheet.c.id, v)} />}
       <p className="fxp-tip scp-tip">
         {tab === "jeu"
           ? "Cliquez sur la case d'un événement quand il survient, et sur un joueur pour ouvrir sa fiche. Tout est enregistré au fil de l'eau."
-          : tab === "pnj"
-            ? "Cliquez sur un titre de colonne pour trier, sur le crayon pour modifier une ligne. Tout est enregistré au fil de l'eau."
-            : "Cliquez sur une carte pour l'ouvrir en grand et zoomer dessus."}
+          : tab === "cartes"
+            ? "Cliquez sur une carte pour l'ouvrir en grand et zoomer dessus."
+            : "Cliquez sur un titre de colonne pour trier, sur le crayon pour modifier une ligne. Tout est enregistré au fil de l'eau."}
       </p>
     </div>,
     document.body,
