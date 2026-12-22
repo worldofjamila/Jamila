@@ -10,7 +10,7 @@ export async function generateMetadata() {
 export default async function FichePage(props: PageProps<"/personnages/[id]">) {
   const { id } = await props.params;
   const me = await requireMe();
-  const { supabase, c, isMj, canEdit, canSeePrivate, playerName } = await loadCharacter(me, id);
+  const { supabase, c, isMj, isOwner, canEdit, canSeePrivate, playerName } = await loadCharacter(me, id);
   const [{ data: priv }, { data: players }, { data: stories } ] = await Promise.all([
     canSeePrivate ? supabase.from("character_private").select("*").eq("character_id", id).maybeSingle() : Promise.resolve({ data: null }),
     isMj ? supabase.from("profiles").select("id, display_name").neq("role", "invite").order("display_name") : Promise.resolve({ data: [] }),
@@ -25,6 +25,7 @@ export default async function FichePage(props: PageProps<"/personnages/[id]">) {
         canEdit={canEdit}
         canSeePrivate={canSeePrivate}
         isMj={isMj}
+        isOwner={isOwner}
         playerName={playerName}
         players={(players ?? []) as { id: string; display_name: string }[]}
         stories={(stories ?? []) as { id: string; title: string }[]}

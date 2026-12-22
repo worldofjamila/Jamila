@@ -57,6 +57,7 @@ export async function ecrSide(): Promise<SideItem[]> {
   (stories ?? []).forEach((s) => {
     items.push({ h: s.title });
     items.push({ t: "Script", href: `/ecriture/${s.id}`, i: "i-tree" });
+    items.push({ t: "Galerie", href: `/ecriture/${s.id}/galerie`, i: "i-img" });
     (pages ?? [])
       .filter((p) => p.story_id === s.id)
       .forEach((p) => items.push({ t: p.title, href: `/ecriture/${s.id}/pages/${p.id}`, i: "i-doc" }));

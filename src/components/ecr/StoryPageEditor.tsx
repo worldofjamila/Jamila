@@ -6,6 +6,7 @@ import { Art } from "@/components/Art";
 import { Icon } from "@/components/icons";
 import { RichText } from "@/components/RichText";
 import { RepertoireLayout } from "@/components/ecr/Repertoire";
+import { StoryTabs } from "@/components/ecr/StoryTabs";
 import { createClient } from "@/lib/supabase/client";
 import type { Repertoire } from "@/lib/repertoire";
 import type { ScriptNode, Story, StoryPage } from "@/lib/types";
@@ -57,10 +58,7 @@ export function StoryPageEditor({ story, pages, page, nodes, rep }: Props) {
           <p>{p ? `Page de notes${p.subtitle ? " · " + p.subtitle : ""}` : "Aucune page de notes pour cette histoire."}</p>
         </div>
         <div className="acts">
-          <div className="tabs">
-            <Link href={`/ecriture/${story.id}`}>Script</Link>
-            <a className="on">Notes illustrées</a>
-          </div>
+          <StoryTabs storyId={story.id} on="notes" />
           <button className="btn" onClick={create}>
             <Icon id="i-plus" />
             Page

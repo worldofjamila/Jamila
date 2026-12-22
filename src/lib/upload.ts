@@ -36,3 +36,15 @@ export function pickFile(accept = "image/*"): Promise<File | null> {
     i.click();
   });
 }
+
+/** Choix de plusieurs images à la fois. */
+export function pickFiles(accept = "image/*"): Promise<File[]> {
+  return new Promise((resolve) => {
+    const i = document.createElement("input");
+    i.type = "file";
+    i.accept = accept;
+    i.multiple = true;
+    i.onchange = () => resolve([...(i.files ?? [])]);
+    i.click();
+  });
+}

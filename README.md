@@ -106,6 +106,7 @@ Le site n'envoie pas d'e-mails de connexion, donc ce réglage est surtout une pr
 | Encyclopédie (carte, frise, pages) | lecture | lecture | lecture et écriture |
 | Pages de l'encyclopédie non publiées | non | non | lecture et écriture |
 | Écriture (histoires, script, notes) | non | non | oui |
+| Galerie d'une histoire | non | les images que le MJ lui a envoyées | oui |
 | Fiches de personnages | lecture | lecture, et modification de la sienne | tout |
 | Notes et galerie d'un personnage | non | les siennes (écriture) | lecture |
 | Inventaire et bourse | non | les siens | tout |

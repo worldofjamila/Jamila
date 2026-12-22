@@ -7,6 +7,7 @@ import { Icon } from "@/components/icons";
 import { RichText } from "@/components/RichText";
 import { RepertoireLayout } from "@/components/ecr/Repertoire";
 import { ScenarioPlay } from "@/components/ecr/ScenarioPlay";
+import { StoryTabs } from "@/components/ecr/StoryTabs";
 import { StoryForm } from "@/components/ecr/StoryForm";
 import { createClient } from "@/lib/supabase/client";
 import type { Repertoire } from "@/lib/repertoire";
@@ -131,10 +132,7 @@ export function ScriptEditor({ story, nodes: initial, pages, scenario: scInit }:
           </p>
         </div>
         <div className="acts">
-          <div className="tabs">
-            <a className="on">Script</a>
-            <Link href={pages[0] ? `/ecriture/${story.id}/pages/${pages[0].id}` : `/ecriture/${story.id}/pages/nouvelle`}>Notes illustrées</Link>
-          </div>
+          <StoryTabs storyId={story.id} firstPage={pages[0]?.id} on="script" />
           <button className="btn fx-playbtn" aria-pressed={play} onClick={() => setPlay(true)} title="Piste des événements et personnages, en plein écran">
             <Icon id="i-dice" />
             En jeu
